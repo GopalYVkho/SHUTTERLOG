@@ -12,6 +12,7 @@ import {
   Volume2,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
+import { ConfirmModal } from "@/components/ConfirmModal";
 import { getClientChat, saveClientChat } from "@/lib/clientStore";
 import type { Book, ChatTurnEntry } from "@/lib/types";
 
@@ -22,6 +23,7 @@ export function ChatTab({ book }: { book: Book }) {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
   // Saaras voice input
   const [recording, setRecording] = useState(false);
@@ -93,10 +95,7 @@ export function ChatTab({ book }: { book: Book }) {
   };
 
   const handleReset = async () => {
-    const ok = window.confirm(
-      lang === "ta" ? "இந்த உரையாடலை அழிக்கவா?" : "Clear this buddy conversation?"
-    );
-    if (!ok) return;
+    setConfirmResetOpen(false);
     saveClientChat(book.id, []);
     await fetch(`/api/sarvam/chat?bookId=${book.id}`, { method: "DELETE" }).catch(() => {});
     setMessages([]);
@@ -207,6 +206,15 @@ export function ChatTab({ book }: { book: Book }) {
 
   return (
     <div className="toem-card flex flex-col overflow-hidden">
+      <ConfirmModal
+        open={confirmResetOpen}
+        title="Reset Chat?"
+        message="Clear this buddy conversation and start fresh?"
+        confirmLabel="Clear Chat"
+        cancelLabel="Cancel"
+        onConfirm={handleReset}
+        onCancel={() => setConfirmResetOpen(false)}
+      />
       {/* Buddy header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-dashed border-[#121212] bg-[#fafaf7] px-5 py-4">
         <div className="flex items-center gap-3">
@@ -226,7 +234,7 @@ export function ChatTab({ book }: { book: Book }) {
         {messages.length > 0 && (
           <button
             type="button"
-            onClick={handleReset}
+            onClick={() => setConfirmResetOpen(true)}
             className="toem-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-bold cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />

@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Plus, Trash2 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
+import { ConfirmModal } from "@/components/ConfirmModal";
 import { deleteClientBook } from "@/lib/clientStore";
 import { t } from "@/lib/i18n";
 import type { Book } from "@/lib/types";
@@ -16,13 +17,10 @@ export function AlbumTab({ book }: { book: Book }) {
   const { lang } = useLanguage();
   const copy = t(lang);
 
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
   const handleDelete = async () => {
-    const ok = window.confirm(
-      lang === "ta"
-        ? `"${book.title}" புத்தகத்தை நீக்கவா?`
-        : `Delete "${book.title}" and its Q&A/lessons?`
-    );
-    if (!ok) return;
+    setConfirmOpen(false);
     deleteClientBook(book.id);
     await fetch(`/api/books/${book.id}`, { method: "DELETE" }).catch(() => {});
     router.push("/");
@@ -30,6 +28,15 @@ export function AlbumTab({ book }: { book: Book }) {
 
   return (
     <div className="space-y-6">
+      <ConfirmModal
+        open={confirmOpen}
+        title="Delete Notebook?"
+        message={`Remove "${book.title}" along with its pages, Q&A, chat, and lessons?`}
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmOpen(false)}
+      />
       {/* Notebook metadata strip */}
       <div className="toem-card flex flex-wrap items-center justify-between gap-4 p-5">
         <div>
@@ -54,7 +61,7 @@ export function AlbumTab({ book }: { book: Book }) {
           </Link>
           <button
             type="button"
-            onClick={handleDelete}
+            onClick={() => setConfirmOpen(true)}
             className="inline-flex items-center gap-1.5 rounded-full border-[2.5px] border-[#dc2626] bg-[#fff5f5] px-4 py-2 text-[12.5px] font-bold text-[#dc2626] hover:bg-[#dc2626] hover:text-white transition cursor-pointer"
           >
             <Trash2 className="h-4 w-4" />

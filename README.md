@@ -1,75 +1,64 @@
-# SHUTTERLOG — Tamil-first Reading Companion
+# SHUTTERLOG
 
-**Sarvam Year-End Hackathon · Track: Read More Books**
+Web application for document parsing, source-grounded Q&A, multi-turn chat, flashcard quiz generation/grading, speech-to-text, and text-to-speech built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **Sarvam AI REST APIs**.
 
-SHUTTERLOG is a NotebookLM + Duolingo style reading companion built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **Sarvam AI**.
+## Features
 
-Upload any PDF or page photo, ask source-grounded questions with highlighted page citations (via text or Tamil voice), finish 3 daily bite-sized lessons graded by **Sarvam Prism** to build your reading streak & XP, and listen to a two-voice Tamil audio overview mini-podcast.
+- **Document Ingestion (`/upload`)**: Uploads PDFs or page images (up to 15 MB) to Sarvam Document AI, polls the job status, and stores extracted text grouped by page number and reading order.
+- **Notebook Workspace (`/book/[id]`)**:
+  - **Album**: Displays extracted page text chunks and allows notebook deletion.
+  - **Snap**: Single-turn Q&A grounded strictly in uploaded page chunks with verbatim citations and line highlighting. Returns a refusal when the answer is absent from the source. Supports voice input via Saaras STT and optional translation via Mayura.
+  - **Buddy Chat**: Multi-turn chat backed by `sarvam-105b-conversations` using the last 12 turns of conversation history and retrieved book context, with optional voice input (Saaras) and per-message audio playback (Bulbul).
+  - **Quests**: Generates 3 daily micro-lessons from uploaded pages as 3D flip flashcards. User answers are graded by Sarvam Prism (`noul` yes/no probability + `0–4` score) to award XP and update IST-based daily streaks.
+  - **Radio**: Generates a 4–6 turn two-host dialogue script and synthesizes alternating WAV audio segments using Bulbul (`rohan` and `ritu`).
+- **Voice Language Selection**: UI copy stays in English. On first visit (and inside Camp Radio), users choose `en-IN` or `ta-IN` for AI replies, STT input, and TTS playback (`localStorage`).
 
----
+## Sarvam AI API Integration
 
-## Sarvam AI Product Table
+All Sarvam API calls execute server-side inside `src/app/api/sarvam/*` using `SARVAM_API_KEY` (also falls back to `SARVAM_API_SUBSCRIPTION_KEY`). Missing keys return HTTP `503`.
 
-| Product | Velai (What it does in SHUTTERLOG) | File |
-| :--- | :--- | :--- |
-| **Document AI (Sarvam Vision)** | Extracts text + page numbers from uploaded PDFs or page photos (`POST /doc-ai/v1/job/parse`) | `src/app/api/sarvam/upload/route.ts`, `src/lib/sarvam.ts` |
-| **Sarvam 105B** | Strictly source-grounded Q&A with verbatim citations, daily 3 micro-lessons generation, two-host Tamil podcast script, and daily reading reminder (`POST /v2/chat/completions`) | `src/app/api/sarvam/ask/route.ts`, `src/app/api/sarvam/lessons/route.ts`, `src/app/api/sarvam/audio-overview/route.ts`, `src/app/api/sarvam/reminder/route.ts` |
-| **Sarvam 105B Conversations** | Multi-turn Reading Buddy Chat inside each notebook (`/book/[id]`) with memory, Tamil tone, and page references (`POST /v2/chat/completions`) | `src/app/api/sarvam/chat/route.ts`, `src/components/notebook/ChatTab.tsx` |
-| **Saaras (`saaras:v4`)** | Speech-to-text for asking questions by voice in Tamil or English (`POST /speech-to-text`) | `src/app/api/sarvam/stt/route.ts`, `src/app/ask/page.tsx` |
-| **Bulbul (`bulbul:v3`)** | Text-to-speech for two-voice Tamil audio overview (`rohan` = Kavin, `ritu` = Ananya) and voice reading reminders (`POST /text-to-speech`) | `src/app/api/sarvam/audio-overview/route.ts`, `src/app/api/sarvam/reminder/route.ts`, `src/app/audio/page.tsx` |
-| **Sarvam Prism (`sarvam-prism`)** | Grades quiz answers with calibrated yes/no probability and 0–4 score to award XP (`POST /v2/systemone`) | `src/app/api/sarvam/grade/route.ts`, `src/app/learn/page.tsx` |
-| **Mayura (`mayura:v1`)** | Optional Tamil ↔ English translation toggle on Q&A answers (`POST /translate`) | `src/app/api/sarvam/translate/route.ts`, `src/app/ask/page.tsx` |
+| Product / Model | Endpoint | Purpose | Files |
+| :--- | :--- | :--- | :--- |
+| Document AI (`Sarvam Vision`) | `POST /doc-ai/v1/job/parse`, `GET /status`, `GET /results` | Async PDF/image OCR with page numbers & `reading_order` | `src/app/api/sarvam/upload/route.ts`, `src/lib/sarvam.ts` |
+| `sarvam-105b` | `POST /v2/chat/completions` | Grounded Q&A JSON, 3 daily lessons, podcast script, reading reminder | `src/app/api/sarvam/ask/route.ts`, `src/app/api/sarvam/lessons/route.ts`, `src/app/api/sarvam/audio-overview/route.ts`, `src/app/api/sarvam/reminder/route.ts` |
+| `sarvam-105b-conversations` | `POST /v2/chat/completions` | Multi-turn notebook chat with history | `src/app/api/sarvam/chat/route.ts`, `src/components/notebook/ChatTab.tsx` |
+| `saaras:v4` | `POST /speech-to-text` | Speech-to-text (`multipart/form-data`) | `src/app/api/sarvam/stt/route.ts` |
+| `bulbul:v3` | `POST /text-to-speech` | Base64 WAV synthesis (`en-IN` / `ta-IN`, `rohan` & `ritu`) | `src/app/api/sarvam/audio-overview/route.ts`, `src/app/api/sarvam/reminder/route.ts`, `src/app/api/sarvam/tts/route.ts` |
+| `sarvam-prism` | `POST /v2/systemone` | Calibrated quiz grading (`noul` + `score`) | `src/app/api/sarvam/grade/route.ts` |
+| `mayura:v1` | `POST /translate` | On-demand `en-IN` ↔ `ta-IN` translation | `src/app/api/sarvam/translate/route.ts` |
 
-All Sarvam API calls run **exclusively on the server** under `src/app/api/sarvam/...`. The API key is never exposed to the browser and no mock AI answers are returned when the key is missing.
+## Tech Stack
 
----
+- **Framework**: Next.js 15 (App Router), React 19, TypeScript
+- **Styling**: Tailwind CSS v4, Lucide icons, Google Fonts (`Fredoka`, `Baloo Thambi 2`, `Noto Sans Tamil`, `Space Mono`)
+- **Persistence**: Local JSON file (`data/padi-db.json` in dev, `/tmp/padi-data/padi-db.json` on Vercel) paired with browser `localStorage` (`src/lib/clientStore.ts`). AI API routes accept optional `bookSnapshot` / `lessonSnapshot` / `historySnapshot` payloads so stateless Vercel serverless invocations continue working when `/tmp` is not shared across containers.
 
-## Setup Steps (Local)
+## Setup
 
-1. **Install dependencies**
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+cp .env.example .env.local
+```
 
-2. **Configure environment variables**
-   Copy `.env.example` to `.env.local` and paste your key from [dashboard.sarvam.ai](https://dashboard.sarvam.ai):
-   ```bash
-   cp .env.example .env.local
-   ```
-   ```env
-   SARVAM_API_KEY=your_real_sarvam_api_key
-   ```
-   *(If you already use `SARVAM_API_SUBSCRIPTION_KEY` in `.env`, SHUTTERLOG automatically supports that variable name too.)*
+Set your API key in `.env.local`:
 
-3. **Run development server**
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:3000](http://localhost:3000).
+```env
+SARVAM_API_KEY=your_sarvam_api_key
+```
 
-4. **Type-check & production build**
-   ```bash
-   npm run lint
-   npm run build
-   ```
+Optional overrides (see `.env.example`): `SARVAM_CHAT_MODEL`, `SARVAM_STT_MODEL`, `SARVAM_TTS_MODEL`, `SARVAM_PRISM_MODEL`.
 
----
+## Commands
 
-## Deploy to Vercel
+```bash
+npm run dev    # Start local dev server
+npm run lint   # TypeScript type-check (tsc --noEmit)
+npm run build  # Production build
+npm start      # Run production server
+```
 
-1. Push this repo to GitHub and import it in Vercel.
-2. Under **Project Settings → Environment Variables**, add `SARVAM_API_KEY`.
-3. Deploy!
+## Deployment (Vercel)
 
-> **Storage Note:** SHUTTERLOG stores books, Q&A history, lessons, streak, and XP in a local JSON file (`data/padi-db.json`) so there are zero native SQLite binary issues on Vercel. On Vercel serverless functions, it writes to `/tmp/padi-data/padi-db.json`, which is ephemeral per serverless instance. For persistent multi-device storage later, swap `src/lib/db.ts` with Vercel Postgres / Supabase / KV.
-
----
-
-## Project Pages
-
-- `/` — Home Dashboard: streak flame, XP, today's reading goal, **Start** button, AI reading reminder (with voice playback)
-- `/upload` — Upload PDF / page photo → Document AI extracts text + page numbers
-- `/ask` — Source-grounded Q&A + Saaras mic button + clickable page citations with highlighted lines + strict "source-la இல்லை" refusal
-- `/learn` — Daily 3 micro-lessons + Sarvam Prism answer grading + XP & streak updates
-- `/audio` — Two-voice Tamil audio overview podcast player (Kavin & Ananya)
-
+1. Import the repository in Vercel.
+2. Add `SARVAM_API_KEY` under **Project Settings → Environment Variables**.
+3. Deploy.

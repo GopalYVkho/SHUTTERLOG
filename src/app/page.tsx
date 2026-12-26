@@ -17,6 +17,7 @@ import {
 import { useLanguage } from "@/components/LanguageContext";
 import { t } from "@/lib/i18n";
 import { ToemCampScene } from "@/components/ToemArtwork";
+import { ConfirmModal } from "@/components/ConfirmModal";
 import { deleteClientBook, getClientBooks, getClientProgress } from "@/lib/clientStore";
 import type { ProgressState } from "@/lib/types";
 
@@ -38,6 +39,7 @@ export default function HomePage() {
   const [loadingReminder, setLoadingReminder] = useState(false);
   const [playingVoice, setPlayingVoice] = useState(false);
   const [reminderError, setReminderError] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
 
   const loadDashboard = () => {
     const localBooks = getClientBooks().map((b) => ({
@@ -91,15 +93,16 @@ export default function HomePage() {
     loadDashboard();
   }, []);
 
-  const handleDeleteBook = async (e: React.MouseEvent, id: string, title: string) => {
+  const handleDeleteBook = (e: React.MouseEvent, id: string, title: string) => {
     e.preventDefault();
     e.stopPropagation();
-    const ok = window.confirm(
-      lang === "ta"
-        ? `"${title}" புத்தகத்தை நீக்கவா?`
-        : `Delete "${title}"?`
-    );
-    if (!ok) return;
+    setDeleteTarget({ id, title });
+  };
+
+  const confirmDeleteBook = async () => {
+    if (!deleteTarget) return;
+    const { id } = deleteTarget;
+    setDeleteTarget(null);
     deleteClientBook(id);
     await fetch(`/api/books/${id}`, { method: "DELETE" }).catch(() => {});
     loadDashboard();
@@ -157,6 +160,19 @@ export default function HomePage() {
 
   return (
     <div className="space-y-8">
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Delete Notebook?"
+        message={
+          deleteTarget
+            ? `Remove "${deleteTarget.title}" along with its pages, Q&A, chat, and lessons?`
+            : ""
+        }
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        onConfirm={confirmDeleteBook}
+        onCancel={() => setDeleteTarget(null)}
+      />
       {/* CAMP HERO: Crisp TOEM Viewfinder */}
       <section className="toem-card toem-viewfinder overflow-hidden p-6 sm:p-8">
         <div className="font-toem-mono flex flex-wrap items-center justify-between gap-2 pb-4 text-[11px] font-bold uppercase tracking-wider text-[#6b6b66]">

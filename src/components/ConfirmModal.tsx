@@ -1,0 +1,89 @@
+"use client";
+
+import React, { useEffect } from "react";
+import { Trash2, X } from "lucide-react";
+
+export function ConfirmModal({
+  open,
+  title,
+  message,
+  confirmLabel = "Delete",
+  cancelLabel = "Cancel",
+  onConfirm,
+  onCancel,
+}: {
+  open: boolean;
+  title: string;
+  message: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCancel();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onCancel]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[2px]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-modal-title"
+      onClick={onCancel}
+    >
+      <div
+        className="anim-pop-in toem-card relative w-full max-w-sm p-6 text-center shadow-[7px_7px_0_#121212] space-y-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onCancel}
+          aria-label="Close"
+          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#121212] bg-white text-[#121212] hover:bg-[#121212] hover:text-white transition cursor-pointer"
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border-[2.5px] border-[#dc2626] bg-[#fff5f5] text-[#dc2626]">
+          <Trash2 className="h-7 w-7" />
+        </div>
+
+        <div className="space-y-1">
+          <h2
+            id="confirm-modal-title"
+            className="font-toem-display text-[22px] font-bold leading-tight text-[#121212]"
+          >
+            {title}
+          </h2>
+          <p className="text-[13.5px] leading-relaxed text-[#555550]">{message}</p>
+        </div>
+
+        <div className="flex items-center justify-center gap-3 pt-1">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="toem-btn flex-1 py-2.5 text-[13px] font-bold cursor-pointer"
+          >
+            {cancelLabel}
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="flex-1 rounded-full border-[2.5px] border-[#dc2626] bg-[#dc2626] py-2.5 text-[13px] font-bold text-white shadow-[3px_3px_0_#121212] transition hover:bg-[#b91c1c] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none cursor-pointer"
+          >
+            {confirmLabel}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
