@@ -2,7 +2,7 @@ import type { AppLang } from "./types";
 
 export const UI_TEXT = {
   ta: {
-    brand: "படி",
+    brand: "SHUTTERLOG",
     brandSub: "உங்கள் தமிழ் வாசிப்பு துணை",
     nav: {
       home: "முகப்பு",
@@ -61,7 +61,7 @@ export const UI_TEXT = {
       groundedBadge: "Source-இல் இருந்து உறுதி செய்யப்பட்டது",
       notFoundBadge: "Source-இல் இல்லை",
       notFoundHint:
-        "Padi யூகிக்காது. இந்தக் கேள்விக்குரிய தகவல் பதிவேற்றிய பக்கங்களில் நேரடியாக இல்லை.",
+        "SHUTTERLOG யூகிக்காது. இந்தக் கேள்விக்குரிய தகவல் பதிவேற்றிய பக்கங்களில் நேரடியாக இல்லை.",
       citationsLabel: "ஆதாரப் பக்கங்கள் (கிளிக் செய்து highlight பார்)",
       sourcePanelTitle: "ஆதாரப் பக்கம்",
       highlightTip: "இடது பக்கத்திலிருந்து ஒரு மேற்கோளை (citation) கிளிக் செய்தால் அந்த வரி இங்கே highlight ஆகும்.",
@@ -120,7 +120,7 @@ export const UI_TEXT = {
     },
   },
   en: {
-    brand: "Padi",
+    brand: "SHUTTERLOG",
     brandSub: "Your Tamil-first reading companion",
     nav: {
       home: "Home",
@@ -131,7 +131,7 @@ export const UI_TEXT = {
     },
     apiKeyMissingTitle: "Sarvam API Key Not Configured",
     apiKeyMissingBody:
-      "Add SARVAM_API_KEY in .env.local (or Vercel Environment Variables). Padi never returns mock AI answers.",
+      "Add SARVAM_API_KEY in .env.local (or Vercel Environment Variables). SHUTTERLOG never returns mock AI answers.",
     common: {
       loading: "Loading...",
       noBooksYet: "No books uploaded yet.",
@@ -179,7 +179,7 @@ export const UI_TEXT = {
       groundedBadge: "Verified from source",
       notFoundBadge: "Not in source",
       notFoundHint:
-        "Padi never guesses. This answer is not directly stated in your uploaded pages.",
+        "SHUTTERLOG never guesses. This answer is not directly stated in your uploaded pages.",
       citationsLabel: "Source citations (click to highlight)",
       sourcePanelTitle: "Source Page",
       highlightTip: "Click any citation on the left to jump and highlight that exact line here.",

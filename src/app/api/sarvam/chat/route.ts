@@ -45,7 +45,7 @@ export async function POST(request: Request) {
 
     const bookId = String(body.bookId || "").trim();
     const message = String(body.message || "").trim();
-    const responseLang = body.responseLang === "en" ? "en" : "ta";
+    const responseLang = body.responseLang === "ta" ? "ta" : "en";
 
     if (!bookId || !message) {
       return NextResponse.json(
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
       .map((c) => `--- PAGE ${c.pageNumber} ---\n${c.text}`)
       .join("\n\n");
 
-    const systemPrompt = `You are Padi Buddy (படி நண்பன்), a warm, encouraging co-reader & study partner discussing the book "${book.title}" with the user.
+    const systemPrompt = `You are SHUTTERLOG Buddy, a warm, encouraging co-reader & study partner discussing the book "${book.title}" with the user.
 STYLE:
 - Talk naturally like a smart reading friend over coffee — concise (2-5 short sentences), engaging, conversational.
 - Reply in ${responseLang === "en" ? "simple, friendly English" : "natural, warm spoken Tamil (light English terms OK if helpful)"}.

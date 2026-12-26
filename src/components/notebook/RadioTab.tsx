@@ -8,7 +8,7 @@ import { CassetteReel } from "@/components/ToemArtwork";
 import type { AudioSegment } from "@/lib/types";
 
 export function RadioTab({ bookId }: { bookId: string }) {
-  const { lang } = useLanguage();
+  const { lang, aiLang } = useLanguage();
   const copy = t(lang);
 
   const [generating, setGenerating] = useState(false);
@@ -81,7 +81,10 @@ export function RadioTab({ bookId }: { bookId: string }) {
       const res = await fetch("/api/sarvam/audio-overview", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bookId }),
+        body: JSON.stringify({
+          bookId,
+          voiceLang: aiLang === "ta" ? "ta-IN" : "en-IN",
+        }),
       });
       const data = (await res.json()) as {
         titleTa?: string;

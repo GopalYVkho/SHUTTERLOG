@@ -24,7 +24,7 @@ export async function POST(request: Request) {
 
     const bookId = String(body.bookId || "").trim();
     const question = String(body.question || "").trim();
-    const responseLang = body.responseLang === "en" ? "en" : "ta";
+    const responseLang = body.responseLang === "ta" ? "ta" : "en";
 
     if (!bookId || !question) {
       return NextResponse.json(
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
       .map((c) => `--- PAGE ${c.pageNumber} ---\n${c.text}`)
       .join("\n\n");
 
-    const systemPrompt = `You are Padi (படி), a strictly source-grounded reading companion.
+    const systemPrompt = `You are SHUTTERLOG, a strictly source-grounded reading companion.
 RULES (MUST FOLLOW WITHOUT EXCEPTION):
 1. Answer ONLY using facts explicitly stated in the provided book pages below.
 2. NEVER guess, assume, extrapolate, or bring outside knowledge.

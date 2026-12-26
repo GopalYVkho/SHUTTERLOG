@@ -4,6 +4,7 @@ import "./globals.css";
 import { LanguageProvider } from "@/components/LanguageContext";
 import { Navbar } from "@/components/Navbar";
 import { ApiKeyBanner } from "@/components/ApiKeyBanner";
+import { VoiceLangModal } from "@/components/VoiceLangModal";
 
 const fredoka = Fredoka({
   subsets: ["latin"],
@@ -30,7 +31,7 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "PADI — A Tamil Reading Adventure",
+  title: "SHUTTERLOG — A Reading Adventure",
   description:
     "TOEM-inspired monochrome Tamil-first reading companion powered by Sarvam AI (Document AI, Sarvam 105B, Saaras, Bulbul, Sarvam Prism).",
 };
@@ -42,13 +43,14 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="ta"
+      lang="en"
       className={`${fredoka.variable} ${balooThambi.variable} ${notoTamil.variable} ${spaceMono.variable}`}
     >
       <body className="min-h-screen antialiased">
         <LanguageProvider>
           <Navbar />
           <ApiKeyBanner />
+          <VoiceLangModal />
           <main className="mx-auto max-w-[1100px] px-4 pb-20 pt-6">{children}</main>
         </LanguageProvider>
       </body>

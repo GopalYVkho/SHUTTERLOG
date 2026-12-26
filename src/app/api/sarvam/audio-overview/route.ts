@@ -21,7 +21,10 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       bookId?: string;
       pageNumber?: number | null;
+      voiceLang?: "en-IN" | "ta-IN";
     };
+    const voiceLang: "en-IN" | "ta-IN" = body.voiceLang === "ta-IN" ? "ta-IN" : "en-IN";
+    const isTamil = voiceLang === "ta-IN";
     const bookId = String(body.bookId || "").trim();
     if (!bookId) {
       return NextResponse.json({ error: "bookId thevai." }, { status: 400 });
@@ -47,18 +50,23 @@ export async function POST(request: Request) {
       messages: [
         {
           role: "system",
-          content:
-            "You write lively, natural two-host Tamil mini-podcast dialogues strictly based on the provided book text. Output valid JSON only.",
+          content: isTamil
+            ? "You write lively, natural two-host Tamil mini-podcast dialogues strictly based on the provided book text. Output valid JSON only."
+            : "You write lively, natural two-host English mini-podcast dialogues strictly based on the provided book text. Output valid JSON only.",
         },
         {
           role: "user",
-          content: `Create a warm, engaging 4 to 6 turn Tamil podcast conversation between two hosts:
+          content: `Create a warm, engaging 4 to 6 turn ${isTamil ? "Tamil" : "English"} podcast conversation between two hosts:
 - "kavin" (male host, curious & energetic)
 - "ananya" (female co-host, insightful & clear)
-Use natural spoken Tamil (light English terms only if they appear in the book). Every fact MUST come ONLY from the source text below. Keep each turn concise (1-2 short sentences, under 220 characters) so audio plays smoothly.
+${
+  isTamil
+    ? "Use natural spoken Tamil (light English terms only if they appear in the book)."
+    : "Use natural conversational Indian English."
+} Every fact MUST come ONLY from the source text below. Keep each turn concise (1-2 short sentences, under 220 characters) so audio plays smoothly.
 Output ONLY valid JSON:
 {
-  "titleTa": "short Tamil episode title",
+  "titleTa": "short episode title",
   "turns": [
     { "host": "kavin", "text": "..." },
     { "host": "ananya", "text": "..." }
@@ -93,7 +101,7 @@ ${sourceText}`,
         const speaker: "rohan" | "ritu" = isKavin ? "rohan" : "ritu";
         const audio = await synthesizeWithBulbul({
           text: turn.text.trim(),
-          languageCode: "ta-IN",
+          languageCode: voiceLang,
           speaker,
           pace: 1.0,
         });

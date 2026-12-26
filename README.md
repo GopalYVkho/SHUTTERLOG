@@ -1,8 +1,8 @@
-# படி (Padi) — Tamil-first Reading Companion
+# SHUTTERLOG — Tamil-first Reading Companion
 
 **Sarvam Year-End Hackathon · Track: Read More Books**
 
-Padi is a NotebookLM + Duolingo style Tamil-first reading companion built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **Sarvam AI**.
+SHUTTERLOG is a NotebookLM + Duolingo style reading companion built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **Sarvam AI**.
 
 Upload any PDF or page photo, ask source-grounded questions with highlighted page citations (via text or Tamil voice), finish 3 daily bite-sized lessons graded by **Sarvam Prism** to build your reading streak & XP, and listen to a two-voice Tamil audio overview mini-podcast.
 
@@ -10,7 +10,7 @@ Upload any PDF or page photo, ask source-grounded questions with highlighted pag
 
 ## Sarvam AI Product Table
 
-| Product | Velai (What it does in Padi) | File |
+| Product | Velai (What it does in SHUTTERLOG) | File |
 | :--- | :--- | :--- |
 | **Document AI (Sarvam Vision)** | Extracts text + page numbers from uploaded PDFs or page photos (`POST /doc-ai/v1/job/parse`) | `src/app/api/sarvam/upload/route.ts`, `src/lib/sarvam.ts` |
 | **Sarvam 105B** | Strictly source-grounded Q&A with verbatim citations, daily 3 micro-lessons generation, two-host Tamil podcast script, and daily reading reminder (`POST /v2/chat/completions`) | `src/app/api/sarvam/ask/route.ts`, `src/app/api/sarvam/lessons/route.ts`, `src/app/api/sarvam/audio-overview/route.ts`, `src/app/api/sarvam/reminder/route.ts` |
@@ -39,7 +39,7 @@ All Sarvam API calls run **exclusively on the server** under `src/app/api/sarvam
    ```env
    SARVAM_API_KEY=your_real_sarvam_api_key
    ```
-   *(If you already use `SARVAM_API_SUBSCRIPTION_KEY` in `.env`, Padi automatically supports that variable name too.)*
+   *(If you already use `SARVAM_API_SUBSCRIPTION_KEY` in `.env`, SHUTTERLOG automatically supports that variable name too.)*
 
 3. **Run development server**
    ```bash
@@ -61,7 +61,7 @@ All Sarvam API calls run **exclusively on the server** under `src/app/api/sarvam
 2. Under **Project Settings → Environment Variables**, add `SARVAM_API_KEY`.
 3. Deploy!
 
-> **Storage Note:** Padi stores books, Q&A history, lessons, streak, and XP in a local JSON file (`data/padi-db.json`) so there are zero native SQLite binary issues on Vercel. On Vercel serverless functions, it writes to `/tmp/padi-data/padi-db.json`, which is ephemeral per serverless instance. For persistent multi-device storage later, swap `src/lib/db.ts` with Vercel Postgres / Supabase / KV.
+> **Storage Note:** SHUTTERLOG stores books, Q&A history, lessons, streak, and XP in a local JSON file (`data/padi-db.json`) so there are zero native SQLite binary issues on Vercel. On Vercel serverless functions, it writes to `/tmp/padi-data/padi-db.json`, which is ephemeral per serverless instance. For persistent multi-device storage later, swap `src/lib/db.ts` with Vercel Postgres / Supabase / KV.
 
 ---
 

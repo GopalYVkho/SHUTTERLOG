@@ -15,7 +15,7 @@ import { useLanguage } from "@/components/LanguageContext";
 import type { Book, ChatTurnEntry } from "@/lib/types";
 
 export function ChatTab({ book }: { book: Book }) {
-  const { lang } = useLanguage();
+  const { lang, aiLang } = useLanguage();
   const [messages, setMessages] = useState<ChatTurnEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [input, setInput] = useState("");
@@ -69,7 +69,7 @@ export function ChatTab({ book }: { book: Book }) {
         body: JSON.stringify({
           bookId: book.id,
           message: msg,
-          responseLang: lang,
+          responseLang: aiLang,
         }),
       });
       const data = (await res.json()) as { messages?: ChatTurnEntry[]; error?: string };
@@ -118,7 +118,7 @@ export function ChatTab({ book }: { book: Book }) {
         try {
           const form = new FormData();
           form.append("file", blob, "chat.webm");
-          form.append("languageCode", lang === "ta" ? "ta-IN" : "en-IN");
+          form.append("languageCode", aiLang === "ta" ? "ta-IN" : "en-IN");
           const res = await fetch("/api/sarvam/stt", { method: "POST", body: form });
           const data = (await res.json()) as { transcript?: string; error?: string };
           if (!res.ok || !data.transcript) {
@@ -159,7 +159,7 @@ export function ChatTab({ book }: { book: Book }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           text: entry.content,
-          languageCode: lang === "ta" ? "ta-IN" : "en-IN",
+          languageCode: aiLang === "ta" ? "ta-IN" : "en-IN",
           speaker: "ritu",
         }),
       });

@@ -40,7 +40,7 @@ export function SnapTab({
   initialHistory: QAEntry[];
   onHistoryChange?: (entries: QAEntry[]) => void;
 }) {
-  const { lang } = useLanguage();
+  const { lang, aiLang } = useLanguage();
   const copy = t(lang);
 
   const [history, setHistory] = useState<QAEntry[]>(initialHistory);
@@ -89,7 +89,7 @@ export function SnapTab({
         body: JSON.stringify({
           bookId: book.id,
           question: q,
-          responseLang: lang,
+          responseLang: aiLang,
         }),
       });
       const data = (await res.json()) as { entry?: QAEntry; error?: string };
@@ -140,7 +140,7 @@ export function SnapTab({
         try {
           const form = new FormData();
           form.append("file", blob, "question.webm");
-          form.append("languageCode", lang === "ta" ? "ta-IN" : "en-IN");
+          form.append("languageCode", aiLang === "ta" ? "ta-IN" : "en-IN");
 
           const res = await fetch("/api/sarvam/stt", {
             method: "POST",

@@ -16,15 +16,17 @@ export async function POST(request: Request) {
     const body = (await request.json().catch(() => ({}))) as {
       withVoice?: boolean;
       force?: boolean;
+      voiceLang?: "en-IN" | "ta-IN";
     };
+    const voiceLang: "en-IN" | "ta-IN" = body.voiceLang === "ta-IN" ? "ta-IN" : "en-IN";
     const db = readDB();
     const today = getTodayIST();
 
     let messageTa = db.reminderCache?.date === today && !body.force ? db.reminderCache.messageTa : "";
     let messageEn = db.reminderCache?.date === today && !body.force ? db.reminderCache.messageEn : "";
 
-    if (!messageTa) {
-      const bookTitles = db.books.slice(0, 3).map((b) => b.title).join(", ") || "உங்கள் புத்தகம்";
+    if (!messageEn) {
+      const bookTitles = db.books.slice(0, 3).map((b) => b.title).join(", ") || "your book";
       const raw = await callSarvamChat({
         temperature: 0.7,
         maxTokens: 1500,
@@ -32,21 +34,25 @@ export async function POST(request: Request) {
           {
             role: "system",
             content:
-              "You write warm, motivating 1-sentence daily reading reminders in Tamil and English. Output valid JSON only.",
+              "You write warm, motivating 1-sentence daily reading reminders in English and Tamil. Output valid JSON only.",
           },
           {
             role: "user",
             content: `Reader stats: streak=${db.progress.streak} days, XP=${db.progress.xp}, pagesReadToday=${db.progress.pagesReadToday}/${db.progress.dailyGoalPages}, books=${bookTitles}.
 Write ONE friendly, short, encouraging daily reading reminder (max 20 words each).
 Output JSON only:
-{ "messageTa": "...", "messageEn": "..." }`,
+{ "messageEn": "...", "messageTa": "..." }`,
           },
         ],
       });
 
       const parsed = extractJsonFromText<{ messageTa?: string; messageEn?: string }>(raw);
-      messageTa = String(parsed.messageTa || "இன்று 5 நிமிடம் படிப்போம்! உங்கள் தொடர்ச்சியைத் தொடருங்கள்.");
-      messageEn = String(parsed.messageEn || "Let's read for 5 minutes today and keep your streak alive!");
+      messageEn = String(
+        parsed.messageEn || "Let's read for 5 minutes today and keep your streak alive!"
+      );
+      messageTa = String(
+        parsed.messageTa || "இன்று 5 நிமிடம் படிப்போம்! உங்கள் தொடர்ச்சியைத் தொடருங்கள்."
+      );
 
       db.reminderCache = { date: today, messageTa, messageEn };
       writeDB(db);
@@ -54,9 +60,11 @@ Output JSON only:
 
     let audioBase64: string | undefined;
     if (body.withVoice) {
+      // Match the spoken audio directly to the displayed language
+      const textToSpeak = voiceLang === "ta-IN" ? messageTa : messageEn;
       const audio = await synthesizeWithBulbul({
-        text: messageTa,
-        languageCode: "ta-IN",
+        text: textToSpeak,
+        languageCode: voiceLang,
         speaker: "ritu",
         pace: 1.0,
       });
@@ -64,8 +72,9 @@ Output JSON only:
     }
 
     return NextResponse.json({
-      messageTa,
       messageEn,
+      messageTa,
+      voiceLang,
       audioBase64,
       mimeType: audioBase64 ? "audio/wav" : undefined,
     });
@@ -74,4 +83,3 @@ Output JSON only:
     return NextResponse.json(body, { status });
   }
 }
-

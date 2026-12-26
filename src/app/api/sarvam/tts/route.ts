@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     }
     const audio = await synthesizeWithBulbul({
       text,
-      languageCode: body.languageCode === "en-IN" ? "en-IN" : "ta-IN",
+      languageCode: body.languageCode === "ta-IN" ? "ta-IN" : "en-IN",
       speaker: body.speaker || "ritu",
       pace: 1.0,
     });

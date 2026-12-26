@@ -29,7 +29,7 @@ interface DashboardData {
 const POLAROID_TILTS = ["-rotate-2", "rotate-1", "-rotate-1", "rotate-2"];
 
 export default function HomePage() {
-  const { lang } = useLanguage();
+  const { lang, aiLang, setAiLang } = useLanguage();
   const copy = t(lang);
 
   const [data, setData] = useState<DashboardData | null>(null);
@@ -72,7 +72,11 @@ export default function HomePage() {
       const res = await fetch("/api/sarvam/reminder", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ withVoice, force: false }),
+        body: JSON.stringify({
+          withVoice,
+          force: false,
+          voiceLang: aiLang === "ta" ? "ta-IN" : "en-IN",
+        }),
       });
       const json = (await res.json()) as {
         messageTa?: string;
@@ -258,17 +262,41 @@ export default function HomePage() {
           </div>
           <p className="text-[14.5px] font-medium text-[#121212]">
             “{reminder
-              ? lang === "ta"
+              ? aiLang === "ta"
                 ? reminder.messageTa
                 : reminder.messageEn
-              : lang === "ta"
-                ? "இன்று 5 நிமிடம் படிப்போம்! ஒரு புத்தகத்தைத் திறந்து இன்றைய quest-ஐத் தொடங்கு."
-                : "Let's read for 5 cozy minutes today. Open a notebook and start your quests!"}”
+              : "Let's read for 5 cozy minutes today. Open a notebook and start your quests!"}”
           </p>
           {reminderError && <p className="text-[12px] text-[#dc2626]">{reminderError}</p>}
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Voice language picker right inside Camp Radio */}
+          <div
+            className="inline-flex overflow-hidden rounded-full border-[2.5px] border-[#121212] bg-white"
+            role="group"
+            aria-label="Voice language"
+          >
+            <button
+              type="button"
+              onClick={() => setAiLang("en")}
+              className={`px-3 py-1.5 text-[11.5px] font-bold transition cursor-pointer ${
+                aiLang === "en" ? "bg-[#121212] text-white" : "text-[#121212] hover:bg-[#f2f2ec]"
+              }`}
+            >
+              EN Voice
+            </button>
+            <button
+              type="button"
+              onClick={() => setAiLang("ta")}
+              className={`px-3 py-1.5 text-[11.5px] font-bold transition cursor-pointer ${
+                aiLang === "ta" ? "bg-[#121212] text-white" : "text-[#121212] hover:bg-[#f2f2ec]"
+              }`}
+            >
+              தமிழ் Voice
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={() => handleReminder(false)}
