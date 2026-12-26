@@ -26,6 +26,7 @@ body {
   font-family: var(--font-toem-display), var(--font-toem-tamil), sans-serif;
 }
 
+@layer components {
 /* Chunky hand-drawn ink card with hard offset comic shadow */
 .toem-card {
   background-color: #ffffff;
@@ -126,6 +127,20 @@ body {
   background-color: #fff5f5;
 }
 
+/* Hand-drawn input */
+.toem-input {
+  background-color: #ffffff;
+  border: 2.5px solid #121212;
+  border-radius: 12px;
+  color: #121212;
+}
+
+.toem-input:focus {
+  outline: none;
+  box-shadow: 3px 3px 0 #121212;
+}
+}
+
 /* Viewfinder corner brackets */
 .toem-viewfinder {
   position: relative;
@@ -154,19 +169,6 @@ body {
   right: 12px;
   border-bottom: 3px solid #121212;
   border-right: 3px solid #121212;
-}
-
-/* Hand-drawn input */
-.toem-input {
-  background-color: #ffffff;
-  border: 2.5px solid #121212;
-  border-radius: 12px;
-  color: #121212;
-}
-
-.toem-input:focus {
-  outline: none;
-  box-shadow: 3px 3px 0 #121212;
 }
 
 /* Spiral field-notebook binding holes */
