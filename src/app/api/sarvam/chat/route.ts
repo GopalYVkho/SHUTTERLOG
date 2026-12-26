@@ -11,7 +11,7 @@ import {
 } from "@/lib/db";
 import { selectRelevantChunks } from "@/lib/chunker";
 import { callSarvamChat, handleRouteError } from "@/lib/sarvam";
-import type { ChatTurnEntry } from "@/lib/types";
+import type { Book, ChatTurnEntry } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const maxDuration = 45;
@@ -41,6 +41,8 @@ export async function POST(request: Request) {
       bookId?: string;
       message?: string;
       responseLang?: "ta" | "en";
+      bookSnapshot?: Book;
+      historySnapshot?: ChatTurnEntry[];
     };
 
     const bookId = String(body.bookId || "").trim();
@@ -54,12 +56,22 @@ export async function POST(request: Request) {
       );
     }
 
-    const book = getBookById(bookId);
+    const book =
+      getBookById(bookId) ??
+      (body.bookSnapshot && Array.isArray(body.bookSnapshot.chunks)
+        ? body.bookSnapshot
+        : undefined);
     if (!book) {
       return NextResponse.json({ error: "Book not found." }, { status: 404 });
     }
 
-    const existing = getBookChat(bookId);
+    const serverExisting = getBookChat(bookId);
+    const existing =
+      serverExisting.length > 0
+        ? serverExisting
+        : Array.isArray(body.historySnapshot)
+          ? body.historySnapshot
+          : [];
     const recentTurns = existing.slice(-12).map((m) => ({
       role: m.role,
       content: m.content,

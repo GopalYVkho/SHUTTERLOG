@@ -5,9 +5,10 @@ import { AlertCircle, Headphones, Loader2, Pause, Play, Square, Volume2 } from "
 import { useLanguage } from "@/components/LanguageContext";
 import { t } from "@/lib/i18n";
 import { CassetteReel } from "@/components/ToemArtwork";
-import type { AudioSegment } from "@/lib/types";
+import type { AudioSegment, Book } from "@/lib/types";
 
-export function RadioTab({ bookId }: { bookId: string }) {
+export function RadioTab({ book }: { book: Book }) {
+  const bookId = book.id;
   const { lang, aiLang } = useLanguage();
   const copy = t(lang);
 
@@ -84,6 +85,7 @@ export function RadioTab({ bookId }: { bookId: string }) {
         body: JSON.stringify({
           bookId,
           voiceLang: aiLang === "ta" ? "ta-IN" : "en-IN",
+          bookSnapshot: book,
         }),
       });
       const data = (await res.json()) as {

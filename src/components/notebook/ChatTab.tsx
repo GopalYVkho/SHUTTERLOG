@@ -12,6 +12,7 @@ import {
   Volume2,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
+import { getClientChat, saveClientChat } from "@/lib/clientStore";
 import type { Book, ChatTurnEntry } from "@/lib/types";
 
 export function ChatTab({ book }: { book: Book }) {
@@ -39,9 +40,12 @@ export function ChatTab({ book }: { book: Book }) {
     fetch(`/api/sarvam/chat?bookId=${book.id}`)
       .then((res) => res.json())
       .then((data: { messages?: ChatTurnEntry[] }) => {
-        setMessages(data.messages ?? []);
+        const serverMsgs = data.messages ?? [];
+        setMessages(serverMsgs.length > 0 ? serverMsgs : getClientChat(book.id));
       })
-      .catch(() => {})
+      .catch(() => {
+        setMessages(getClientChat(book.id));
+      })
       .finally(() => setLoading(false));
 
     return () => {
@@ -70,6 +74,8 @@ export function ChatTab({ book }: { book: Book }) {
           bookId: book.id,
           message: msg,
           responseLang: aiLang,
+          bookSnapshot: book,
+          historySnapshot: messages,
         }),
       });
       const data = (await res.json()) as { messages?: ChatTurnEntry[]; error?: string };
@@ -77,6 +83,7 @@ export function ChatTab({ book }: { book: Book }) {
         throw new Error(data.error || "Chat failed");
       }
       setMessages(data.messages);
+      saveClientChat(book.id, data.messages);
       if (!textOverride) setInput("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Chat failed");
@@ -90,7 +97,8 @@ export function ChatTab({ book }: { book: Book }) {
       lang === "ta" ? "இந்த உரையாடலை அழிக்கவா?" : "Clear this buddy conversation?"
     );
     if (!ok) return;
-    await fetch(`/api/sarvam/chat?bookId=${book.id}`, { method: "DELETE" });
+    saveClientChat(book.id, []);
+    await fetch(`/api/sarvam/chat?bookId=${book.id}`, { method: "DELETE" }).catch(() => {});
     setMessages([]);
   };
 

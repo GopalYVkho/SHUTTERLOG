@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { addQAEntry, getBookById, readDB, recordActivity, writeDB } from "@/lib/db";
 import { selectRelevantChunks } from "@/lib/chunker";
 import { callSarvamChat, extractJsonFromText, handleRouteError } from "@/lib/sarvam";
-import type { Citation, QAEntry } from "@/lib/types";
+import type { Book, Citation, QAEntry } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const maxDuration = 45;
@@ -20,6 +20,7 @@ export async function POST(request: Request) {
       bookId?: string;
       question?: string;
       responseLang?: "ta" | "en";
+      bookSnapshot?: Book;
     };
 
     const bookId = String(body.bookId || "").trim();
@@ -33,7 +34,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const book = getBookById(bookId);
+    const book =
+      getBookById(bookId) ??
+      (body.bookSnapshot && Array.isArray(body.bookSnapshot.chunks)
+        ? body.bookSnapshot
+        : undefined);
     if (!book) {
       return NextResponse.json(
         { error: "Indha book kidaikkala (Book not found)." },

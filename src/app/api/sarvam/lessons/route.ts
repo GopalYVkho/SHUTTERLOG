@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getBookById, getTodayLessons, saveTodayLessons } from "@/lib/db";
 import { getTodayIST } from "@/lib/date";
 import { callSarvamChat, extractJsonFromText, handleRouteError } from "@/lib/sarvam";
-import type { DailyLesson } from "@/lib/types";
+import type { Book, DailyLesson } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -29,7 +29,11 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as { bookId?: string; force?: boolean };
+    const body = (await request.json()) as {
+      bookId?: string;
+      force?: boolean;
+      bookSnapshot?: Book;
+    };
     const bookId = String(body.bookId || "").trim();
     const force = Boolean(body.force);
 
@@ -37,7 +41,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "bookId thevai (bookId is required)." }, { status: 400 });
     }
 
-    const book = getBookById(bookId);
+    const book =
+      getBookById(bookId) ??
+      (body.bookSnapshot && Array.isArray(body.bookSnapshot.chunks)
+        ? body.bookSnapshot
+        : undefined);
     if (!book) {
       return NextResponse.json({ error: "Book not found." }, { status: 404 });
     }

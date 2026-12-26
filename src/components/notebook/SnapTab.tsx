@@ -13,6 +13,7 @@ import {
 import { useLanguage } from "@/components/LanguageContext";
 import { t } from "@/lib/i18n";
 import { normalizeForMatch } from "@/lib/chunker";
+import { saveClientQA } from "@/lib/clientStore";
 import type { Book, Citation, QAEntry } from "@/lib/types";
 
 function lineMatchesSnippet(line: string, snippet: string): boolean {
@@ -90,6 +91,7 @@ export function SnapTab({
           bookId: book.id,
           question: q,
           responseLang: aiLang,
+          bookSnapshot: book,
         }),
       });
       const data = (await res.json()) as { entry?: QAEntry; error?: string };
@@ -99,6 +101,7 @@ export function SnapTab({
 
       const next = [data.entry, ...history];
       setHistory(next);
+      saveClientQA(book.id, next);
       onHistoryChange?.(next);
       setQuestion("");
       if (data.entry.foundInSource && data.entry.citations[0]) {

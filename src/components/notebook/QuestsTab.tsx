@@ -21,9 +21,16 @@ import {
   CelebrationBurst,
   type CelebrationPayload,
 } from "@/components/notebook/CelebrationBurst";
-import type { DailyLesson, ProgressState } from "@/lib/types";
+import {
+  getClientLessons,
+  getClientProgress,
+  saveClientLessons,
+  saveClientProgress,
+} from "@/lib/clientStore";
+import type { Book, DailyLesson, ProgressState } from "@/lib/types";
 
-export function QuestsTab({ bookId }: { bookId: string }) {
+export function QuestsTab({ book }: { book: Book }) {
+  const bookId = book.id;
   const { lang } = useLanguage();
   const copy = t(lang);
 
@@ -53,13 +60,26 @@ export function QuestsTab({ bookId }: { bookId: string }) {
       fetch("/api/books").then((r) => r.json()),
     ])
       .then(([lData, bData]: [{ lessons?: DailyLesson[] }, { progress?: ProgressState }]) => {
-        const list = lData.lessons ?? [];
+        const serverList = lData.lessons ?? [];
+        const localList = getClientLessons(bookId);
+        const list = serverList.length > 0 ? serverList : localList;
         setLessons(list);
         const firstPending = list.findIndex((l) => !l.completed);
         setCardIdx(firstPending >= 0 ? firstPending : 0);
-        if (bData.progress) setProgress(bData.progress);
+        const localProgress = getClientProgress();
+        const serverProgress = bData.progress;
+        if (localProgress && (!serverProgress || localProgress.xp > serverProgress.xp)) {
+          setProgress(localProgress);
+        } else if (serverProgress) {
+          setProgress(serverProgress);
+        }
       })
-      .catch(() => {})
+      .catch(() => {
+        const localList = getClientLessons(bookId);
+        setLessons(localList);
+        const lp = getClientProgress();
+        if (lp) setProgress(lp);
+      })
       .finally(() => setLoading(false));
   }, [bookId]);
 
@@ -71,11 +91,12 @@ export function QuestsTab({ bookId }: { bookId: string }) {
       const res = await fetch("/api/sarvam/lessons", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bookId, force }),
+        body: JSON.stringify({ bookId, force, bookSnapshot: book }),
       });
       const data = (await res.json()) as { lessons?: DailyLesson[]; error?: string };
       if (!res.ok || !data.lessons) throw new Error(data.error || "Failed to generate lessons");
       setLessons(data.lessons);
+      saveClientLessons(bookId, data.lessons);
       setCardIdx(0);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to generate lessons");
@@ -97,7 +118,7 @@ export function QuestsTab({ bookId }: { bookId: string }) {
       const res = await fetch("/api/sarvam/grade", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lessonId: lesson.id, userAnswer }),
+        body: JSON.stringify({ lessonId: lesson.id, userAnswer, lessonSnapshot: lesson }),
       });
       const data = (await res.json()) as {
         lesson?: DailyLesson;
@@ -109,7 +130,11 @@ export function QuestsTab({ bookId }: { bookId: string }) {
 
       const updatedLessons = lessons.map((l) => (l.id === lesson.id ? data.lesson! : l));
       setLessons(updatedLessons);
-      if (data.progress) setProgress(data.progress);
+      saveClientLessons(bookId, updatedLessons);
+      if (data.progress) {
+        setProgress(data.progress);
+        saveClientProgress(data.progress);
+      }
 
       if (data.xpAwarded && data.xpAwarded > 0) {
         const newStreak = data.progress?.streak ?? prevStreak;

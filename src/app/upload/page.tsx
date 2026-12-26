@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowLeft, Camera, FileText, Loader2, UploadCloud } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
+import { saveClientBook } from "@/lib/clientStore";
 import { t } from "@/lib/i18n";
 import type { Book } from "@/lib/types";
 
@@ -64,6 +65,9 @@ export default function UploadPage() {
       if (!res.ok || !data.book) {
         throw new Error(data.error || "Upload failed");
       }
+
+      // Persist in browser too so Vercel serverless cold starts / different instances never 404
+      saveClientBook(data.book);
 
       // Open the newly created notebook directly (Album, Snap, Quests, Radio inside!)
       router.push(`/book/${data.book.id}?tab=album`);

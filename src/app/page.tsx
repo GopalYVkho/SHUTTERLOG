@@ -17,6 +17,7 @@ import {
 import { useLanguage } from "@/components/LanguageContext";
 import { t } from "@/lib/i18n";
 import { ToemCampScene } from "@/components/ToemArtwork";
+import { deleteClientBook, getClientBooks, getClientProgress } from "@/lib/clientStore";
 import type { ProgressState } from "@/lib/types";
 
 interface DashboardData {
@@ -39,13 +40,51 @@ export default function HomePage() {
   const [reminderError, setReminderError] = useState<string | null>(null);
 
   const loadDashboard = () => {
+    const localBooks = getClientBooks().map((b) => ({
+      id: b.id,
+      title: b.title,
+      pageCount: b.pageCount,
+      language: b.language,
+    }));
+    const localProgress = getClientProgress();
+
     fetch("/api/dashboard")
       .then((res) => res.json())
       .then((d: DashboardData) => {
-        setData(d);
+        // Merge server books with browser-cached books so Vercel serverless /tmp never loses books
+        const seen = new Set<string>();
+        const mergedBooks: DashboardData["books"] = [];
+        for (const b of [...(d.books ?? []), ...localBooks]) {
+          if (!seen.has(b.id)) {
+            seen.add(b.id);
+            mergedBooks.push(b);
+          }
+        }
+        const bestProgress =
+          localProgress && localProgress.xp > (d.progress?.xp ?? 0)
+            ? localProgress
+            : d.progress;
+        setData({ ...d, books: mergedBooks, progress: bestProgress });
         if (d.reminder) setReminder(d.reminder);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (localBooks.length > 0) {
+          setData({
+            progress: localProgress ?? {
+              xp: 0,
+              streak: 0,
+              pagesReadToday: 0,
+              dailyGoalPages: 5,
+              completedLessonsTotal: 0,
+              audioPlayedCount: 0,
+              lastActiveDate: null,
+            },
+            books: localBooks,
+            todayLessons: [],
+            reminder: null,
+          });
+        }
+      });
   };
 
   useEffect(() => {
@@ -61,7 +100,8 @@ export default function HomePage() {
         : `Delete "${title}"?`
     );
     if (!ok) return;
-    await fetch(`/api/books/${id}`, { method: "DELETE" });
+    deleteClientBook(id);
+    await fetch(`/api/books/${id}`, { method: "DELETE" }).catch(() => {});
     loadDashboard();
   };
 

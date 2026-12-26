@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { readDB, recordActivity, writeDB } from "@/lib/db";
 import { gradeAnswerWithPrism, handleRouteError } from "@/lib/sarvam";
+import type { DailyLesson } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -12,6 +13,7 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       lessonId?: string;
       userAnswer?: string;
+      lessonSnapshot?: DailyLesson;
     };
 
     const lessonId = String(body.lessonId || "").trim();
@@ -25,7 +27,11 @@ export async function POST(request: Request) {
     }
 
     const db = readDB();
-    const lesson = db.lessons.find((l) => l.id === lessonId);
+    let lesson = db.lessons.find((l) => l.id === lessonId);
+    if (!lesson && body.lessonSnapshot) {
+      lesson = { ...body.lessonSnapshot };
+      db.lessons.push(lesson);
+    }
     if (!lesson) {
       return NextResponse.json({ error: "Lesson kidaikkala." }, { status: 404 });
     }

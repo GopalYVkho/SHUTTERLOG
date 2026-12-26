@@ -6,7 +6,7 @@ import {
   handleRouteError,
   synthesizeWithBulbul,
 } from "@/lib/sarvam";
-import type { AudioSegment } from "@/lib/types";
+import type { AudioSegment, Book } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -22,6 +22,7 @@ export async function POST(request: Request) {
       bookId?: string;
       pageNumber?: number | null;
       voiceLang?: "en-IN" | "ta-IN";
+      bookSnapshot?: Book;
     };
     const voiceLang: "en-IN" | "ta-IN" = body.voiceLang === "ta-IN" ? "ta-IN" : "en-IN";
     const isTamil = voiceLang === "ta-IN";
@@ -30,7 +31,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "bookId thevai." }, { status: 400 });
     }
 
-    const book = getBookById(bookId);
+    const book =
+      getBookById(bookId) ??
+      (body.bookSnapshot && Array.isArray(body.bookSnapshot.chunks)
+        ? body.bookSnapshot
+        : undefined);
     if (!book) {
       return NextResponse.json({ error: "Book not found." }, { status: 404 });
     }

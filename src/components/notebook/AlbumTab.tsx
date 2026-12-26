@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Plus, Trash2 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
+import { deleteClientBook } from "@/lib/clientStore";
 import { t } from "@/lib/i18n";
 import type { Book } from "@/lib/types";
 
@@ -22,7 +23,8 @@ export function AlbumTab({ book }: { book: Book }) {
         : `Delete "${book.title}" and its Q&A/lessons?`
     );
     if (!ok) return;
-    await fetch(`/api/books/${book.id}`, { method: "DELETE" });
+    deleteClientBook(book.id);
+    await fetch(`/api/books/${book.id}`, { method: "DELETE" }).catch(() => {});
     router.push("/");
   };
 

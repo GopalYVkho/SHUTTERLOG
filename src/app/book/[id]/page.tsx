@@ -18,6 +18,7 @@ import { SnapTab } from "@/components/notebook/SnapTab";
 import { ChatTab } from "@/components/notebook/ChatTab";
 import { QuestsTab } from "@/components/notebook/QuestsTab";
 import { RadioTab } from "@/components/notebook/RadioTab";
+import { getClientBook, getClientQA, saveClientBook } from "@/lib/clientStore";
 import type { Book, QAEntry } from "@/lib/types";
 
 type TabId = "album" | "snap" | "chat" | "quests" | "radio";
@@ -45,22 +46,40 @@ function NotebookContent() {
 
   useEffect(() => {
     if (!params?.id) return;
+    const bookId = params.id;
     setLoading(true);
-    fetch(`/api/books/${params.id}`)
-      .then((res) => {
+    fetch(`/api/books/${bookId}`)
+      .then(async (res) => {
         if (!res.ok) {
-          setNotFound(true);
-          return null;
+          // Fallback to browser cache on Vercel when serverless containers don't share /tmp
+          const cached = getClientBook(bookId);
+          if (cached) {
+            setBook(cached);
+            setQaHistory(getClientQA(bookId));
+          } else {
+            setNotFound(true);
+          }
+          return;
         }
-        return res.json();
-      })
-      .then((data: { book?: Book; qaHistory?: QAEntry[] } | null) => {
+        const data = (await res.json()) as { book?: Book; qaHistory?: QAEntry[] };
         if (data?.book) {
           setBook(data.book);
-          setQaHistory(data.qaHistory ?? []);
+          saveClientBook(data.book);
+          const serverQA = data.qaHistory ?? [];
+          setQaHistory(serverQA.length > 0 ? serverQA : getClientQA(bookId));
+        } else {
+          setNotFound(true);
         }
       })
-      .catch(() => setNotFound(true))
+      .catch(() => {
+        const cached = getClientBook(bookId);
+        if (cached) {
+          setBook(cached);
+          setQaHistory(getClientQA(bookId));
+        } else {
+          setNotFound(true);
+        }
+      })
       .finally(() => setLoading(false));
   }, [params?.id]);
 
@@ -155,8 +174,8 @@ function NotebookContent() {
         <SnapTab book={book} initialHistory={qaHistory} onHistoryChange={setQaHistory} />
       )}
       {tab === "chat" && <ChatTab book={book} />}
-      {tab === "quests" && <QuestsTab bookId={book.id} />}
-      {tab === "radio" && <RadioTab bookId={book.id} />}
+      {tab === "quests" && <QuestsTab book={book} />}
+      {tab === "radio" && <RadioTab book={book} />}
     </div>
   );
 }
