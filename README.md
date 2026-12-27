@@ -1,64 +1,256 @@
+<div align="center">
+
 # SHUTTERLOG
 
-Web application for document parsing, source-grounded Q&A, multi-turn chat, flashcard quiz generation/grading, speech-to-text, and text-to-speech built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **Sarvam AI REST APIs**.
+**Snap a book page. Parse, ask, chat, quiz, and listen in 5 Indian languages.**
 
-## Features
+Built with **Next.js 15**, **TypeScript**, **Tailwind CSS v4**, **MySQL / TiDB Cloud**, and **Sarvam AI**.
 
-- **Document Ingestion (`/upload`)**: Uploads PDFs or page images (up to 15 MB) to Sarvam Document AI, polls the job status, and stores extracted text grouped by page number and reading order.
-- **Notebook Workspace (`/book/[id]`)**:
-  - **Album**: Displays extracted page text chunks and allows notebook deletion.
-  - **Snap**: Single-turn Q&A grounded strictly in uploaded page chunks with verbatim citations and line highlighting. Returns a refusal when the answer is absent from the source. Supports voice input via Saaras STT and optional translation via Mayura.
-  - **Buddy Chat**: Multi-turn chat backed by `sarvam-105b-conversations` using the last 12 turns of conversation history and retrieved book context, with optional voice input (Saaras) and per-message audio playback (Bulbul).
-  - **Quests**: Generates 3 daily micro-lessons from uploaded pages as 3D flip flashcards. User answers are graded by Sarvam Prism (`noul` yes/no probability + `0–4` score) to award XP and update IST-based daily streaks.
-  - **Radio**: Generates a 4–6 turn two-host dialogue script and synthesizes alternating WAV audio segments using Bulbul (`rohan` and `ritu`).
-- **Voice Language Selection**: UI copy stays in English. On first visit (and inside Camp Radio), users choose `en-IN` or `ta-IN` for AI replies, STT input, and TTS playback (`localStorage`).
+[![Live Demo](https://img.shields.io/badge/Live_Demo-shutterlog.vercel.app-121212?style=for-the-badge)](https://shutterlog.vercel.app)
+[![Demo Video](https://img.shields.io/badge/Demo_Video-Watch_Here-dc2626?style=for-the-badge)](https://youtu.be/YOUR_DEMO_VIDEO_ID)
+![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=next.js)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=for-the-badge&logo=typescript)
+![Sarvam AI](https://img.shields.io/badge/Powered_by-Sarvam_AI-121212?style=for-the-badge)
 
-## Sarvam AI API Integration
+**[English](#english) · [தமிழ்](#tamil)**
 
-All Sarvam API calls execute server-side inside `src/app/api/sarvam/*` using `SARVAM_API_KEY` (also falls back to `SARVAM_API_SUBSCRIPTION_KEY`). Missing keys return HTTP `503`.
+</div>
 
-| Product / Model | Endpoint | Purpose | Files |
-| :--- | :--- | :--- | :--- |
-| Document AI (`Sarvam Vision`) | `POST /doc-ai/v1/job/parse`, `GET /status`, `GET /results` | Async PDF/image OCR with page numbers & `reading_order` | `src/app/api/sarvam/upload/route.ts`, `src/lib/sarvam.ts` |
-| `sarvam-105b` | `POST /v2/chat/completions` | Grounded Q&A JSON, 3 daily lessons, podcast script, reading reminder | `src/app/api/sarvam/ask/route.ts`, `src/app/api/sarvam/lessons/route.ts`, `src/app/api/sarvam/audio-overview/route.ts`, `src/app/api/sarvam/reminder/route.ts` |
-| `sarvam-105b-conversations` | `POST /v2/chat/completions` | Multi-turn notebook chat with history | `src/app/api/sarvam/chat/route.ts`, `src/components/notebook/ChatTab.tsx` |
-| `saaras:v4` | `POST /speech-to-text` | Speech-to-text (`multipart/form-data`) | `src/app/api/sarvam/stt/route.ts` |
-| `bulbul:v3` | `POST /text-to-speech` | Base64 WAV synthesis (`en-IN` / `ta-IN`, `rohan` & `ritu`) | `src/app/api/sarvam/audio-overview/route.ts`, `src/app/api/sarvam/reminder/route.ts`, `src/app/api/sarvam/tts/route.ts` |
-| `sarvam-prism` | `POST /v2/systemone` | Calibrated quiz grading (`noul` + `score`) | `src/app/api/sarvam/grade/route.ts` |
-| `mayura:v1` | `POST /translate` | On-demand `en-IN` ↔ `ta-IN` translation | `src/app/api/sarvam/translate/route.ts` |
+---
 
-## Tech Stack
+## Live Link & Demo Video
 
-- **Framework**: Next.js 15 (App Router), React 19, TypeScript
-- **Styling**: Tailwind CSS v4, Lucide icons, Google Fonts (`Fredoka`, `Baloo Thambi 2`, `Noto Sans Tamil`, `Space Mono`)
-- **Persistence**: Local JSON file (`data/padi-db.json` in dev, `/tmp/padi-data/padi-db.json` on Vercel) paired with browser `localStorage` (`src/lib/clientStore.ts`). AI API routes accept optional `bookSnapshot` / `lessonSnapshot` / `historySnapshot` payloads so stateless Vercel serverless invocations continue working when `/tmp` is not shared across containers.
+| Resource | Link |
+| :--- | :--- |
+| **Live App** | https://shutterlog.vercel.app |
+| **Demo Video** | https://youtu.be/YOUR_DEMO_VIDEO_ID *(replace with your YouTube / Loom link)* |
+| **Repository** | https://github.com/GopalYVkho/SHUTTERLOG |
 
-## Setup
+> **Note for Demo Thumbnail:** Put a screenshot at `public/demo-preview.png` and uncomment the line below:
+> `[![SHUTTERLOG Demo](public/demo-preview.png)](https://youtu.be/YOUR_DEMO_VIDEO_ID)`
+
+---
+
+<a id="english"></a>
+
+## English
+
+### Overview
+
+SHUTTERLOG turns uploaded book pages (PDFs or screenshots) into an interactive reading workspace powered server-side by 7 Sarvam AI models.
+
+- **Full 5-language UI + AI + Voice**: `English (en-IN)`, `Tamil (ta-IN)`, `Kannada (kn-IN)`, `Telugu (te-IN)`, `Hindi (hi-IN)`
+- **Optional Google Sign-In**: Guests can use every feature with zero login; signed-in users get private, DB-scoped books, chats, XP, and streaks
+- **PWA ready**: Installable via `/manifest.webmanifest` and `public/sw.js`
+
+---
+
+### Installation
 
 ```bash
+git clone https://github.com/GopalYVkho/SHUTTERLOG.git
+cd SHUTTERLOG
 npm install
 cp .env.example .env.local
+npm run dev
 ```
 
-Set your API key in `.env.local`:
+Open `http://localhost:3000`.
 
-```env
-SARVAM_API_KEY=your_sarvam_api_key
-```
+---
 
-Optional overrides (see `.env.example`): `SARVAM_CHAT_MODEL`, `SARVAM_STT_MODEL`, `SARVAM_TTS_MODEL`, `SARVAM_PRISM_MODEL`.
+### Configuration
 
-## Commands
+All secrets stay server-side. Never commit `.env` or `.env.local`.
+
+| Variable | Required | Default | Purpose |
+| :--- | :---: | :--- | :--- |
+| `SARVAM_API_KEY` | Yes | — | Sarvam AI API key (`SARVAM_API_SUBSCRIPTION_KEY` also supported) |
+| `DATABASE_URL` | No | — | MySQL / TiDB Cloud connection URI (auto-enables TLS for remote hosts) |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | No | `shutterlog` | Local MySQL alternative when `DATABASE_URL` is unset |
+| `NEXTAUTH_URL` | No | — | App URL (`http://localhost:3000` or `https://shutterlog.vercel.app`) |
+| `NEXTAUTH_SECRET` | No | — | Random secret for NextAuth JWT sessions |
+| `GOOGLE_CLIENT_ID` | No | — | Google OAuth Client ID (enables optional Sign-In) |
+| `GOOGLE_CLIENT_SECRET` | No | — | Google OAuth Client Secret |
+| `SARVAM_CHAT_MODEL` | No | `sarvam-105b` | Override chat/Q&A model |
+| `SARVAM_CONVERSATIONS_MODEL` | No | `sarvam-105b-conversations` | Override multi-turn chat model |
+| `SARVAM_STT_MODEL` | No | `saaras:v4` | Override speech-to-text model |
+| `SARVAM_TTS_MODEL` | No | `bulbul:v3` | Override text-to-speech model |
+| `SARVAM_PRISM_MODEL` | No | `sarvam-prism` | Override quiz grading model |
+
+If no DB variable is set, storage falls back to `data/padi-db.json` (local) or `/tmp` + browser `localStorage` (serverless).
+
+---
+
+### Example Usage
+
+#### 1. Multi-page OCR (`/upload`)
+
+Drop 1 to 20 files (`PDF`, `JPG`, `PNG`, `TIFF`, max **1 MB each**). Reorder pages with arrow controls, then extract sequentially via Sarvam Vision into a single book.
+
+#### 2. Grounded Q&A (`/book/[id]` → **Ask Me!**)
+
+Ask by text or hold-free mic button (Saaras v4, 30s max). Answers come strictly from uploaded pages with clickable page citations and highlighted matching lines. Out-of-source questions return an honest refusal.
+
+#### 3. Multi-turn Chat (`/book/[id]` → **Chat Friend**)
+
+Chat with memory of the last 12 turns via `sarvam-105b-conversations`. Tap **Listen** on any reply for Bulbul v3 voice playback.
+
+#### 4. Daily Flashcard Quiz (`/book/[id]` → **Fun Quiz**)
+
+Generate 3 micro-lessons in your active language as 3D flip flashcards. Answers are graded by Sarvam Prism (`noul` yes/no probability + `0–4` score) to award `+25 XP` and update IST daily streaks.
+
+#### 5. Two-voice Story Radio (`/book/[id]` → **Story Radio**)
+
+Generates a 4–6 turn dialogue script and synthesizes alternating WAV tracks (`rohan` and `ritu`) with Bulbul v3.
+
+#### 6. Language Switching (Navbar / Happy Note)
+
+Switch between **EN / TA / KN / TE / HI** from the navbar globe dropdown, first-visit modal, or Happy Note panel. Updates the entire UI, Happy Note text & voice, Ask Me!, Chat Friend, Fun Quiz, and Story Radio.
+
+---
+
+### API Smoke Checks
 
 ```bash
-npm run dev    # Start local dev server
-npm run lint   # TypeScript type-check (tsc --noEmit)
-npm run build  # Production build
-npm start      # Run production server
+# Check Sarvam key and active storage backend (mysql / local-json / vercel-tmp)
+curl https://shutterlog.vercel.app/api/sarvam/status
+
+# Check optional Google OAuth status
+curl https://shutterlog.vercel.app/api/auth/status
+
+# Fetch dashboard data (scoped to guest when unauthenticated)
+curl https://shutterlog.vercel.app/api/dashboard
 ```
 
-## Deployment (Vercel)
+---
 
-1. Import the repository in Vercel.
-2. Add `SARVAM_API_KEY` under **Project Settings → Environment Variables**.
-3. Deploy.
+### Sarvam AI Integration
+
+All calls execute in server routes under `src/app/api/sarvam/*`. Missing API keys return HTTP `503` (never mock answers).
+
+| Product / Model | Endpoint | Role | Files |
+| :--- | :--- | :--- | :--- |
+| Document AI (`Sarvam Vision`) | `POST /doc-ai/v1/job/parse`, `GET /status`, `GET /results` | Async OCR preserving `page_num` and `reading_order` | `src/app/api/sarvam/upload/route.ts`, `src/lib/sarvam.ts` |
+| `sarvam-105b` | `POST /v2/chat/completions` | Grounded Q&A, 3 daily quizzes, podcast script, Happy Note | `ask/`, `lessons/`, `audio-overview/`, `reminder/` |
+| `sarvam-105b-conversations` | `POST /v2/chat/completions` | Multi-turn book chat with history | `src/app/api/sarvam/chat/route.ts` |
+| `saaras:v4` | `POST /speech-to-text` | Voice input transcription (`multipart/form-data`) | `src/app/api/sarvam/stt/route.ts` |
+| `bulbul:v3` | `POST /text-to-speech` | Base64 WAV synthesis across 5 languages | `tts/`, `audio-overview/`, `reminder/` |
+| `sarvam-prism` | `POST /v2/systemone` | Calibrated quiz grading (`noul` + `score`) | `src/app/api/sarvam/grade/route.ts` |
+| `mayura:v1` | `POST /translate` | On-demand `en-IN` ↔ `ta-IN` answer translation | `src/app/api/sarvam/translate/route.ts` |
+
+---
+
+### Validation Limits
+
+Defined once in `src/lib/validation.ts` and shared by client and server:
+
+| Feature / Model | Limits |
+| :--- | :--- |
+| Document AI | `PDF`, `JPG`, `JPEG`, `PNG`, `TIFF` · max **1 MB/file** · max **20 pages/batch** · title max 120 chars |
+| Saaras v4 (STT) | max **30s** recording · **800 B – 4 MB** · strips codec suffix (`;codecs=opus`) |
+| Bulbul v3 (TTS) | max **2,500 chars** · `en-IN`, `ta-IN`, `kn-IN`, `te-IN`, `hi-IN` |
+| Mayura v1 | max **1,000 chars** · `en-IN` ↔ `ta-IN` |
+| Ask / Chat | max **1,000 chars** per prompt |
+| Prism (Grade) | max **500 chars** per answer |
+
+---
+
+### Database Schema (MySQL / TiDB Cloud)
+
+Tables are auto-created and safely migrated on first request in `src/lib/mysql.ts` (`utf8mb4`):
+
+- `books` (`user_id` scoped) · `book_chunks`
+- `qa_history` · `buddy_chats` · `daily_lessons`
+- `user_progress` · `progress` (legacy guest) · `reminder_cache` (`VARCHAR(32)` key: `YYYY-MM-DD:<lang>`) · `users`
+
+---
+
+### Deployment (Vercel + TiDB Cloud)
+
+1. Create a **TiDB Cloud Starter** database and run `CREATE DATABASE IF NOT EXISTS shutterlog CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`.
+2. Import this repo in Vercel and add `SARVAM_API_KEY` + `DATABASE_URL` (plus optional `NEXTAUTH_*` / `GOOGLE_*` variables).
+3. Push to `main` — Vercel auto-builds and runs migrations on first API hit.
+
+---
+
+### Commands
+
+```bash
+npm run dev    # Local development server
+npm run lint   # TypeScript type-check (tsc --noEmit)
+npm run build  # Production build
+npm start      # Start built server
+```
+
+---
+
+<a id="tamil"></a>
+
+## தமிழ்
+
+### அறிமுகம்
+
+**SHUTTERLOG** என்பது பதிவேற்றிய புத்தகப் பக்கங்களை (PDF அல்லது புகைப்படம்) 7 **Sarvam AI** மாடல்களைப் பயன்படுத்தி கேள்வி-பதில், உரையாடல், ஃபிளாஷ்கார்ட் வினாடி வினா, மற்றும் ஆடியோ நிகழ்ச்சியாக மாற்றும் வெப் ஆப் ஆகும்.
+
+- **5 மொழிகளில் முழு ஆப் + AI + குரல்**: தமிழ் (`ta-IN`), ஆங்கிலம் (`en-IN`), கன்னடம் (`kn-IN`), தெலுங்கு (`te-IN`), இந்தி (`hi-IN`)
+- **விருப்ப Google உள்நுழைவு**: உள்நுழையாமலேயே (Guest) அனைத்து வசதிகளையும் பயன்படுத்தலாம்; Google-இல் உள்நுழைந்தால் புத்தகங்கள், உரையாடல், XP, தொடர்ச்சி அனைத்தும் உங்கள் கணக்கில் தனியாகச் சேமிக்கப்படும்.
+- **PWA ஆதரவு**: மொபைலிலும் கணினியிலும் ஆப் போல நிறுவலாம்.
+
+---
+
+### நிறுவும் முறை (Installation)
+
+```bash
+git clone https://github.com/GopalYVkho/SHUTTERLOG.git
+cd SHUTTERLOG
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Browser-இல் `http://localhost:3000` திறக்கவும்.
+
+---
+
+### முக்கிய அம்சங்கள்
+
+1. **பல பக்கப் பதிவேற்றம் (`/upload`)** — `PDF`, `JPG`, `PNG`, `TIFF` (ஒரு கோப்பு அதிகபட்சம் **1 MB**, ஒரு முறை **20 பக்கங்கள்** வரை). பக்கங்களின் வரிசையை மாற்றி Sarvam Vision மூலம் படித்துச் சேமிக்கலாம்.
+2. **ஆதாரத்துடன் கேள்வி-பதில் (`கேள்வி கேள்!`)** — எழுத்திலோ அல்லது குரலிலோ (Saaras v4, அதிகபட்சம் 30 வினாடிகள்) கேள்வி கேட்கலாம். பதிலுடன் பக்க எண்ணும் சரியான வரியும் highlight ஆகும்; புத்தகத்தில் இல்லாததை யூகிக்காமல் `புத்தகத்தில் இல்லை` என்று சொல்லும்.
+3. **பேசு நண்பன் (`Chat Friend`)** — `sarvam-105b-conversations` மூலம் பழைய உரையாடலை (12 messages) நினைவில் வைத்துப் பேசும். `Listen` பொத்தான் மூலம் Bulbul v3 குரலில் கேட்கலாம்.
+4. **ஜாலி வினா (`Fun Quiz`)** — தினமும் 3 சிறு பாடங்கள் 3D flip ஃபிளாஷ்கார்டுகளாக உருவாகும். உங்கள் பதிலை **Sarvam Prism** மதிப்பிட்டு `+25 XP` மற்றும் தொடர்ச்சி (streak) வழங்கும்.
+5. **கதை ரேடியோ (`Story Radio`)** — இரண்டு தொகுப்பாளர்களின் குரலில் (`rohan` & `ritu`) புத்தகச் சுருக்கம் ஆடியோ நிகழ்ச்சியாக உருவாகும்.
+6. **முழு மொழி மாற்றம்** — மேலே உள்ள Navbar dropdown அல்லது Happy Note-இல் மொழியை மாற்றினால் முழு ஆப்பும், வினாக்களும், குரலும் உடனே மாறும்.
+
+---
+
+### Sarvam AI மாடல்கள்
+
+| மாடல் | வேலை | கோப்பு |
+| :--- | :--- | :--- |
+| Document AI (`Sarvam Vision`) | PDF / படங்களில் இருந்து எழுத்து மற்றும் பக்க எண் பிரித்தெடுத்தல் | `src/app/api/sarvam/upload/route.ts` |
+| `sarvam-105b` | ஆதாரப் பதில், 3 தினசரி வினா, கதை ரேடியோ ஸ்கிரிப்ட், Happy Note | `ask/`, `lessons/`, `audio-overview/`, `reminder/` |
+| `sarvam-105b-conversations` | தொடர்ச்சியான உரையாடல் (Chat Friend) | `src/app/api/sarvam/chat/route.ts` |
+| `saaras:v4` | குரலை எழுத்தாக மாற்றுதல் (Speech-to-Text) | `src/app/api/sarvam/stt/route.ts` |
+| `bulbul:v3` | 5 மொழிகளில் குரல் வாசிப்பு (Text-to-Speech) | `tts/`, `audio-overview/`, `reminder/` |
+| `sarvam-prism` | வினாடி வினா பதில் மதிப்பீடு (`noul` + `score`) | `src/app/api/sarvam/grade/route.ts` |
+| `mayura:v1` | தேவைப்படும்போது `en-IN` ↔ `ta-IN` மொழிபெயர்ப்பு | `src/app/api/sarvam/translate/route.ts` |
+
+---
+
+### Vercel + TiDB Cloud Deploy
+
+1. **TiDB Cloud Starter** database உருவாக்கி `shutterlog` DB-ஐ உருவாக்கவும்.
+2. Vercel-இல் இந்த repository-ஐ import செய்து **`SARVAM_API_KEY`**, **`DATABASE_URL`** (மற்றும் விருப்பமாக `NEXTAUTH_*`, `GOOGLE_*`) environment variables சேர்க்கவும்.
+3. `main` branch-க்கு push செய்தால் Vercel தானாகவே deploy செய்து table-களை உருவாக்கிக்கொள்ளும்.
+
+---
+
+### பயனுள்ள Commands
+
+```bash
+npm run dev    # உள்ளூர் சர்வர் தொடங்க
+npm run lint   # TypeScript சரிபார்ப்பு
+npm run build  # Production build
+npm start      # Build செய்யப்பட்ட ஆப்பை இயக்க
+```
