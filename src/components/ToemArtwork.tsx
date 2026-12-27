@@ -364,3 +364,91 @@ export function SleepyBookCat({ className = "h-24 w-32" }: { className?: string 
     </svg>
   );
 }
+
+/**
+ * Step 01 art: Hand-inked camera snapping an open book with flash burst.
+ */
+export function StepSnapArt({ className = "h-20 w-24" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 88" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
+      {/* Flash burst lines */}
+      <path d="M88 14L96 8M96 24L106 23M80 12L78 4" stroke="#121212" strokeWidth="2.4" strokeLinecap="round" />
+      {/* Mini open book peeking behind */}
+      <path d="M18 36C28 31 40 31 48 36V66C40 61 28 61 18 66V36Z" fill="#FFFFFF" stroke="#121212" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M48 36C56 31 68 31 78 36V66C68 61 56 61 48 66V36Z" fill="#F4F4EE" stroke="#121212" strokeWidth="2.4" strokeLinejoin="round" />
+      <line x1="25" y1="45" x2="41" y2="45" stroke="#121212" strokeWidth="1.8" strokeLinecap="round" />
+      <line x1="25" y1="52" x2="39" y2="52" stroke="#121212" strokeWidth="1.8" strokeLinecap="round" />
+      {/* Chunky TOEM camera in front */}
+      <rect x="44" y="28" width="56" height="42" rx="8" fill="#121212" stroke="#121212" strokeWidth="2.4" />
+      <rect x="59" y="21" width="22" height="10" rx="3" fill="#121212" />
+      <circle cx="72" cy="49" r="12" fill="#FFFFFF" stroke="#121212" strokeWidth="2.2" />
+      <circle cx="72" cy="49" r="5.5" fill="#121212" />
+      <circle cx="74" cy="47" r="1.8" fill="#FFFFFF" />
+      <circle cx="90" cy="36" r="3" fill="#DC2626" />
+      {/* Ground line */}
+      <line x1="12" y1="76" x2="108" y2="76" stroke="#121212" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 4" />
+    </svg>
+  );
+}
+
+/**
+ * Step 02 art: Overlapping comic speech bubbles + tiny music note.
+ */
+export function StepChatArt({ className = "h-20 w-24" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 88" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
+      {/* Back dark speech bubble */}
+      <rect x="48" y="16" width="56" height="36" rx="12" fill="#121212" stroke="#121212" strokeWidth="2.4" />
+      <path d="M88 52L96 62L78 52Z" fill="#121212" stroke="#121212" strokeWidth="2" strokeLinejoin="round" />
+      <line x1="60" y1="30" x2="92" y2="30" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" />
+      <line x1="60" y1="39" x2="82" y2="39" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" />
+      {/* Front white speech bubble */}
+      <rect x="14" y="34" width="54" height="34" rx="12" fill="#FFFFFF" stroke="#121212" strokeWidth="2.6" />
+      <path d="M24 68L18 78L36 68Z" fill="#FFFFFF" stroke="#121212" strokeWidth="2.4" strokeLinejoin="round" />
+      {/* Chat dots inside */}
+      <circle cx="30" cy="51" r="3" fill="#121212" />
+      <circle cx="41" cy="51" r="3" fill="#DC2626" />
+      <circle cx="52" cy="51" r="3" fill="#121212" />
+      {/* Little music note floating */}
+      <path d="M32 14V26M32 14L42 11V23" stroke="#121212" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="29" cy="27" r="2.8" fill="#121212" />
+      <circle cx="39" cy="24" r="2.8" fill="#121212" />
+    </svg>
+  );
+}
+
+/**
+ * Step 03 art: Hand-inked chunky star badge + streak flame & confetti.
+ */
+export function StepStarArt({ className = "h-20 w-24" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 120 88" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
+      {/* Confetti flecks */}
+      <rect x="16" y="18" width="6" height="6" rx="1" fill="#121212" transform="rotate(-18 16 18)" />
+      <circle cx="100" cy="20" r="3.5" fill="#DC2626" />
+      <rect x="96" y="52" width="6" height="6" rx="1" fill="#121212" transform="rotate(22 96 52)" />
+      <circle cx="20" cy="58" r="3" fill="#121212" />
+      {/* Big happy star medal */}
+      <path
+        d="M52 12L60.2 29.8L79.6 32.1L65.2 45.4L69.1 64.6L52 55L34.9 64.6L38.8 45.4L24.4 32.1L43.8 29.8L52 12Z"
+        fill="#FFFFFF"
+        stroke="#121212"
+        strokeWidth="2.8"
+        strokeLinejoin="round"
+      />
+      {/* Cute star smile */}
+      <circle cx="46.5" cy="39" r="2" fill="#121212" />
+      <circle cx="57.5" cy="39" r="2" fill="#121212" />
+      <path d="M47 45C50 48.5 54 48.5 57 45" stroke="#121212" strokeWidth="2" strokeLinecap="round" />
+      {/* Little red streak flame tucked on right */}
+      <path
+        d="M84 44C91 52 93 58 91 65C89 71 84 74 79 74C74 74 69 70 69 64C69 58 74 54 77 50C77 54 79 56 81 56C82 52 83 48 84 44Z"
+        fill="#DC2626"
+        stroke="#121212"
+        strokeWidth="2.4"
+        strokeLinejoin="round"
+      />
+      <line x1="18" y1="76" x2="104" y2="76" stroke="#121212" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 4" />
+    </svg>
+  );
+}

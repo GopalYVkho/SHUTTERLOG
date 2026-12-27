@@ -22,7 +22,14 @@ import {
 import { useLanguage } from "@/components/LanguageContext";
 import { useToast } from "@/components/ToastContext";
 import { t } from "@/lib/i18n";
-import { BuddyMascot, SleepyBookCat, ToemCampScene } from "@/components/ToemArtwork";
+import {
+  BuddyMascot,
+  SleepyBookCat,
+  StepChatArt,
+  StepSnapArt,
+  StepStarArt,
+  ToemCampScene,
+} from "@/components/ToemArtwork";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { RevealCard } from "@/components/RevealSection";
@@ -175,16 +182,19 @@ export default function HomePage() {
       num: "01",
       title: "Snap Your Book",
       desc: "Take 1 or more photos of any page (PDF, JPG, PNG, TIFF). SHUTTERLOG reads every line in order!",
+      Art: StepSnapArt,
     },
     {
       num: "02",
       title: "Ask, Chat & Listen",
       desc: "Ask questions by text or voice, chat with your reading friend, or listen to a 2-voice Story Show.",
+      Art: StepChatArt,
     },
     {
       num: "03",
       title: "Win Stars & Streaks",
       desc: "Flip 3 fun quiz cards each day, earn shiny XP stars, and keep your reading streak glowing!",
+      Art: StepStarArt,
     },
   ];
 
@@ -453,22 +463,30 @@ export default function HomePage() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
-          {steps.map((s, idx) => (
-            <RevealCard
-              key={s.num}
-              delayClass={idx === 1 ? "delay-1" : idx === 2 ? "delay-2" : ""}
-            >
-              <div className="toem-card toem-fun-card h-full p-5 space-y-2">
-                <span className="toem-fun-icon font-toem-mono inline-block rounded-lg border-2 border-[#121212] bg-[#121212] px-2.5 py-0.5 text-[11px] font-bold text-white">
-                  STEP {s.num}
-                </span>
-                <h3 className="font-toem-display text-[20px] font-bold text-[#121212]">
-                  {s.title}
-                </h3>
-                <p className="text-[13.5px] leading-relaxed text-[#454540]">{s.desc}</p>
-              </div>
-            </RevealCard>
-          ))}
+          {steps.map((s, idx) => {
+            const Art = s.Art;
+            return (
+              <RevealCard
+                key={s.num}
+                delayClass={idx === 1 ? "delay-1" : idx === 2 ? "delay-2" : ""}
+              >
+                <div className="toem-card toem-fun-card flex h-full flex-col p-5 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-toem-mono inline-block rounded-lg border-2 border-[#121212] bg-[#121212] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                      STEP {s.num}
+                    </span>
+                  </div>
+                  <div className="toem-halftone flex items-center justify-center rounded-xl border-2 border-[#121212] py-3">
+                    <Art className="toem-fun-icon h-20 w-28" />
+                  </div>
+                  <h3 className="font-toem-display text-[20px] font-bold text-[#121212]">
+                    {s.title}
+                  </h3>
+                  <p className="text-[13.5px] leading-relaxed text-[#454540]">{s.desc}</p>
+                </div>
+              </RevealCard>
+            );
+          })}
         </div>
       </section>
 
