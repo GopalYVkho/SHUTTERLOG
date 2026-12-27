@@ -10,6 +10,7 @@ Built with **Next.js 15**, **TypeScript**, **Tailwind CSS v4**, **MySQL / TiDB C
 [![Demo Video](https://img.shields.io/badge/Demo_Video-Watch_Here-dc2626?style=for-the-badge)](https://youtu.be/YOUR_DEMO_VIDEO_ID)
 ![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=for-the-badge&logo=typescript)
+![PWA](https://img.shields.io/badge/PWA-Installable-121212?style=for-the-badge)
 ![Sarvam AI](https://img.shields.io/badge/Powered_by-Sarvam_AI-121212?style=for-the-badge)
 
 **[English](#english) · [தமிழ்](#tamil)**
@@ -166,6 +167,19 @@ Tables are auto-created and safely migrated on first request in `src/lib/mysql.t
 
 ---
 
+### PWA (Progressive Web App)
+
+SHUTTERLOG is an installable **Progressive Web App (PWA)** — works like a native app on Android, iOS, and desktop browsers.
+
+- **Web App Manifest**: `src/app/manifest.ts` → `/manifest.webmanifest`
+- **Service Worker**: `public/sw.js` (registered via `src/components/PwaRegister.tsx`; caches the app shell and bypasses `/api/*` so AI responses stay fresh)
+- **Icons**: `public/icons/icon-192.png`, `public/icons/icon-512.png`, `public/icons/apple-touch-icon.png`
+- **Install**:
+  - **Chrome / Edge / Android**: Open `https://shutterlog.vercel.app` → tap the **Install app** icon (or menu → **Install SHUTTERLOG**)
+  - **iOS Safari**: Tap **Share** → **Add to Home Screen**
+
+---
+
 ### Deployment (Vercel + TiDB Cloud)
 
 1. Create a **TiDB Cloud Starter** database and run `CREATE DATABASE IF NOT EXISTS shutterlog CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`.
@@ -195,7 +209,7 @@ npm start      # Start built server
 
 - **5 மொழிகளில் முழு ஆப் + AI + குரல்**: தமிழ் (`ta-IN`), ஆங்கிலம் (`en-IN`), கன்னடம் (`kn-IN`), தெலுங்கு (`te-IN`), இந்தி (`hi-IN`)
 - **விருப்ப Google உள்நுழைவு**: உள்நுழையாமலேயே (Guest) அனைத்து வசதிகளையும் பயன்படுத்தலாம்; Google-இல் உள்நுழைந்தால் புத்தகங்கள், உரையாடல், XP, தொடர்ச்சி அனைத்தும் உங்கள் கணக்கில் தனியாகச் சேமிக்கப்படும்.
-- **PWA ஆதரவு**: மொபைலிலும் கணினியிலும் ஆப் போல நிறுவலாம்.
+- **PWA (Progressive Web App)**: மொபைல் (Android / iOS) மற்றும் கணினியில் ஆப் போல நிறுவலாம் (`manifest.ts` + `public/sw.js` — **Add to Home Screen / Install SHUTTERLOG**). API call-கள் cache ஆகாது, அதனால் AI பதில்கள் எப்போதும் fresh-ஆக வரும்.
 
 ---
 
