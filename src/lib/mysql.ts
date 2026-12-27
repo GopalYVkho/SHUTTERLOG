@@ -193,6 +193,10 @@ async function initDatabase(cfg: MysqlConnConfig): Promise<Pool> {
           waitForConnections: true,
           connectionLimit: 10,
           charset: "utf8mb4",
+          // Hosted MySQL providers (TiDB Cloud / Aiven / etc.) require TLS over the internet
+          ssl: /localhost|127\.0\.0\.1/i.test(cfg.uri || "")
+            ? undefined
+            : { minVersion: "TLSv1.2", rejectUnauthorized: true },
         }
       : {
           host: cfg.host,
