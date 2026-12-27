@@ -1,12 +1,14 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { addBook, getProgress, listBooks, recordActivity } from "@/lib/storage";
+import { getCurrentUserId } from "@/lib/auth";
 import type { Book, BookChunk } from "@/lib/types";
 
 export const runtime = "nodejs";
 
 export async function GET() {
-  const [books, progress] = await Promise.all([listBooks(), getProgress()]);
+  const userId = await getCurrentUserId();
+  const [books, progress] = await Promise.all([listBooks(userId), getProgress(userId)]);
   return NextResponse.json({ books, progress });
 }
 
@@ -45,8 +47,9 @@ export async function POST(request: Request) {
       jobId: body.jobId,
     };
 
-    await addBook(book);
-    await recordActivity({ xpDelta: Math.min(30, 10 + (renumbered.length - 1) * 5) });
+    const userId = await getCurrentUserId();
+    await addBook(book, userId);
+    await recordActivity({ xpDelta: Math.min(30, 10 + (renumbered.length - 1) * 5) }, userId);
 
     return NextResponse.json({ book }, { status: 201 });
   } catch (err) {

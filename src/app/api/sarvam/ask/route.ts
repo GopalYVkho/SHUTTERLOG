@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { addQAEntry, getBookById, recordActivity } from "@/lib/storage";
+import { getCurrentUserId } from "@/lib/auth";
 import { selectRelevantChunks } from "@/lib/chunker";
 import { callSarvamChat, extractJsonFromText, handleRouteError } from "@/lib/sarvam";
 import { MODEL_LIMITS, validateTextLength } from "@/lib/validation";
@@ -147,7 +148,8 @@ RULES (MUST FOLLOW WITHOUT EXCEPTION):
     await addQAEntry(entry);
 
     if (foundInSource) {
-      await recordActivity({ pagesDelta: 1, xpDelta: 5 });
+      const userId = await getCurrentUserId();
+      await recordActivity({ pagesDelta: 1, xpDelta: 5 }, userId);
     }
 
     return NextResponse.json({ entry });

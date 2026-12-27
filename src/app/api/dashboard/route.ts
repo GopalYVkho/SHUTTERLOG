@@ -8,15 +8,17 @@ import {
   listBooks,
 } from "@/lib/storage";
 import { getTodayIST } from "@/lib/date";
+import { getCurrentUserId } from "@/lib/auth";
 import { getSarvamApiKey } from "@/lib/sarvam";
 
 export const runtime = "nodejs";
 
 export async function GET() {
   const today = getTodayIST();
+  const userId = await getCurrentUserId();
   const [progress, books, todayLessons, recentQA, reminder] = await Promise.all([
-    getProgress(),
-    listBooks(),
+    getProgress(userId),
+    listBooks(userId),
     getTodayLessons(),
     getRecentQA(4),
     getReminderCache(today),

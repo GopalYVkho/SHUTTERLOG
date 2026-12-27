@@ -112,19 +112,30 @@ export function getStorageMode(): "mysql" | "vercel-tmp" | "local-json" {
   return process.env.VERCEL ? "vercel-tmp" : "local-json";
 }
 
-export async function getProgress(): Promise<ProgressState> {
+export async function getProgress(userId = "guest"): Promise<ProgressState> {
   if (!isMySQLEnabled()) return jsonReadDB().progress;
   const pool = await getMysqlPool();
-  const [rows] = await pool.query<RowDataPacket[]>("SELECT * FROM progress WHERE id = 1");
-  return mapProgressRow(rows[0]);
+  const [rows] = await pool.query<RowDataPacket[]>(
+    "SELECT * FROM user_progress WHERE user_id = ?",
+    [userId]
+  );
+  if (rows[0]) return mapProgressRow(rows[0]);
+  if (userId === "guest") {
+    const [legacy] = await pool.query<RowDataPacket[]>("SELECT * FROM progress WHERE id = 1");
+    return mapProgressRow(legacy[0]);
+  }
+  return mapProgressRow(undefined);
 }
 
-export async function recordActivity(opts: {
-  xpDelta?: number;
-  pagesDelta?: number;
-  completedLesson?: boolean;
-  playedAudio?: boolean;
-}): Promise<ProgressState> {
+export async function recordActivity(
+  opts: {
+    xpDelta?: number;
+    pagesDelta?: number;
+    completedLesson?: boolean;
+    playedAudio?: boolean;
+  },
+  userId = "guest"
+): Promise<ProgressState> {
   if (!isMySQLEnabled()) {
     const db = jsonReadDB();
     const updated = jsonRecordActivity(db, opts);
@@ -133,7 +144,7 @@ export async function recordActivity(opts: {
   }
 
   const pool = await getMysqlPool();
-  const current = await getProgress();
+  const current = await getProgress(userId);
   const today = getTodayIST();
   const next = { ...current };
 
@@ -152,11 +163,20 @@ export async function recordActivity(opts: {
   if (opts.playedAudio) next.audioPlayedCount += 1;
 
   await pool.query(
-    `UPDATE progress
-     SET xp = ?, streak = ?, last_active_date = ?, pages_read_today = ?,
-         daily_goal_pages = ?, completed_lessons_total = ?, audio_played_count = ?
-     WHERE id = 1`,
+    `INSERT INTO user_progress (
+       user_id, xp, streak, last_active_date, pages_read_today,
+       daily_goal_pages, completed_lessons_total, audio_played_count
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE
+       xp = VALUES(xp),
+       streak = VALUES(streak),
+       last_active_date = VALUES(last_active_date),
+       pages_read_today = VALUES(pages_read_today),
+       daily_goal_pages = VALUES(daily_goal_pages),
+       completed_lessons_total = VALUES(completed_lessons_total),
+       audio_played_count = VALUES(audio_played_count)`,
     [
+      userId,
       next.xp,
       next.streak,
       next.lastActiveDate,
@@ -170,7 +190,7 @@ export async function recordActivity(opts: {
   return next;
 }
 
-export async function listBooks(): Promise<
+export async function listBooks(userId = "guest"): Promise<
   {
     id: string;
     title: string;
@@ -199,7 +219,9 @@ export async function listBooks(): Promise<
       (SELECT LEFT(c.content, 140) FROM book_chunks c
        WHERE c.book_id = b.id ORDER BY c.page_number ASC LIMIT 1) AS preview
      FROM books b
-     ORDER BY b.created_at DESC`
+     WHERE b.user_id = ?
+     ORDER BY b.created_at DESC`,
+    [userId]
   );
 
   return rows.map((r) => ({
@@ -248,18 +270,19 @@ export async function getBookById(id: string): Promise<Book | undefined> {
   };
 }
 
-export async function addBook(book: Book): Promise<Book> {
+export async function addBook(book: Book, userId = "guest"): Promise<Book> {
   if (!isMySQLEnabled()) return jsonAddBook(book);
   const pool = await getMysqlPool();
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
     await conn.query(
-      `INSERT INTO books (id, title, filename, mime_type, language, page_count, job_id, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO books (id, user_id, title, filename, mime_type, language, page_count, job_id, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON DUPLICATE KEY UPDATE title = VALUES(title), page_count = VALUES(page_count)`,
       [
         book.id,
+        userId,
         book.title,
         book.filename,
         book.mimeType,

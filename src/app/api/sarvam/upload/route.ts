@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { addBook, recordActivity } from "@/lib/storage";
+import { getCurrentUserId } from "@/lib/auth";
 import { handleRouteError, parseDocumentWithSarvamVision } from "@/lib/sarvam";
 import { MODEL_LIMITS, validateBookTitle, validateDocFile } from "@/lib/validation";
 import type { Book } from "@/lib/types";
@@ -62,8 +63,9 @@ export async function POST(request: Request) {
       jobId,
     };
 
-    await addBook(book);
-    await recordActivity({ xpDelta: 10 });
+    const userId = await getCurrentUserId();
+    await addBook(book, userId);
+    await recordActivity({ xpDelta: 10 }, userId);
 
     return NextResponse.json({ book }, { status: 201 });
   } catch (err) {

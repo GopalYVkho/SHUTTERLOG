@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getBookById, recordActivity } from "@/lib/storage";
+import { getCurrentUserId } from "@/lib/auth";
 import {
   callSarvamChat,
   extractJsonFromText,
@@ -121,7 +122,8 @@ ${sourceText}`,
       })
     );
 
-    const progress = await recordActivity({ playedAudio: true, xpDelta: 10 });
+    const userId = await getCurrentUserId();
+    const progress = await recordActivity({ playedAudio: true, xpDelta: 10 }, userId);
 
     return NextResponse.json({
       titleTa: parsed.titleTa || book.title,

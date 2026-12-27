@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getLessonById, getProgress, recordActivity, updateLessonGrade } from "@/lib/storage";
+import { getCurrentUserId } from "@/lib/auth";
 import { gradeAnswerWithPrism, handleRouteError } from "@/lib/sarvam";
 import { MODEL_LIMITS, validateTextLength } from "@/lib/validation";
 import type { DailyLesson } from "@/lib/types";
@@ -54,16 +55,20 @@ export async function POST(request: Request) {
     lesson.prismScore = grade.score;
     lesson.gradedAt = new Date().toISOString();
 
-    let progress = await getProgress();
+    const userId = await getCurrentUserId();
+    let progress = await getProgress(userId);
     if (grade.isCorrect && !alreadyCompleted) {
       lesson.completed = true;
       lesson.xpAwarded = XP_PER_CORRECT_LESSON;
       xpAwarded = XP_PER_CORRECT_LESSON;
-      progress = await recordActivity({
-        xpDelta: XP_PER_CORRECT_LESSON,
-        pagesDelta: 1,
-        completedLesson: true,
-      });
+      progress = await recordActivity(
+        {
+          xpDelta: XP_PER_CORRECT_LESSON,
+          pagesDelta: 1,
+          completedLesson: true,
+        },
+        userId
+      );
     }
 
     await updateLessonGrade(lesson);

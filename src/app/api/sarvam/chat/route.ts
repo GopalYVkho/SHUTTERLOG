@@ -7,6 +7,7 @@ import {
   getBookChat,
   recordActivity,
 } from "@/lib/storage";
+import { getCurrentUserId } from "@/lib/auth";
 import { selectRelevantChunks } from "@/lib/chunker";
 import { callSarvamChat, handleRouteError } from "@/lib/sarvam";
 import { MODEL_LIMITS, validateTextLength } from "@/lib/validation";
@@ -125,8 +126,9 @@ ${bookContext}`;
       createdAt: new Date().toISOString(),
     };
 
+    const userId = await getCurrentUserId();
     const messages = await appendBookChatTurns(bookId, [userTurn, assistantTurn]);
-    const progress = await recordActivity({ xpDelta: 5 });
+    const progress = await recordActivity({ xpDelta: 5 }, userId);
 
     return NextResponse.json({
       userTurn,

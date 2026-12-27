@@ -372,3 +372,111 @@ body {
   transform-origin: left center;
   animation: toemToastShrink 4.5s linear forwards;
 }
+
+@keyframes toemLoaderBob {
+  0%, 100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(2deg);
+  }
+}
+
+@keyframes toemLoaderFill {
+  0% {
+    transform: scaleX(0.08);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.anim-loader-bob {
+  animation: toemLoaderBob 700ms ease-in-out infinite;
+}
+
+.anim-loader-fill {
+  transform-origin: left center;
+  animation: toemLoaderFill 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Interactive first-time tour spotlight ring */
+@keyframes toemTourPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px #121212, 0 0 0 9px rgba(220, 38, 38, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 4px #121212, 0 0 0 13px rgba(220, 38, 38, 0.18);
+  }
+}
+
+@layer components {
+.toem-tour-spotlight {
+  position: relative;
+  z-index: 60 !important;
+  border-radius: 16px;
+  animation: toemTourPulse 1.3s ease-in-out infinite;
+}
+}
+
+.toem-tour-header-lift {
+  z-index: 60 !important;
+}
+
+/* Staggered scroll-reveal + playful comic hover for home cards */
+@keyframes toemCardReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.96) rotate(-1deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.01) rotate(0.4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+.anim-card-reveal {
+  animation: toemCardReveal 480ms cubic-bezier(0.22, 1.35, 0.36, 1) both;
+}
+
+.delay-1 { animation-delay: 80ms; }
+.delay-2 { animation-delay: 160ms; }
+.delay-3 { animation-delay: 240ms; }
+.delay-4 { animation-delay: 320ms; }
+.delay-5 { animation-delay: 400ms; }
+
+@keyframes toemIconWiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-10deg) scale(1.1); }
+  75% { transform: rotate(10deg) scale(1.1); }
+}
+
+.toem-fun-card {
+  transition: transform 180ms cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 180ms ease;
+}
+
+.toem-fun-card:hover {
+  transform: translate(-2px, -4px) rotate(-0.8deg);
+  box-shadow: 6px 6px 0 #121212;
+}
+
+.toem-fun-card:hover .toem-fun-icon {
+  animation: toemIconWiggle 420ms ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-card-reveal,
+  .anim-loader-bob,
+  .anim-flame,
+  .toem-tour-spotlight {
+    animation: none !important;
+  }
+  .opacity-0.translate-y-4 {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

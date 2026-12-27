@@ -2,12 +2,17 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 import {
   Camera,
+  CheckSquare,
   Flame,
   Headphones,
+  Image as ImageIcon,
   Loader2,
+  MessageCircle,
   Plus,
+  ShieldCheck,
   Sparkles,
   Stamp,
   Trash2,
@@ -15,10 +20,12 @@ import {
   Zap,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
-import { t } from "@/lib/i18n";
-import { SleepyBookCat, ToemCampScene } from "@/components/ToemArtwork";
-import { ConfirmModal } from "@/components/ConfirmModal";
 import { useToast } from "@/components/ToastContext";
+import { t } from "@/lib/i18n";
+import { BuddyMascot, SleepyBookCat, ToemCampScene } from "@/components/ToemArtwork";
+import { ConfirmModal } from "@/components/ConfirmModal";
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
+import { RevealCard } from "@/components/RevealSection";
 import { deleteClientBook, getClientBooks, getClientProgress } from "@/lib/clientStore";
 import type { ProgressState } from "@/lib/types";
 
@@ -32,6 +39,7 @@ interface DashboardData {
 const POLAROID_TILTS = ["-rotate-2", "rotate-1", "-rotate-1", "rotate-2"];
 
 export default function HomePage() {
+  const { data: session } = useSession();
   const { lang, aiLang, setAiLang } = useLanguage();
   const copy = t(lang);
   const toast = useToast();
@@ -55,7 +63,6 @@ export default function HomePage() {
     fetch("/api/dashboard")
       .then((res) => res.json())
       .then((d: DashboardData) => {
-        // Merge server books with browser-cached books so Vercel serverless /tmp never loses books
         const seen = new Set<string>();
         const mergedBooks: DashboardData["books"] = [];
         for (const b of [...(d.books ?? []), ...localBooks]) {
@@ -93,7 +100,7 @@ export default function HomePage() {
 
   useEffect(() => {
     loadDashboard();
-  }, []);
+  }, [session?.user?.id]);
 
   const handleDeleteBook = (e: React.MouseEvent, id: string, title: string) => {
     e.preventDefault();
@@ -163,6 +170,57 @@ export default function HomePage() {
   const books = data?.books ?? [];
   const lessonsDone = (data?.todayLessons ?? []).filter((l) => l.completed).length;
 
+  const steps = [
+    {
+      num: "01",
+      title: "Snap Your Book",
+      desc: "Take 1 or more photos of any page (PDF, JPG, PNG, TIFF). SHUTTERLOG reads every line in order!",
+    },
+    {
+      num: "02",
+      title: "Ask, Chat & Listen",
+      desc: "Ask questions by text or voice, chat with your reading friend, or listen to a 2-voice Story Show.",
+    },
+    {
+      num: "03",
+      title: "Win Stars & Streaks",
+      desc: "Flip 3 fun quiz cards each day, earn shiny XP stars, and keep your reading streak glowing!",
+    },
+  ];
+
+  const features = [
+    {
+      icon: ImageIcon,
+      title: "Pages",
+      desc: "Add more photos anytime, sort page order, or remove blurry shots.",
+    },
+    {
+      icon: Camera,
+      title: "Ask Me!",
+      desc: "Answers ONLY from your book — highlights the exact proof line!",
+    },
+    {
+      icon: MessageCircle,
+      title: "Chat Friend",
+      desc: "A friendly buddy who talks about your book and remembers the chat.",
+    },
+    {
+      icon: CheckSquare,
+      title: "Fun Quiz",
+      desc: "3D flip flashcards with confetti bursts when you nail the answer!",
+    },
+    {
+      icon: Headphones,
+      title: "Story Radio",
+      desc: "Spinning cassette show where two hosts chat about your story.",
+    },
+    {
+      icon: ShieldCheck,
+      title: "No Guessing",
+      desc: "If it's not on your page, SHUTTERLOG tells you honestly.",
+    },
+  ];
+
   return (
     <div className="space-y-8">
       <ConfirmModal
@@ -178,7 +236,8 @@ export default function HomePage() {
         onConfirm={confirmDeleteBook}
         onCancel={() => setDeleteTarget(null)}
       />
-      {/* CAMP HERO: Crisp TOEM Viewfinder */}
+
+      {/* HERO VIEWFINDER */}
       <section className="toem-card toem-viewfinder overflow-hidden p-6 sm:p-8">
         <div className="font-toem-mono flex flex-wrap items-center justify-between gap-2 pb-4 text-[11px] font-bold uppercase tracking-wider text-[#6b6b66]">
           <span className="inline-flex items-center gap-1.5">
@@ -194,39 +253,43 @@ export default function HomePage() {
           <div className="space-y-4 md:col-span-6">
             <span className="toem-stamp">
               <Stamp className="h-3.5 w-3.5" />
-              {lang === "ta" ? "தமிழ் புத்தக முகாம்" : "Story Camp"}
+              Story Camp
             </span>
 
-            <h1 className="font-toem-display text-[36px] font-bold leading-[1.08] tracking-tight text-[#121212] sm:text-[44px]">
-              {lang === "ta" ? (
-                <>
-                  உங்கள் புத்தக
-                  <br />
-                  குறிப்பேடுகள்
-                </>
-              ) : (
-                <>
-                  Let&apos;s Read &amp;
-                  <br />
-                  Have Fun!
-                </>
-              )}
+            <h1 className="font-toem-display text-[36px] font-bold leading-[1.06] tracking-tight text-[#121212] sm:text-[46px]">
+              Snap a Page.
+              <br />
+              Make Reading Fun!
             </h1>
 
             <p className="max-w-md text-[15px] leading-relaxed text-[#3a3a36]">
-              {lang === "ta"
-                ? "கீழே உள்ள ஒரு புத்தகத்தைத் திறக்கவும் — Album, Snap Q&A, Quests, Radio அனைத்தும் உள்ளே இருக்கும்."
-                : "Tap any book below to see its pages, ask cool questions, play a fun quiz, or listen to a story show!"}
+              SHUTTERLOG turns photos of your books into a playful story world — ask questions,
+              chat with a friend, flip quiz cards, and listen to your own mini radio show!
             </p>
 
-            {/* Compact stats */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                href="/upload"
+                className="toem-btn-ink inline-flex items-center gap-2 px-6 py-3 text-[14px] font-bold"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Add a Book!</span>
+              </Link>
+              <a
+                href="#my-books"
+                className="toem-btn inline-flex items-center gap-2 px-5 py-3 text-[14px] font-bold"
+              >
+                <span>My Books ({books.length})</span>
+              </a>
+            </div>
+
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <div className="toem-card-sm inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-bold">
+              <div className="toem-card-sm inline-flex items-center gap-1.5 px-3 py-1.5 text-[12.5px] font-bold">
                 <Flame className="h-4 w-4" />
                 <span>{progress.streak}</span>
                 <span className="text-[11px] font-normal text-[#6b6b66]">Days</span>
               </div>
-              <div className="toem-card-sm inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-bold">
+              <div className="toem-card-sm inline-flex items-center gap-1.5 px-3 py-1.5 text-[12.5px] font-bold">
                 <Zap className="h-4 w-4" />
                 <span className="font-toem-mono">{progress.xp} XP</span>
               </div>
@@ -241,8 +304,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Books Grid */}
-      <section className="space-y-4">
+      {/* MY STORY BOOKS SHELF */}
+      <section id="my-books" data-tour="shelf" className="space-y-4 scroll-mt-24">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
@@ -255,7 +318,6 @@ export default function HomePage() {
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {/* Add a Book Card */}
           <Link
             href="/upload"
             className="toem-polaroid toem-halftone flex min-h-[210px] flex-col items-center justify-center text-center"
@@ -272,7 +334,6 @@ export default function HomePage() {
             </div>
           </Link>
 
-          {/* Existing Book Notebooks */}
           {books.map((b, idx) => (
             <Link
               key={b.id}
@@ -286,7 +347,6 @@ export default function HomePage() {
                   {b.title.slice(0, 1).toUpperCase()}
                 </span>
 
-                {/* Trash delete button right on the card! */}
                 <button
                   type="button"
                   onClick={(e) => handleDeleteBook(e, b.id, b.title)}
@@ -301,11 +361,11 @@ export default function HomePage() {
               <div className="mt-3 text-center">
                 <p className="truncate text-[15px] font-bold text-[#121212]">{b.title}</p>
                 <p className="font-toem-mono mt-0.5 text-[10px] font-bold text-[#6b6b66]">
-                  {b.pageCount} {copy.common.pages.toUpperCase()} · {b.language}
+                  {b.pageCount} {b.pageCount === 1 ? "PAGE" : "PAGES"} · {b.language}
                 </p>
                 <p className="font-toem-mono mt-1.5 inline-flex items-center gap-1 rounded-full border border-[#121212] px-2.5 py-0.5 text-[9.5px] font-bold uppercase text-[#121212] group-hover:bg-[#121212] group-hover:text-white transition">
                   <Camera className="h-3 w-3" />
-                  {lang === "ta" ? "திற" : "Open"}
+                  Open
                 </p>
               </div>
             </Link>
@@ -313,8 +373,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Compact Camp Radio Reminder Strip */}
-      <section className="toem-card flex flex-wrap items-center justify-between gap-4 p-5">
+      {/* HAPPY NOTE + VOICE PICKER */}
+      <section data-tour="happy-note" className="toem-card flex flex-wrap items-center justify-between gap-4 p-5">
         <div className="space-y-1 max-w-2xl">
           <div className="flex items-center gap-2 font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
             <Headphones className="h-3.5 w-3.5 text-[#121212]" />
@@ -331,7 +391,6 @@ export default function HomePage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Voice language picker right inside Camp Radio */}
           <div
             className="inline-flex overflow-hidden rounded-full border-[2.5px] border-[#121212] bg-white"
             role="group"
@@ -379,6 +438,97 @@ export default function HomePage() {
             <Volume2 className={`h-3.5 w-3.5 ${playingVoice ? "animate-pulse" : ""}`} />
             <span>Read to Me!</span>
           </button>
+        </div>
+      </section>
+
+      {/* HOW TO USE (3 PLAYFUL COMIC STEPS) */}
+      <section className="space-y-4">
+        <div>
+          <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
+            HOW IT WORKS
+          </p>
+          <h2 className="font-toem-display text-[24px] font-bold text-[#121212]">
+            Start in 3 Easy Steps!
+          </h2>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          {steps.map((s, idx) => (
+            <RevealCard
+              key={s.num}
+              delayClass={idx === 1 ? "delay-1" : idx === 2 ? "delay-2" : ""}
+            >
+              <div className="toem-card toem-fun-card h-full p-5 space-y-2">
+                <span className="toem-fun-icon font-toem-mono inline-block rounded-lg border-2 border-[#121212] bg-[#121212] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                  STEP {s.num}
+                </span>
+                <h3 className="font-toem-display text-[20px] font-bold text-[#121212]">
+                  {s.title}
+                </h3>
+                <p className="text-[13.5px] leading-relaxed text-[#454540]">{s.desc}</p>
+              </div>
+            </RevealCard>
+          ))}
+        </div>
+      </section>
+
+      {/* WHAT'S INSIDE EVERY BOOK */}
+      <section className="space-y-4">
+        <div>
+          <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
+            INSIDE EVERY BOOK
+          </p>
+          <h2 className="font-toem-display text-[24px] font-bold text-[#121212]">
+            Cool Stuff You Can Do
+          </h2>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {features.map((f, idx) => {
+            const Icon = f.icon;
+            const delays = ["", "delay-1", "delay-2", "delay-3", "delay-4", "delay-5"];
+            return (
+              <RevealCard key={f.title} delayClass={delays[idx] ?? ""}>
+                <div className="toem-card-sm toem-fun-card flex h-full items-start gap-3.5 p-4">
+                  <span className="toem-fun-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#121212] bg-[#f4f4ee] text-[#121212]">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <h3 className="font-toem-display text-[17px] font-bold text-[#121212]">
+                      {f.title}
+                    </h3>
+                    <p className="mt-0.5 text-[13px] leading-relaxed text-[#555550]">{f.desc}</p>
+                  </div>
+                </div>
+              </RevealCard>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* OPTIONAL GOOGLE SIGN-IN CALLOUT */}
+      <section className="toem-card toem-halftone p-5 sm:p-6">
+        <div className="flex flex-col items-start justify-between gap-5 rounded-2xl border-2 border-[#121212] bg-white p-5 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-4">
+            <BuddyMascot pose="party" className="hidden h-20 w-20 shrink-0 sm:block" />
+            <div className="space-y-1">
+              <span className="toem-stamp">OPTIONAL · NO WALL</span>
+              <h2 className="font-toem-display text-[21px] font-bold text-[#121212]">
+                {session?.user
+                  ? "Your Books Are Saved!"
+                  : "Want to Save Your Books Everywhere?"}
+              </h2>
+              <p className="max-w-lg text-[13.5px] leading-relaxed text-[#555550]">
+                {session?.user
+                  ? "Everything you upload, chat, and earn is tied to your Google account."
+                  : "Guests can try every feature right now with zero login. Sign in with Google anytime to save your own private books, chats, XP, and daily streaks!"}
+              </p>
+            </div>
+          </div>
+
+          <div className="shrink-0">
+            <GoogleSignInButton />
+          </div>
         </div>
       </section>
     </div>

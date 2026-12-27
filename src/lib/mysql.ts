@@ -145,6 +145,26 @@ const TABLE_STATEMENTS: string[] = [
     message_ta TEXT NOT NULL,
     message_en TEXT NOT NULL
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+  `CREATE TABLE IF NOT EXISTS users (
+    id VARCHAR(128) PRIMARY KEY,
+    email VARCHAR(255) NOT NULL,
+    name VARCHAR(255) NULL,
+    image TEXT NULL,
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    last_login_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+
+  `CREATE TABLE IF NOT EXISTS user_progress (
+    user_id VARCHAR(128) PRIMARY KEY,
+    xp INT NOT NULL DEFAULT 0,
+    streak INT NOT NULL DEFAULT 0,
+    last_active_date VARCHAR(10) NULL,
+    pages_read_today INT NOT NULL DEFAULT 0,
+    daily_goal_pages INT NOT NULL DEFAULT 5,
+    completed_lessons_total INT NOT NULL DEFAULT 0,
+    audio_played_count INT NOT NULL DEFAULT 0
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 ];
 
 async function initDatabase(cfg: MysqlConnConfig): Promise<Pool> {
@@ -189,6 +209,18 @@ async function initDatabase(cfg: MysqlConnConfig): Promise<Pool> {
 
   for (const stmt of TABLE_STATEMENTS) {
     await pool.query(stmt);
+  }
+
+  // Safe idempotent migration: add user_id column to books if missing
+  try {
+    const [cols] = await pool.query("SHOW COLUMNS FROM books LIKE 'user_id'");
+    if (Array.isArray(cols) && cols.length === 0) {
+      await pool.query(
+        "ALTER TABLE books ADD COLUMN user_id VARCHAR(128) NOT NULL DEFAULT 'guest', ADD INDEX idx_books_user (user_id)"
+      );
+    }
+  } catch {
+    // ignore if migration already applied concurrently
   }
 
   return pool;
