@@ -22,11 +22,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: check.error }, { status: 400 });
     }
 
+    const cleanMime = (file.type || "audio/webm").split(";")[0].trim().toLowerCase() || "audio/webm";
     const buffer = Buffer.from(await file.arrayBuffer());
     const result = await transcribeWithSaaras({
       buffer,
       filename: file.name || "question.webm",
-      mimeType: file.type || "audio/webm",
+      mimeType: cleanMime,
       languageCode,
     });
 

@@ -160,7 +160,8 @@ export function SnapTab({
         }
         setRecSeconds(0);
         stream.getTracks().forEach((track) => track.stop());
-        const blob = new Blob(audioChunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        const cleanMime = (recorder.mimeType || "audio/webm").split(";")[0].trim().toLowerCase() || "audio/webm";
+        const blob = new Blob(audioChunksRef.current, { type: cleanMime });
         const check = validateAudioFile({
           name: "question.webm",
           size: blob.size,

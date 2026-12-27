@@ -137,7 +137,8 @@ export function ChatTab({ book }: { book: Book }) {
         }
         setRecSeconds(0);
         stream.getTracks().forEach((track) => track.stop());
-        const blob = new Blob(audioChunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        const cleanMime = (recorder.mimeType || "audio/webm").split(";")[0].trim().toLowerCase() || "audio/webm";
+        const blob = new Blob(audioChunksRef.current, { type: cleanMime });
         const check = validateAudioFile({
           name: "chat.webm",
           size: blob.size,

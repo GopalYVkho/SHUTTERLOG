@@ -465,8 +465,10 @@ export async function transcribeWithSaaras(params: {
   languageCode?: string;
 }): Promise<{ transcript: string; languageCode?: string }> {
   const model = process.env.SARVAM_STT_MODEL || "saaras:v4";
+  // Strip codec suffix (e.g. "audio/webm;codecs=opus" -> "audio/webm") required by Saaras REST API
+  const cleanMime = (params.mimeType || "audio/webm").split(";")[0].trim().toLowerCase() || "audio/webm";
   const form = new FormData();
-  const blob = new Blob([new Uint8Array(params.buffer)], { type: params.mimeType });
+  const blob = new Blob([new Uint8Array(params.buffer)], { type: cleanMime });
   form.append("file", blob, params.filename);
   form.append("model", model);
   form.append("language_code", params.languageCode || "unknown");
