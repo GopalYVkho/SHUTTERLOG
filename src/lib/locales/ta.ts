@@ -129,7 +129,7 @@ export const taStrings: UIStrings = {
     bookTitlePlaceholder: "எ.கா: என் கதைப் புத்தகம்",
     docLangLabel: "புத்தக மொழி",
     dropTitle: "புத்தகப் படங்களை இங்கே இழுத்துப் போடு!",
-    dropSub: "PDF, JPG, PNG, TIFF மட்டும் · தலா அதிகபட்சம் 1 MB · {max} பக்கங்கள் வரை",
+    dropSub: "PDF, JPG, PNG, TIFF மட்டும் · தலா அதிகபட்சம் 3 MB · {max} பக்கங்கள் வரை",
     pagesReady: "தயார் · வரிசைப்படுத்த அம்புக்குறியைப் பயன்படுத்து",
     addMorePages: "மேலும் பக்கங்கள் சேர்",
     processing: "{total}-இல் {current} படிக்கிறது: {name}",

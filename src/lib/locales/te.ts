@@ -129,7 +129,7 @@ export const teStrings: UIStrings = {
     bookTitlePlaceholder: "ఉదా: నా కథల పుస్తకం",
     docLangLabel: "పుస్తకం భాష",
     dropTitle: "పుస్తక ఫోటోలను ఇక్కడ డ్రాప్ చేయండి!",
-    dropSub: "PDF, JPG, PNG, TIFF మాత్రమే · గరిష్టంగా 1 MB · {max} పేజీల వరకు",
+    dropSub: "PDF, JPG, PNG, TIFF మాత్రమే · గరిష్టంగా 3 MB · {max} పేజీల వరకు",
     pagesReady: "సిద్ధం · క్రమం మార్చడానికి బాణాలు వాడండి",
     addMorePages: "మరిన్ని పేజీలు చేర్చు",
     processing: "{total} లో {current} చదువుతోంది: {name}",

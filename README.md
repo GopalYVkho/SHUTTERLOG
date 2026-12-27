@@ -37,7 +37,7 @@ Start immediately as a **guest** with zero login wall, or optionally **Sign in w
 ![Story Camp Dashboard](docs/screenshots/03-dashboard.png)
 
 ### 4. Add a New Book (Multi-Page Sarvam Vision OCR)
-Drop 1 to 20 book photos or PDFs (`<= 1 MB` each), sort page order with arrow buttons, select book language, and extract text page-by-page with **Sarvam Vision**.
+Drop 1 to 20 book photos or PDFs (`<= 3 MB` each), sort page order with arrow buttons, select book language, and extract text page-by-page with **Sarvam Vision**.
 
 ![Add a New Book](docs/screenshots/04-add-book.png)
 
@@ -103,7 +103,7 @@ If no DB variable is set, storage falls back to `data/padi-db.json` (local) or `
 
 #### 1. Multi-page OCR (`/upload`)
 
-Drop 1 to 20 files (`PDF`, `JPG`, `PNG`, `TIFF`, max **1 MB each**). Reorder pages with arrow controls, then extract sequentially via Sarvam Vision into a single book.
+Drop 1 to 20 files (`PDF`, `JPG`, `PNG`, `TIFF`, max **3 MB each**). Reorder pages with arrow controls, then extract sequentially via Sarvam Vision into a single book.
 
 #### 2. Grounded Q&A (`/book/[id]` → **Ask Me!**)
 
@@ -164,7 +164,7 @@ Defined once in `src/lib/validation.ts` and shared by client and server:
 
 | Feature / Model | Limits |
 | :--- | :--- |
-| Document AI | `PDF`, `JPG`, `JPEG`, `PNG`, `TIFF` · max **1 MB/file** · max **20 pages/batch** · title max 120 chars |
+| Document AI | `PDF`, `JPG`, `JPEG`, `PNG`, `TIFF` · max **3 MB/file** · max **20 pages/batch** · title max 120 chars |
 | Saaras v4 (STT) | max **30s** recording · **800 B – 4 MB** · strips codec suffix (`;codecs=opus`) |
 | Bulbul v3 (TTS) | max **2,500 chars** · `en-IN`, `ta-IN`, `kn-IN`, `te-IN`, `hi-IN` |
 | Mayura v1 | max **1,000 chars** · `en-IN` ↔ `ta-IN` |
@@ -245,7 +245,7 @@ Browser-இல் `http://localhost:3000` திறக்கவும்.
 
 ### முக்கிய அம்சங்கள்
 
-1. **பல பக்கப் பதிவேற்றம் (`/upload`)** — `PDF`, `JPG`, `PNG`, `TIFF` (ஒரு கோப்பு அதிகபட்சம் **1 MB**, ஒரு முறை **20 பக்கங்கள்** வரை). பக்கங்களின் வரிசையை மாற்றி Sarvam Vision மூலம் படித்துச் சேமிக்கலாம்.
+1. **பல பக்கப் பதிவேற்றம் (`/upload`)** — `PDF`, `JPG`, `PNG`, `TIFF` (ஒரு கோப்பு அதிகபட்சம் **3 MB**, ஒரு முறை **20 பக்கங்கள்** வரை). பக்கங்களின் வரிசையை மாற்றி Sarvam Vision மூலம் படித்துச் சேமிக்கலாம்.
 2. **ஆதாரத்துடன் கேள்வி-பதில் (`கேள்வி கேள்!`)** — எழுத்திலோ அல்லது குரலிலோ (Saaras v4, அதிகபட்சம் 30 வினாடிகள்) கேள்வி கேட்கலாம். பதிலுடன் பக்க எண்ணும் சரியான வரியும் highlight ஆகும்; புத்தகத்தில் இல்லாததை யூகிக்காமல் `புத்தகத்தில் இல்லை` என்று சொல்லும்.
 3. **பேசு நண்பன் (`Chat Friend`)** — `sarvam-105b-conversations` மூலம் பழைய உரையாடலை (12 messages) நினைவில் வைத்துப் பேசும். `Listen` பொத்தான் மூலம் Bulbul v3 குரலில் கேட்கலாம்.
 4. **ஜாலி வினா (`Fun Quiz`)** — தினமும் 3 சிறு பாடங்கள் 3D flip ஃபிளாஷ்கார்டுகளாக உருவாகும். உங்கள் பதிலை **Sarvam Prism** மதிப்பிட்டு `+25 XP` மற்றும் தொடர்ச்சி (streak) வழங்கும்.

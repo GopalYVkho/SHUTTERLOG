@@ -127,7 +127,7 @@ export const enStrings = {
     bookTitlePlaceholder: "e.g., My Story Book",
     docLangLabel: "Book Language",
     dropTitle: "Drop your book photos here!",
-    dropSub: "PDF, JPG, PNG, or TIFF only · max 1 MB each · up to {max} pages",
+    dropSub: "PDF, JPG, PNG, or TIFF only · max 3 MB each · up to {max} pages",
     pagesReady: "READY · USE ARROWS TO SORT",
     addMorePages: "Add More Pages",
     processing: "Processing {current} of {total}: {name}",

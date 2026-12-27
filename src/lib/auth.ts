@@ -26,14 +26,49 @@ export function isGoogleAuthConfigured(): boolean {
 }
 
 const googleCreds = getGoogleCreds();
+const useSecureCookies =
+  Boolean(process.env.VERCEL) ||
+  (process.env.NEXTAUTH_URL || "").startsWith("https://");
+const cookiePrefix = useSecureCookies ? "__Secure-" : "";
 
 export const authOptions: NextAuthOptions = {
   secret:
     process.env.NEXTAUTH_SECRET ||
     process.env.AUTH_SECRET ||
     "dev-only-fallback-secret-change-in-production",
+  useSecureCookies,
   session: {
     strategy: "jwt",
+  },
+  cookies: {
+    pkceCodeVerifier: {
+      name: `${cookiePrefix}next-auth.pkce.code_verifier`,
+      options: {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure: useSecureCookies,
+        maxAge: 60 * 15,
+      },
+    },
+    state: {
+      name: `${cookiePrefix}next-auth.state`,
+      options: {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure: useSecureCookies,
+        maxAge: 60 * 15,
+      },
+    },
+    callbackUrl: {
+      name: `${cookiePrefix}next-auth.callback-url`,
+      options: {
+        sameSite: "lax",
+        path: "/",
+        secure: useSecureCookies,
+      },
+    },
   },
   providers: googleCreds
     ? [

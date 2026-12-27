@@ -7,9 +7,9 @@ export const MODEL_LIMITS = {
   // Document AI (Sarvam Vision Parse) — https://docs.sarvam.ai
   docAi: {
     maxPagesPerBatch: 20,
-    maxFileBytes: 100 * 1024 * 1024, // API max is 100 MiB; app caps at 1 MB per file
-    appMaxFileBytes: 1 * 1024 * 1024, // 1 MB max per file (local + Vercel)
-    vercelMaxFileBytes: 1 * 1024 * 1024, // 1 MB max per file
+    maxFileBytes: 100 * 1024 * 1024, // API max is 100 MiB; app caps at 3 MB per file
+    appMaxFileBytes: 3 * 1024 * 1024, // 3 MB max per file (local + Vercel, fits under 4.5 MB serverless limit)
+    vercelMaxFileBytes: 3 * 1024 * 1024, // 3 MB max per file
     allowedMimeTypes: [
       "application/pdf",
       "image/jpeg",

@@ -129,7 +129,7 @@ export const knStrings: UIStrings = {
     bookTitlePlaceholder: "ಉದಾ: ನನ್ನ ಕಥೆ ಪುಸ್ತಕ",
     docLangLabel: "ಪುಸ್ತಕದ ಭಾಷೆ",
     dropTitle: "ಪುಸ್ತಕದ ಫೋಟೋ ಇಲ್ಲಿ ಡ್ರಾಪ್ ಮಾಡಿ!",
-    dropSub: "PDF, JPG, PNG, TIFF ಮಾತ್ರ · ಗರಿಷ್ಠ 1 MB · {max} ಪುಟಗಳವರೆಗೆ",
+    dropSub: "PDF, JPG, PNG, TIFF ಮಾತ್ರ · ಗರಿಷ್ಠ 3 MB · {max} ಪುಟಗಳವರೆಗೆ",
     pagesReady: "ಸಿದ್ಧ · ಕ್ರಮ ಬದಲಿಸಲು ಬಾಣ ಬಳಸಿ",
     addMorePages: "ಇನ್ನಷ್ಟು ಪುಟ ಸೇರಿಸಿ",
     processing: "{total} ರಲ್ಲಿ {current} ಓದಲಾಗುತ್ತಿದೆ: {name}",

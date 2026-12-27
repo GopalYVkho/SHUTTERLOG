@@ -112,7 +112,7 @@ export function GoogleSignInButton({
       toast.info(ui.home.googleNotConfigured);
       return;
     }
-    signIn("google");
+    signIn("google", { callbackUrl: "/" });
   };
 
   return (

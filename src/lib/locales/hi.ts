@@ -129,7 +129,7 @@ export const hiStrings: UIStrings = {
     bookTitlePlaceholder: "उदा: मेरी कहानी की किताब",
     docLangLabel: "किताब की भाषा",
     dropTitle: "किताब की फोटो यहाँ छोड़ें!",
-    dropSub: "केवल PDF, JPG, PNG, TIFF · अधिकतम 1 MB · {max} पन्नों तक",
+    dropSub: "केवल PDF, JPG, PNG, TIFF · अधिकतम 3 MB · {max} पन्नों तक",
     pagesReady: "तैयार · क्रम बदलने के लिए तीर दबाएँ",
     addMorePages: "और पन्ने जोड़ें",
     processing: "{total} में से {current} पढ़ा जा रहा है: {name}",
