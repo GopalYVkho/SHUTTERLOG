@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="public/icons/icon-512.png" alt="SHUTTERLOG Logo" width="110" height="110" />
+
 # SHUTTERLOG
 
 **Snap a book page. Parse, ask, chat, quiz, and listen in 5 Indian languages.**
