@@ -1,32 +1,41 @@
 import { NextResponse } from "next/server";
-import { readDB } from "@/lib/db";
+import {
+  getProgress,
+  getRecentQA,
+  getReminderCache,
+  getStorageMode,
+  getTodayLessons,
+  listBooks,
+} from "@/lib/storage";
 import { getTodayIST } from "@/lib/date";
 import { getSarvamApiKey } from "@/lib/sarvam";
 
-export async function GET() {
-  const db = readDB();
-  const today = getTodayIST();
-  const todayLessons = db.lessons
-    .filter((l) => l.date === today)
-    .sort((a, b) => a.index - b.index);
+export const runtime = "nodejs";
 
-  const books = db.books.map((b) => ({
-    id: b.id,
-    title: b.title,
-    pageCount: b.pageCount,
-    language: b.language,
-    createdAt: b.createdAt,
-  }));
+export async function GET() {
+  const today = getTodayIST();
+  const [progress, books, todayLessons, recentQA, reminder] = await Promise.all([
+    getProgress(),
+    listBooks(),
+    getTodayLessons(),
+    getRecentQA(4),
+    getReminderCache(today),
+  ]);
 
   return NextResponse.json({
     apiConfigured: Boolean(getSarvamApiKey()),
-    storageMode: process.env.VERCEL ? "vercel-tmp" : "local-json",
+    storageMode: getStorageMode(),
     today,
-    progress: db.progress,
-    books,
+    progress,
+    books: books.map((b) => ({
+      id: b.id,
+      title: b.title,
+      pageCount: b.pageCount,
+      language: b.language,
+      createdAt: b.createdAt,
+    })),
     todayLessons,
-    recentQA: db.qaHistory.slice(0, 4),
-    reminder: db.reminderCache?.date === today ? db.reminderCache : null,
+    recentQA,
+    reminder,
   });
 }
-

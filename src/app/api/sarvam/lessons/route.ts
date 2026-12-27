@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
-import { getBookById, getTodayLessons, saveTodayLessons } from "@/lib/db";
+import { getBookById, getTodayLessons, saveTodayLessons } from "@/lib/storage";
 import { getTodayIST } from "@/lib/date";
 import { callSarvamChat, extractJsonFromText, handleRouteError } from "@/lib/sarvam";
 import type { Book, DailyLesson } from "@/lib/types";
@@ -23,7 +23,7 @@ interface GeneratedLessonRaw {
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const bookId = searchParams.get("bookId") || undefined;
-  const lessons = getTodayLessons(bookId);
+  const lessons = await getTodayLessons(bookId);
   return NextResponse.json({ lessons, date: getTodayIST() });
 }
 
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     }
 
     const book =
-      getBookById(bookId) ??
+      (await getBookById(bookId)) ??
       (body.bookSnapshot && Array.isArray(body.bookSnapshot.chunks)
         ? body.bookSnapshot
         : undefined);
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     }
 
     if (!force) {
-      const existing = getTodayLessons(bookId);
+      const existing = await getTodayLessons(bookId);
       if (existing.length > 0) {
         return NextResponse.json({ lessons: existing, cached: true });
       }
@@ -122,7 +122,7 @@ Output ONLY valid JSON matching this exact shape (no markdown, no explanation):
       completed: false,
     }));
 
-    saveTodayLessons(book.id, lessons);
+    await saveTodayLessons(book.id, lessons);
     return NextResponse.json({ lessons, cached: false });
   } catch (err) {
     const { body, status } = handleRouteError(err);

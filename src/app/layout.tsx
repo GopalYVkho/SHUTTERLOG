@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Baloo_Thambi_2, Fredoka, Space_Mono, Noto_Sans_Tamil } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/components/LanguageContext";
+import { ToastProvider } from "@/components/ToastContext";
 import { Navbar } from "@/components/Navbar";
 import { ApiKeyBanner } from "@/components/ApiKeyBanner";
 import { VoiceLangModal } from "@/components/VoiceLangModal";
@@ -48,10 +49,12 @@ export default function RootLayout({
     >
       <body className="min-h-screen antialiased">
         <LanguageProvider>
-          <Navbar />
-          <ApiKeyBanner />
-          <VoiceLangModal />
-          <main className="mx-auto max-w-[1100px] px-4 pb-20 pt-6">{children}</main>
+          <ToastProvider>
+            <Navbar />
+            <ApiKeyBanner />
+            <VoiceLangModal />
+            <main className="mx-auto max-w-[1100px] px-4 pb-20 pt-6">{children}</main>
+          </ToastProvider>
         </LanguageProvider>
       </body>
     </html>

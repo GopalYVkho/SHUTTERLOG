@@ -11,9 +11,12 @@ import {
   Square,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
+import { useToast } from "@/components/ToastContext";
+import { BuddyMascot } from "@/components/ToemArtwork";
 import { t } from "@/lib/i18n";
 import { normalizeForMatch } from "@/lib/chunker";
 import { saveClientQA } from "@/lib/clientStore";
+import { MODEL_LIMITS, validateAudioFile } from "@/lib/validation";
 import type { Book, Citation, QAEntry } from "@/lib/types";
 
 function lineMatchesSnippet(line: string, snippet: string): boolean {
@@ -43,6 +46,7 @@ export function SnapTab({
 }) {
   const { lang, aiLang } = useLanguage();
   const copy = t(lang);
+  const toast = useToast();
 
   const [history, setHistory] = useState<QAEntry[]>(initialHistory);
   const [question, setQuestion] = useState("");
@@ -54,9 +58,11 @@ export function SnapTab({
   const highlightRef = useRef<HTMLParagraphElement | null>(null);
 
   const [recording, setRecording] = useState(false);
+  const [recSeconds, setRecSeconds] = useState(0);
   const [transcribing, setTranscribing] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  const recTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const [translations, setTranslations] = useState<Record<string, string>>({});
   const [translatingId, setTranslatingId] = useState<string | null>(null);
@@ -70,6 +76,12 @@ export function SnapTab({
       highlightRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   }, [activePage, activeSnippet]);
+
+  useEffect(() => {
+    return () => {
+      if (recTimerRef.current) clearInterval(recTimerRef.current);
+    };
+  }, []);
 
   const handleCitationClick = (c: Citation) => {
     setActivePage(c.pageNumber);
@@ -111,7 +123,9 @@ export function SnapTab({
         setActiveSnippet("");
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to ask question");
+      const msg = err instanceof Error ? err.message : "Failed to ask question";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setAsking(false);
     }
@@ -119,8 +133,13 @@ export function SnapTab({
 
   const toggleRecording = async () => {
     if (recording) {
+      if (recTimerRef.current) {
+        clearInterval(recTimerRef.current);
+        recTimerRef.current = null;
+      }
       mediaRecorderRef.current?.stop();
       setRecording(false);
+      setRecSeconds(0);
       return;
     }
 
@@ -135,9 +154,23 @@ export function SnapTab({
       };
 
       recorder.onstop = async () => {
+        if (recTimerRef.current) {
+          clearInterval(recTimerRef.current);
+          recTimerRef.current = null;
+        }
+        setRecSeconds(0);
         stream.getTracks().forEach((track) => track.stop());
         const blob = new Blob(audioChunksRef.current, { type: recorder.mimeType || "audio/webm" });
-        if (blob.size === 0) return;
+        const check = validateAudioFile({
+          name: "question.webm",
+          size: blob.size,
+          type: blob.type || "audio/webm",
+        });
+        if (!check.ok) {
+          setError(check.error);
+          toast.error(check.error);
+          return;
+        }
 
         setTranscribing(true);
         try {
@@ -153,9 +186,11 @@ export function SnapTab({
           if (!res.ok || !data.transcript) {
             throw new Error(data.error || "Voice transcription failed");
           }
-          setQuestion(data.transcript);
+          setQuestion(data.transcript.slice(0, MODEL_LIMITS.chat.maxQuestionChars));
         } catch (err) {
-          setError(err instanceof Error ? err.message : "Voice transcription failed");
+          const msg = err instanceof Error ? err.message : "Voice transcription failed";
+          setError(msg);
+          toast.error(msg);
         } finally {
           setTranscribing(false);
         }
@@ -164,12 +199,22 @@ export function SnapTab({
       mediaRecorderRef.current = recorder;
       recorder.start();
       setRecording(true);
+      setRecSeconds(0);
+      recTimerRef.current = setInterval(() => {
+        setRecSeconds((prev) => {
+          if (prev + 1 >= MODEL_LIMITS.saaras.maxDurationSeconds) {
+            recorder.stop();
+            setRecording(false);
+            if (recTimerRef.current) clearInterval(recTimerRef.current);
+            return 0;
+          }
+          return prev + 1;
+        });
+      }, 1000);
     } catch {
-      setError(
-        lang === "ta"
-          ? "மைக்ரோஃபோன் அனுமதி கிடைக்கவில்லை. Browser settings-இல் mic அனுமதி கொடுங்கள்."
-          : "Microphone permission denied. Please allow mic access in your browser."
-      );
+      const msg = "Microphone permission denied. Please allow mic access in your browser.";
+      setError(msg);
+      toast.error(msg);
     }
   };
 
@@ -217,11 +262,15 @@ export function SnapTab({
           </p>
           <textarea
             rows={3}
+            maxLength={MODEL_LIMITS.chat.maxQuestionChars}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask me anything from your book..."
             className="toem-input w-full resize-none p-3.5 text-[14.5px]"
           />
+          <p className="font-toem-mono text-right text-[10px] text-[#6b6b66]">
+            {question.length}/{MODEL_LIMITS.chat.maxQuestionChars}
+          </p>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
@@ -241,7 +290,9 @@ export function SnapTab({
               ) : recording ? (
                 <>
                   <Square className="h-3.5 w-3.5 fill-current" />
-                  <span>REC · {copy.ask.micStop}</span>
+                  <span>
+                    REC {recSeconds}/{MODEL_LIMITS.saaras.maxDurationSeconds}s
+                  </span>
                 </>
               ) : (
                 <>
@@ -285,9 +336,12 @@ export function SnapTab({
         <div className="space-y-4">
           {history.length === 0 ? (
             <div className="toem-card toem-halftone p-8 text-center">
-              <p className="inline-block rounded-lg border-2 border-[#121212] bg-white px-4 py-2 text-[13px] font-bold">
-                Ask me a question or tap the mic to talk!
-              </p>
+              <div className="mx-auto inline-flex flex-col items-center rounded-2xl border-2 border-[#121212] bg-white px-6 py-4 shadow-[3px_3px_0_#121212]">
+                <BuddyMascot pose="think" className="h-24 w-24" />
+                <p className="mt-1 text-[13.5px] font-bold text-[#121212]">
+                  Ask me a question or tap the mic to talk!
+                </p>
+              </div>
             </div>
           ) : (
             history.map((entry) => (

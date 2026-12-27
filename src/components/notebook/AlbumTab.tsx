@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, Loader2, Plus, Trash2, UploadCloud, X } from "lucide-react";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { MultiPagePicker, type QueuedFile } from "@/components/MultiPagePicker";
+import { useToast } from "@/components/ToastContext";
 import { deleteClientBook, saveClientBook } from "@/lib/clientStore";
 import type { Book, BookChunk } from "@/lib/types";
 
@@ -18,6 +19,7 @@ export function AlbumTab({
   onBookUpdate?: (updated: Book) => void;
 }) {
   const router = useRouter();
+  const toast = useToast();
 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deletePageId, setDeletePageId] = useState<string | null>(null);
@@ -34,6 +36,7 @@ export function AlbumTab({
     setConfirmOpen(false);
     deleteClientBook(book.id);
     await fetch(`/api/books/${book.id}`, { method: "DELETE" }).catch(() => {});
+    toast.success(`Removed "${book.title}"!`);
     router.push("/");
   };
 
@@ -68,6 +71,7 @@ export function AlbumTab({
       return;
     }
     await persistUpdatedChunks(remaining);
+    toast.success("Page removed!");
   };
 
   const handleAppendPages = async () => {
@@ -119,10 +123,14 @@ export function AlbumTab({
       setShowAdder(false);
 
       if (failed.length > 0) {
-        setError(`Added ${extracted.length} page(s), skipped: ${failed.join("; ")}`);
+        toast.error(`Added ${extracted.length} page(s), skipped: ${failed.join("; ")}`);
+      } else {
+        toast.success(`Added ${extracted.length} new page${extracted.length === 1 ? "" : "s"}!`);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to add pages");
+      const msg = err instanceof Error ? err.message : "Failed to add pages";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setAppending(false);
     }

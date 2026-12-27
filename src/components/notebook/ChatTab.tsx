@@ -13,11 +13,15 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { useToast } from "@/components/ToastContext";
+import { BuddyMascot } from "@/components/ToemArtwork";
 import { getClientChat, saveClientChat } from "@/lib/clientStore";
+import { MODEL_LIMITS, validateAudioFile } from "@/lib/validation";
 import type { Book, ChatTurnEntry } from "@/lib/types";
 
 export function ChatTab({ book }: { book: Book }) {
   const { lang, aiLang } = useLanguage();
+  const toast = useToast();
   const [messages, setMessages] = useState<ChatTurnEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [input, setInput] = useState("");
@@ -27,9 +31,11 @@ export function ChatTab({ book }: { book: Book }) {
 
   // Saaras voice input
   const [recording, setRecording] = useState(false);
+  const [recSeconds, setRecSeconds] = useState(0);
   const [transcribing, setTranscribing] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  const recTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Bulbul voice reply
   const [playingId, setPlayingId] = useState<string | null>(null);
@@ -51,6 +57,7 @@ export function ChatTab({ book }: { book: Book }) {
       .finally(() => setLoading(false));
 
     return () => {
+      if (recTimerRef.current) clearInterval(recTimerRef.current);
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current = null;
@@ -88,7 +95,9 @@ export function ChatTab({ book }: { book: Book }) {
       saveClientChat(book.id, data.messages);
       if (!textOverride) setInput("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Chat failed");
+      const msg = err instanceof Error ? err.message : "Chat failed";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSending(false);
     }
@@ -103,8 +112,13 @@ export function ChatTab({ book }: { book: Book }) {
 
   const toggleRecording = async () => {
     if (recording) {
+      if (recTimerRef.current) {
+        clearInterval(recTimerRef.current);
+        recTimerRef.current = null;
+      }
       mediaRecorderRef.current?.stop();
       setRecording(false);
+      setRecSeconds(0);
       return;
     }
 
@@ -117,9 +131,23 @@ export function ChatTab({ book }: { book: Book }) {
         if (ev.data.size > 0) audioChunksRef.current.push(ev.data);
       };
       recorder.onstop = async () => {
+        if (recTimerRef.current) {
+          clearInterval(recTimerRef.current);
+          recTimerRef.current = null;
+        }
+        setRecSeconds(0);
         stream.getTracks().forEach((track) => track.stop());
         const blob = new Blob(audioChunksRef.current, { type: recorder.mimeType || "audio/webm" });
-        if (blob.size === 0) return;
+        const check = validateAudioFile({
+          name: "chat.webm",
+          size: blob.size,
+          type: blob.type || "audio/webm",
+        });
+        if (!check.ok) {
+          setError(check.error);
+          toast.error(check.error);
+          return;
+        }
 
         setTranscribing(true);
         try {
@@ -131,9 +159,11 @@ export function ChatTab({ book }: { book: Book }) {
           if (!res.ok || !data.transcript) {
             throw new Error(data.error || "Voice transcription failed");
           }
-          setInput(data.transcript);
+          setInput(data.transcript.slice(0, MODEL_LIMITS.chat.maxMessageChars));
         } catch (err) {
-          setError(err instanceof Error ? err.message : "Voice transcription failed");
+          const msg = err instanceof Error ? err.message : "Voice transcription failed";
+          setError(msg);
+          toast.error(msg);
         } finally {
           setTranscribing(false);
         }
@@ -141,12 +171,20 @@ export function ChatTab({ book }: { book: Book }) {
       mediaRecorderRef.current = recorder;
       recorder.start();
       setRecording(true);
+      setRecSeconds(0);
+      recTimerRef.current = setInterval(() => {
+        setRecSeconds((prev) => {
+          if (prev + 1 >= MODEL_LIMITS.saaras.maxDurationSeconds) {
+            recorder.stop();
+            setRecording(false);
+            if (recTimerRef.current) clearInterval(recTimerRef.current);
+            return 0;
+          }
+          return prev + 1;
+        });
+      }, 1000);
     } catch {
-      setError(
-        lang === "ta"
-          ? "மைக்ரோஃபோன் அனுமதி கிடைக்கவில்லை."
-          : "Microphone permission denied."
-      );
+      setError("Microphone permission denied.");
     }
   };
 
@@ -185,7 +223,9 @@ export function ChatTab({ book }: { book: Book }) {
       audio.onerror = () => setPlayingId(null);
       await audio.play();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Voice playback failed");
+      const msg = err instanceof Error ? err.message : "Voice playback failed";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoadingTtsId(null);
     }
@@ -249,6 +289,9 @@ export function ChatTab({ book }: { book: Book }) {
           <p className="font-toem-mono text-center text-[12px] font-bold">LOADING...</p>
         ) : messages.length === 0 ? (
           <div className="mx-auto max-w-lg rounded-2xl border-[2.5px] border-[#121212] bg-white p-6 text-center shadow-[4px_4px_0_#121212]">
+            <div className="mb-1 flex justify-center">
+              <BuddyMascot pose="wave" className="h-24 w-24" />
+            </div>
             <p className="font-toem-display text-[20px] font-bold text-[#121212]">
               Hi friend! Let&apos;s talk about your book!
             </p>
@@ -376,9 +419,14 @@ export function ChatTab({ book }: { book: Book }) {
 
         <input
           type="text"
+          maxLength={MODEL_LIMITS.chat.maxMessageChars}
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Say hi or ask your friend..."
+          placeholder={
+            recording
+              ? `Listening... ${recSeconds}/${MODEL_LIMITS.saaras.maxDurationSeconds}s`
+              : "Say hi or ask your friend..."
+          }
           className="toem-input h-11 flex-1 px-4 text-[14px]"
         />
 

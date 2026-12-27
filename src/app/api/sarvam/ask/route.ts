@@ -1,8 +1,9 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
-import { addQAEntry, getBookById, readDB, recordActivity, writeDB } from "@/lib/db";
+import { addQAEntry, getBookById, recordActivity } from "@/lib/storage";
 import { selectRelevantChunks } from "@/lib/chunker";
 import { callSarvamChat, extractJsonFromText, handleRouteError } from "@/lib/sarvam";
+import { MODEL_LIMITS, validateTextLength } from "@/lib/validation";
 import type { Book, Citation, QAEntry } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -24,18 +25,23 @@ export async function POST(request: Request) {
     };
 
     const bookId = String(body.bookId || "").trim();
-    const question = String(body.question || "").trim();
+    const qCheck = validateTextLength(
+      String(body.question || ""),
+      "Question",
+      MODEL_LIMITS.chat.maxQuestionChars
+    );
     const responseLang = body.responseLang === "ta" ? "ta" : "en";
 
-    if (!bookId || !question) {
-      return NextResponse.json(
-        { error: "bookId matrum question rendum thevai (bookId and question are required)." },
-        { status: 400 }
-      );
+    if (!bookId) {
+      return NextResponse.json({ error: "bookId is required." }, { status: 400 });
     }
+    if (!qCheck.ok) {
+      return NextResponse.json({ error: qCheck.error }, { status: 400 });
+    }
+    const question = qCheck.value;
 
     const book =
-      getBookById(bookId) ??
+      (await getBookById(bookId)) ??
       (body.bookSnapshot && Array.isArray(body.bookSnapshot.chunks)
         ? body.bookSnapshot
         : undefined);
@@ -138,12 +144,10 @@ RULES (MUST FOLLOW WITHOUT EXCEPTION):
       createdAt: new Date().toISOString(),
     };
 
-    addQAEntry(entry);
+    await addQAEntry(entry);
 
     if (foundInSource) {
-      const db = readDB();
-      recordActivity(db, { pagesDelta: 1, xpDelta: 5 });
-      writeDB(db);
+      await recordActivity({ pagesDelta: 1, xpDelta: 5 });
     }
 
     return NextResponse.json({ entry });

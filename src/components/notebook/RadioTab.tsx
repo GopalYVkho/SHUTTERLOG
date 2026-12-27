@@ -3,14 +3,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AlertCircle, Headphones, Loader2, Pause, Play, Square, Volume2 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
+import { useToast } from "@/components/ToastContext";
 import { t } from "@/lib/i18n";
-import { CassetteReel } from "@/components/ToemArtwork";
+import { CassetteReel, StoryRadioBird } from "@/components/ToemArtwork";
 import type { AudioSegment, Book } from "@/lib/types";
 
 export function RadioTab({ book }: { book: Book }) {
   const bookId = book.id;
   const { lang, aiLang } = useLanguage();
   const copy = t(lang);
+  const toast = useToast();
 
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -97,7 +99,9 @@ export function RadioTab({ book }: { book: Book }) {
       setEpisodeTitle(data.titleTa || "");
       setSegments(data.segments);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Audio generation failed");
+      const msg = err instanceof Error ? err.message : "Audio generation failed";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setGenerating(false);
     }
@@ -149,10 +153,13 @@ export function RadioTab({ book }: { book: Book }) {
       )}
 
       {segments.length === 0 ? (
-        <div className="toem-card toem-halftone p-10 text-center">
-          <p className="inline-block rounded-lg border-2 border-[#121212] bg-white px-5 py-2.5 text-[13px] font-bold">
-            Tap &ldquo;Make My Story Show!&rdquo; to hear two friends talk about your book!
-          </p>
+        <div className="toem-card toem-halftone p-8 text-center">
+          <div className="mx-auto inline-flex flex-col items-center rounded-2xl border-2 border-[#121212] bg-white px-6 py-5 shadow-[3px_3px_0_#121212]">
+            <StoryRadioBird className="h-24 w-28" />
+            <p className="mt-1 text-[13.5px] font-bold text-[#121212]">
+              Tap &ldquo;Make My Story Show!&rdquo; to hear two friends talk about your book!
+            </p>
+          </div>
         </div>
       ) : (
         <div className="space-y-6">

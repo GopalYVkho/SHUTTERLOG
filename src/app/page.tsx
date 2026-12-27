@@ -16,8 +16,9 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
 import { t } from "@/lib/i18n";
-import { ToemCampScene } from "@/components/ToemArtwork";
+import { SleepyBookCat, ToemCampScene } from "@/components/ToemArtwork";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { useToast } from "@/components/ToastContext";
 import { deleteClientBook, getClientBooks, getClientProgress } from "@/lib/clientStore";
 import type { ProgressState } from "@/lib/types";
 
@@ -33,6 +34,7 @@ const POLAROID_TILTS = ["-rotate-2", "rotate-1", "-rotate-1", "rotate-2"];
 export default function HomePage() {
   const { lang, aiLang, setAiLang } = useLanguage();
   const copy = t(lang);
+  const toast = useToast();
 
   const [data, setData] = useState<DashboardData | null>(null);
   const [reminder, setReminder] = useState<{ messageTa: string; messageEn: string } | null>(null);
@@ -101,10 +103,11 @@ export default function HomePage() {
 
   const confirmDeleteBook = async () => {
     if (!deleteTarget) return;
-    const { id } = deleteTarget;
+    const { id, title } = deleteTarget;
     setDeleteTarget(null);
     deleteClientBook(id);
     await fetch(`/api/books/${id}`, { method: "DELETE" }).catch(() => {});
+    toast.success(`Removed "${title}"!`);
     loadDashboard();
   };
 
@@ -140,7 +143,9 @@ export default function HomePage() {
         await audio.play();
       }
     } catch (err) {
-      setReminderError(err instanceof Error ? err.message : "Could not load reminder");
+      const msg = err instanceof Error ? err.message : "Could not load reminder";
+      setReminderError(msg);
+      toast.error(msg);
     } finally {
       setLoadingReminder(false);
     }
@@ -255,14 +260,13 @@ export default function HomePage() {
             href="/upload"
             className="toem-polaroid toem-halftone flex min-h-[210px] flex-col items-center justify-center text-center"
           >
-            <div className="flex flex-col items-center justify-center rounded-xl border-2 border-[#121212] bg-white px-5 py-6">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#121212] bg-[#121212] text-white">
-                <Plus className="h-6 w-6" />
-              </span>
-              <p className="mt-3 text-[15px] font-bold text-[#121212]">
+            <div className="flex flex-col items-center justify-center rounded-xl border-2 border-[#121212] bg-white px-5 py-4">
+              <SleepyBookCat className="h-20 w-28" />
+              <span className="mt-1 inline-flex items-center gap-1 rounded-full border-2 border-[#121212] bg-[#121212] px-3 py-1 text-[12px] font-bold text-white">
+                <Plus className="h-3.5 w-3.5" />
                 Add a Book!
-              </p>
-              <p className="font-toem-mono mt-0.5 text-[10px] font-bold text-[#6b6b66]">
+              </span>
+              <p className="font-toem-mono mt-1.5 text-[9.5px] font-bold text-[#6b6b66]">
                 SNAP OR UPLOAD
               </p>
             </div>

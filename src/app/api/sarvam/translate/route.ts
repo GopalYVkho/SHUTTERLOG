@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { handleRouteError, translateWithMayura } from "@/lib/sarvam";
+import { MODEL_LIMITS, validateTextLength } from "@/lib/validation";
 
 export const runtime = "nodejs";
 
@@ -11,16 +12,24 @@ export async function POST(request: Request) {
       sourceLanguageCode?: "ta-IN" | "en-IN" | "auto";
     };
 
-    const text = String(body.text || "").trim();
-    if (!text) {
-      return NextResponse.json({ error: "Text empty-a irukku." }, { status: 400 });
+    const check = validateTextLength(
+      String(body.text || ""),
+      "Text to translate",
+      MODEL_LIMITS.mayura.maxChars
+    );
+    if (!check.ok) {
+      return NextResponse.json({ error: check.error }, { status: 400 });
     }
 
-    const targetLanguageCode = body.targetLanguageCode === "ta-IN" ? "ta-IN" : "en-IN";
-    const sourceLanguageCode = body.sourceLanguageCode || "auto";
+    const targetLanguageCode: "ta-IN" | "en-IN" =
+      body.targetLanguageCode === "ta-IN" ? "ta-IN" : "en-IN";
+    const sourceLanguageCode: "ta-IN" | "en-IN" | "auto" =
+      body.sourceLanguageCode === "ta-IN" || body.sourceLanguageCode === "en-IN"
+        ? body.sourceLanguageCode
+        : "auto";
 
     const translatedText = await translateWithMayura({
-      text,
+      text: check.value,
       sourceLanguageCode,
       targetLanguageCode,
     });
@@ -31,4 +40,3 @@ export async function POST(request: Request) {
     return NextResponse.json(body, { status });
   }
 }
-

@@ -1,18 +1,19 @@
 import { NextResponse } from "next/server";
-import { deleteBook, readDB, upsertBookChunks } from "@/lib/db";
+import { deleteBook, getBookById, getBookQA, upsertBookChunks } from "@/lib/storage";
 import type { Book, BookChunk } from "@/lib/types";
+
+export const runtime = "nodejs";
 
 export async function GET(
   _req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-  const db = readDB();
-  const book = db.books.find((b) => b.id === id);
+  const book = await getBookById(id);
   if (!book) {
     return NextResponse.json({ error: "Book not found" }, { status: 404 });
   }
-  const qaHistory = db.qaHistory.filter((q) => q.bookId === id);
+  const qaHistory = await getBookQA(id);
   return NextResponse.json({ book, qaHistory });
 }
 
@@ -29,13 +30,14 @@ export async function PATCH(
     if (!Array.isArray(body.chunks)) {
       return NextResponse.json({ error: "chunks array required" }, { status: 400 });
     }
-    const updated = upsertBookChunks(id, body.chunks, body.bookSnapshot);
+    const updated = await upsertBookChunks(id, body.chunks, body.bookSnapshot);
     if (!updated) {
       return NextResponse.json({ error: "Book not found" }, { status: 404 });
     }
     return NextResponse.json({ book: updated });
-  } catch {
-    return NextResponse.json({ error: "Failed to update notebook pages." }, { status: 400 });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Failed to update book pages.";
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
 
@@ -44,7 +46,7 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-  const deleted = deleteBook(id);
+  const deleted = await deleteBook(id);
   if (!deleted) {
     return NextResponse.json({ error: "Book not found" }, { status: 404 });
   }

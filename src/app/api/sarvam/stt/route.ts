@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { handleRouteError, transcribeWithSaaras } from "@/lib/sarvam";
+import { validateAudioFile } from "@/lib/validation";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -8,13 +9,17 @@ export async function POST(request: Request) {
   try {
     const formData = await request.formData();
     const file = formData.get("file");
-    const languageCode = String(formData.get("languageCode") || "unknown");
+    const rawLang = String(formData.get("languageCode") || "unknown");
+    const languageCode =
+      rawLang === "ta-IN" || rawLang === "en-IN" ? rawLang : "unknown";
 
     if (!(file instanceof File)) {
-      return NextResponse.json(
-        { error: "Audio file kidaikkala (No audio file provided)." },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "No audio file provided." }, { status: 400 });
+    }
+
+    const check = validateAudioFile(file);
+    if (!check.ok) {
+      return NextResponse.json({ error: check.error }, { status: 400 });
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
@@ -27,7 +32,7 @@ export async function POST(request: Request) {
 
     if (!result.transcript) {
       return NextResponse.json(
-        { error: "Voice clear-a kekkala. Thirumba try pannunga (Could not detect speech)." },
+        { error: "Could not hear clear speech. Please try again." },
         { status: 422 }
       );
     }
@@ -38,4 +43,3 @@ export async function POST(request: Request) {
     return NextResponse.json(body, { status });
   }
 }
-

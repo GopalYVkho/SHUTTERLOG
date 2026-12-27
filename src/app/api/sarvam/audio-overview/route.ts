@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getBookById, readDB, recordActivity, writeDB } from "@/lib/db";
+import { getBookById, recordActivity } from "@/lib/storage";
 import {
   callSarvamChat,
   extractJsonFromText,
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     }
 
     const book =
-      getBookById(bookId) ??
+      (await getBookById(bookId)) ??
       (body.bookSnapshot && Array.isArray(body.bookSnapshot.chunks)
         ? body.bookSnapshot
         : undefined);
@@ -121,14 +121,12 @@ ${sourceText}`,
       })
     );
 
-    const db = readDB();
-    recordActivity(db, { playedAudio: true, xpDelta: 10 });
-    writeDB(db);
+    const progress = await recordActivity({ playedAudio: true, xpDelta: 10 });
 
     return NextResponse.json({
       titleTa: parsed.titleTa || book.title,
       segments,
-      progress: db.progress,
+      progress,
     });
   } catch (err) {
     const { body, status } = handleRouteError(err);

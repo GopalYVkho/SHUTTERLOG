@@ -2,6 +2,8 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Camera, FileText, Plus, X } from "lucide-react";
+import { useToast } from "@/components/ToastContext";
+import { DOC_ACCEPT_ATTR, MODEL_LIMITS, validateDocFile } from "@/lib/validation";
 
 export interface QueuedFile {
   id: string;
@@ -21,17 +23,19 @@ export function MultiPagePicker({
   items,
   onChange,
   startPageNumber = 1,
+  maxTotalPages = MODEL_LIMITS.docAi.maxPagesPerBatch,
   disabled = false,
 }: {
   items: QueuedFile[];
   onChange: (next: QueuedFile[]) => void;
   startPageNumber?: number;
+  maxTotalPages?: number;
   disabled?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [dragActive, setDragActive] = useState(false);
+  const toast = useToast();
 
-  // Clean up object URLs only for items that are removed externally or on unmount
   const prevUrlsRef = useRef<Set<string>>(new Set());
   useEffect(() => {
     const current = new Set(items.map((i) => i.previewUrl).filter(Boolean) as string[]);
@@ -49,7 +53,46 @@ export function MultiPagePicker({
 
   const addFiles = (files: FileList | null) => {
     if (!files || files.length === 0) return;
-    onChange([...items, ...createQueuedFiles(files)]);
+
+    const existingKeys = new Set(
+      items.map((i) => `${i.file.name}::${i.file.size}::${i.file.lastModified}`)
+    );
+    const remainingSlots = Math.max(0, maxTotalPages - items.length);
+    const accepted: File[] = [];
+    const warnings: string[] = [];
+
+    for (const file of Array.from(files)) {
+      if (accepted.length >= remainingSlots) {
+        warnings.push(
+          `Limit reached: max ${maxTotalPages} files per batch (Sarvam Vision limit).`
+        );
+        break;
+      }
+
+      const key = `${file.name}::${file.size}::${file.lastModified}`;
+      if (existingKeys.has(key)) {
+        warnings.push(`${file.name}: Already added!`);
+        continue;
+      }
+
+      const check = validateDocFile(file, {
+        maxBytes: MODEL_LIMITS.docAi.appMaxFileBytes,
+      });
+      if (!check.ok) {
+        warnings.push(check.error);
+        continue;
+      }
+
+      existingKeys.add(key);
+      accepted.push(file);
+    }
+
+    for (const w of warnings) {
+      toast.error(w);
+    }
+    if (accepted.length > 0) {
+      onChange([...items, ...createQueuedFiles(accepted)]);
+    }
   };
 
   const removeItem = (id: string) => {
@@ -65,14 +108,16 @@ export function MultiPagePicker({
     onChange(next);
   };
 
+  const atMax = items.length >= maxTotalPages;
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <input
         ref={inputRef}
         type="file"
         multiple
-        disabled={disabled}
-        accept=".pdf,image/png,image/jpeg,image/webp,image/tiff"
+        disabled={disabled || atMax}
+        accept={DOC_ACCEPT_ATTR}
         className="hidden"
         onChange={(e) => {
           addFiles(e.target.files);
@@ -113,7 +158,7 @@ export function MultiPagePicker({
               Drop your book photos here!
             </p>
             <p className="mt-1 text-[12px] text-[#6b6b66]">
-              Pick 1 or lots of photos from the same book
+              PDF, JPG, PNG, or TIFF only · max 1 MB each · up to {maxTotalPages} pages
             </p>
           </div>
         </div>
@@ -121,13 +166,13 @@ export function MultiPagePicker({
         <div
           onDragOver={(e) => {
             e.preventDefault();
-            if (!disabled) setDragActive(true);
+            if (!disabled && !atMax) setDragActive(true);
           }}
           onDragLeave={() => setDragActive(false)}
           onDrop={(e) => {
             e.preventDefault();
             setDragActive(false);
-            if (!disabled) addFiles(e.dataTransfer.files);
+            if (!disabled && !atMax) addFiles(e.dataTransfer.files);
           }}
           className={`rounded-xl border-[2.5px] border-dashed p-4 transition ${
             dragActive ? "border-[#121212] bg-[#ecece4]" : "border-[#121212] bg-[#fafaf7]"
@@ -135,16 +180,16 @@ export function MultiPagePicker({
         >
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <span className="font-toem-mono text-[11px] font-bold uppercase text-[#121212]">
-              {items.length} {items.length === 1 ? "PAGE" : "PAGES"} READY · USE ARROWS TO SORT
+              {items.length}/{maxTotalPages} {items.length === 1 ? "PAGE" : "PAGES"} READY · USE ARROWS TO SORT
             </span>
             <button
               type="button"
-              disabled={disabled}
+              disabled={disabled || atMax}
               onClick={() => inputRef.current?.click()}
               className="toem-btn inline-flex items-center gap-1 px-3 py-1 text-[11.5px] font-bold cursor-pointer disabled:opacity-50"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span>Add More Pages</span>
+              <span>{atMax ? "Max Reached" : "Add More Pages"}</span>
             </button>
           </div>
 
@@ -185,6 +230,9 @@ export function MultiPagePicker({
                 <p className="mt-1.5 truncate text-[11px] font-bold text-[#121212]">
                   {item.file.name}
                 </p>
+                <p className="font-toem-mono text-[9.5px] text-[#6b6b66]">
+                  {(item.file.size / 1024 / 1024).toFixed(2)} MB
+                </p>
 
                 <div className="mt-1.5 flex items-center justify-between gap-1">
                   <button
@@ -214,4 +262,3 @@ export function MultiPagePicker({
     </div>
   );
 }
-

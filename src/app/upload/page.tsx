@@ -5,11 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowLeft, Loader2, UploadCloud } from "lucide-react";
 import { MultiPagePicker, type QueuedFile } from "@/components/MultiPagePicker";
+import { useToast } from "@/components/ToastContext";
 import { saveClientBook } from "@/lib/clientStore";
+import { MODEL_LIMITS } from "@/lib/validation";
 import type { Book, BookChunk } from "@/lib/types";
 
 export default function UploadPage() {
   const router = useRouter();
+  const toast = useToast();
 
   const [items, setItems] = useState<QueuedFile[]>([]);
   const [title, setTitle] = useState("");
@@ -132,12 +135,16 @@ export default function UploadPage() {
       saveClientBook(savedBook);
 
       if (failedFiles.length > 0) {
-        setError(`Some files failed and were skipped: ${failedFiles.join("; ")}`);
+        toast.error(`Skipped: ${failedFiles.join("; ")}`);
+      } else {
+        toast.success(`Saved "${savedBook.title}" (${savedBook.pageCount} page${savedBook.pageCount === 1 ? "" : "s"})!`);
       }
 
       router.push(`/book/${savedBook.id}?tab=album`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed");
+      const msg = err instanceof Error ? err.message : "Upload failed";
+      setError(msg);
+      toast.error(msg);
       setUploading(false);
     }
   };
@@ -184,6 +191,7 @@ export default function UploadPage() {
             <input
               id="book-title"
               type="text"
+              maxLength={MODEL_LIMITS.docAi.maxTitleChars}
               value={title}
               disabled={uploading}
               onChange={(e) => setTitle(e.target.value)}

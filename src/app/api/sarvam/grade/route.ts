@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { readDB, recordActivity, writeDB } from "@/lib/db";
+import { getLessonById, getProgress, recordActivity, updateLessonGrade } from "@/lib/storage";
 import { gradeAnswerWithPrism, handleRouteError } from "@/lib/sarvam";
+import { MODEL_LIMITS, validateTextLength } from "@/lib/validation";
 import type { DailyLesson } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -17,23 +18,24 @@ export async function POST(request: Request) {
     };
 
     const lessonId = String(body.lessonId || "").trim();
-    const userAnswer = String(body.userAnswer || "").trim();
+    const aCheck = validateTextLength(
+      String(body.userAnswer || ""),
+      "Answer",
+      MODEL_LIMITS.prism.maxAnswerChars
+    );
 
-    if (!lessonId || !userAnswer) {
-      return NextResponse.json(
-        { error: "lessonId matrum userAnswer rendum thevai." },
-        { status: 400 }
-      );
+    if (!lessonId) {
+      return NextResponse.json({ error: "lessonId is required." }, { status: 400 });
     }
+    if (!aCheck.ok) {
+      return NextResponse.json({ error: aCheck.error }, { status: 400 });
+    }
+    const userAnswer = aCheck.value;
 
-    const db = readDB();
-    let lesson = db.lessons.find((l) => l.id === lessonId);
-    if (!lesson && body.lessonSnapshot) {
-      lesson = { ...body.lessonSnapshot };
-      db.lessons.push(lesson);
-    }
+    const found = await getLessonById(lessonId);
+    const lesson = found ?? (body.lessonSnapshot ? { ...body.lessonSnapshot } : undefined);
     if (!lesson) {
-      return NextResponse.json({ error: "Lesson kidaikkala." }, { status: 404 });
+      return NextResponse.json({ error: "Lesson not found." }, { status: 404 });
     }
 
     const grade = await gradeAnswerWithPrism({
@@ -52,28 +54,28 @@ export async function POST(request: Request) {
     lesson.prismScore = grade.score;
     lesson.gradedAt = new Date().toISOString();
 
+    let progress = await getProgress();
     if (grade.isCorrect && !alreadyCompleted) {
       lesson.completed = true;
       lesson.xpAwarded = XP_PER_CORRECT_LESSON;
       xpAwarded = XP_PER_CORRECT_LESSON;
-      recordActivity(db, {
+      progress = await recordActivity({
         xpDelta: XP_PER_CORRECT_LESSON,
         pagesDelta: 1,
         completedLesson: true,
       });
     }
 
-    writeDB(db);
+    await updateLessonGrade(lesson);
 
     return NextResponse.json({
       lesson,
       grade,
       xpAwarded,
-      progress: db.progress,
+      progress,
     });
   } catch (err) {
     const { body, status } = handleRouteError(err);
     return NextResponse.json(body, { status });
   }
 }
-

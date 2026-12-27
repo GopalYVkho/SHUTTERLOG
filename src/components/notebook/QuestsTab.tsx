@@ -16,23 +16,27 @@ import {
   Zap,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
+import { useToast } from "@/components/ToastContext";
 import { t } from "@/lib/i18n";
 import {
   CelebrationBurst,
   type CelebrationPayload,
 } from "@/components/notebook/CelebrationBurst";
+import { BuddyMascot } from "@/components/ToemArtwork";
 import {
   getClientLessons,
   getClientProgress,
   saveClientLessons,
   saveClientProgress,
 } from "@/lib/clientStore";
+import { MODEL_LIMITS } from "@/lib/validation";
 import type { Book, DailyLesson, ProgressState } from "@/lib/types";
 
 export function QuestsTab({ book }: { book: Book }) {
   const bookId = book.id;
   const { lang } = useLanguage();
   const copy = t(lang);
+  const toast = useToast();
 
   const [lessons, setLessons] = useState<DailyLesson[]>([]);
   const [progress, setProgress] = useState<ProgressState | null>(null);
@@ -99,7 +103,9 @@ export function QuestsTab({ book }: { book: Book }) {
       saveClientLessons(bookId, data.lessons);
       setCardIdx(0);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to generate lessons");
+      const msg = err instanceof Error ? err.message : "Failed to generate lessons";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setGenerating(false);
     }
@@ -161,7 +167,9 @@ export function QuestsTab({ book }: { book: Book }) {
         });
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Grading failed");
+      const msg = err instanceof Error ? err.message : "Grading failed";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setGradingId(null);
     }
@@ -251,10 +259,13 @@ export function QuestsTab({ book }: { book: Book }) {
       )}
 
       {lessons.length === 0 ? (
-        <div className="toem-card toem-halftone p-10 text-center">
-          <p className="inline-block rounded-lg border-2 border-[#121212] bg-white px-5 py-2.5 text-[13.5px] font-bold">
-            Tap &ldquo;Make 3 Fun Cards!&rdquo; to play a quiz from your book!
-          </p>
+        <div className="toem-card toem-halftone p-8 text-center">
+          <div className="mx-auto inline-flex flex-col items-center rounded-2xl border-2 border-[#121212] bg-white px-6 py-5 shadow-[3px_3px_0_#121212]">
+            <BuddyMascot pose="party" className="h-24 w-24" />
+            <p className="mt-1 text-[13.5px] font-bold text-[#121212]">
+              Tap &ldquo;Make 3 Fun Cards!&rdquo; to play a quiz from your book!
+            </p>
+          </div>
         </div>
       ) : (
         <div className="mx-auto max-w-2xl space-y-5">
@@ -358,6 +369,7 @@ export function QuestsTab({ book }: { book: Book }) {
                       <div className="flex flex-col gap-2.5 sm:flex-row">
                         <input
                           type="text"
+                          maxLength={MODEL_LIMITS.prism.maxAnswerChars}
                           value={answers[currentLesson.id] ?? currentLesson.userAnswer ?? ""}
                           onChange={(e) =>
                             setAnswers((prev) => ({

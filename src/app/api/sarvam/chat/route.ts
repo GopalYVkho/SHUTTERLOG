@@ -5,12 +5,11 @@ import {
   clearBookChat,
   getBookById,
   getBookChat,
-  readDB,
   recordActivity,
-  writeDB,
-} from "@/lib/db";
+} from "@/lib/storage";
 import { selectRelevantChunks } from "@/lib/chunker";
 import { callSarvamChat, handleRouteError } from "@/lib/sarvam";
+import { MODEL_LIMITS, validateTextLength } from "@/lib/validation";
 import type { Book, ChatTurnEntry } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -22,7 +21,7 @@ export async function GET(request: Request) {
   if (!bookId) {
     return NextResponse.json({ error: "bookId thevai." }, { status: 400 });
   }
-  return NextResponse.json({ messages: getBookChat(bookId) });
+  return NextResponse.json({ messages: await getBookChat(bookId) });
 }
 
 export async function DELETE(request: Request) {
@@ -31,7 +30,7 @@ export async function DELETE(request: Request) {
   if (!bookId) {
     return NextResponse.json({ error: "bookId thevai." }, { status: 400 });
   }
-  clearBookChat(bookId);
+  await clearBookChat(bookId);
   return NextResponse.json({ cleared: true });
 }
 
@@ -46,18 +45,23 @@ export async function POST(request: Request) {
     };
 
     const bookId = String(body.bookId || "").trim();
-    const message = String(body.message || "").trim();
+    const mCheck = validateTextLength(
+      String(body.message || ""),
+      "Message",
+      MODEL_LIMITS.chat.maxMessageChars
+    );
     const responseLang = body.responseLang === "ta" ? "ta" : "en";
 
-    if (!bookId || !message) {
-      return NextResponse.json(
-        { error: "bookId matrum message rendum thevai." },
-        { status: 400 }
-      );
+    if (!bookId) {
+      return NextResponse.json({ error: "bookId is required." }, { status: 400 });
     }
+    if (!mCheck.ok) {
+      return NextResponse.json({ error: mCheck.error }, { status: 400 });
+    }
+    const message = mCheck.value;
 
     const book =
-      getBookById(bookId) ??
+      (await getBookById(bookId)) ??
       (body.bookSnapshot && Array.isArray(body.bookSnapshot.chunks)
         ? body.bookSnapshot
         : undefined);
@@ -65,7 +69,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Book not found." }, { status: 404 });
     }
 
-    const serverExisting = getBookChat(bookId);
+    const serverExisting = await getBookChat(bookId);
     const existing =
       serverExisting.length > 0
         ? serverExisting
@@ -121,17 +125,14 @@ ${bookContext}`;
       createdAt: new Date().toISOString(),
     };
 
-    const messages = appendBookChatTurns(bookId, [userTurn, assistantTurn]);
-
-    const db = readDB();
-    recordActivity(db, { xpDelta: 5 });
-    writeDB(db);
+    const messages = await appendBookChatTurns(bookId, [userTurn, assistantTurn]);
+    const progress = await recordActivity({ xpDelta: 5 });
 
     return NextResponse.json({
       userTurn,
       assistantTurn,
       messages,
-      progress: db.progress,
+      progress,
     });
   } catch (err) {
     const { body, status } = handleRouteError(err);

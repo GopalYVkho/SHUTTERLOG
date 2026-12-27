@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { handleRouteError, synthesizeWithBulbul } from "@/lib/sarvam";
+import { MODEL_LIMITS, validateTextLength } from "@/lib/validation";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -11,14 +12,25 @@ export async function POST(request: Request) {
       languageCode?: "ta-IN" | "en-IN";
       speaker?: string;
     };
-    const text = String(body.text || "").trim();
-    if (!text) {
-      return NextResponse.json({ error: "Text empty-a irukku." }, { status: 400 });
+
+    const textCheck = validateTextLength(
+      String(body.text || ""),
+      "Voice text",
+      MODEL_LIMITS.bulbul.maxChars
+    );
+    if (!textCheck.ok) {
+      return NextResponse.json({ error: textCheck.error }, { status: 400 });
     }
+
+    const languageCode: "en-IN" | "ta-IN" = body.languageCode === "ta-IN" ? "ta-IN" : "en-IN";
+    const allowedSpeakers = MODEL_LIMITS.bulbul.allowedSpeakers as readonly string[];
+    const speaker =
+      body.speaker && allowedSpeakers.includes(body.speaker) ? body.speaker : "ritu";
+
     const audio = await synthesizeWithBulbul({
-      text,
-      languageCode: body.languageCode === "ta-IN" ? "ta-IN" : "en-IN",
-      speaker: body.speaker || "ritu",
+      text: textCheck.value,
+      languageCode,
+      speaker,
       pace: 1.0,
     });
     return NextResponse.json(audio);
@@ -27,4 +39,3 @@ export async function POST(request: Request) {
     return NextResponse.json(body, { status });
   }
 }
-

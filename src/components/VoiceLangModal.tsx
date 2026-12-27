@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { Headphones } from "lucide-react";
 import { useLanguage } from "./LanguageContext";
+import { BuddyMascot } from "./ToemArtwork";
 
 /**
  * Shown once on first visit so the user selects their preferred AI & Voice language.
@@ -21,8 +21,8 @@ export function VoiceLangModal() {
       aria-labelledby="voice-lang-title"
     >
       <div className="anim-pop-in toem-card w-full max-w-md p-6 text-center shadow-[7px_7px_0_#121212] space-y-5">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border-[2.5px] border-[#121212] bg-[#121212] text-white">
-          <Headphones className="h-7 w-7" />
+        <div className="mx-auto flex justify-center">
+          <BuddyMascot pose="wave" className="h-24 w-24" />
         </div>
 
         <div className="space-y-1.5">
