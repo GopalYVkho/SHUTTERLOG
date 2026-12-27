@@ -6,8 +6,6 @@
 
 Built with **Next.js 15**, **TypeScript**, **Tailwind CSS v4**, **MySQL / TiDB Cloud**, and **Sarvam AI**.
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-shutterlog.vercel.app-121212?style=for-the-badge)](https://shutterlog.vercel.app)
-[![Demo Video](https://img.shields.io/badge/Demo_Video-Watch_Here-dc2626?style=for-the-badge)](https://youtu.be/YOUR_DEMO_VIDEO_ID)
 ![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=for-the-badge&logo=typescript)
 ![PWA](https://img.shields.io/badge/PWA-Installable-121212?style=for-the-badge)
@@ -16,19 +14,6 @@ Built with **Next.js 15**, **TypeScript**, **Tailwind CSS v4**, **MySQL / TiDB C
 **[English](#english) · [தமிழ்](#tamil)**
 
 </div>
-
----
-
-## Live Link & Demo Video
-
-| Resource | Link |
-| :--- | :--- |
-| **Live App** | https://shutterlog.vercel.app |
-| **Demo Video** | https://youtu.be/YOUR_DEMO_VIDEO_ID *(replace with your YouTube / Loom link)* |
-| **Repository** | https://github.com/GopalYVkho/SHUTTERLOG |
-
-> **Note for Demo Thumbnail:** Put a screenshot at `docs/screenshots/03-dashboard.png` (already added!) or swap in your video thumbnail:
-> `[![SHUTTERLOG Demo](docs/screenshots/03-dashboard.png)](https://youtu.be/YOUR_DEMO_VIDEO_ID)`
 
 ---
 
@@ -98,7 +83,7 @@ All secrets stay server-side. Never commit `.env` or `.env.local`.
 | `SARVAM_API_KEY` | Yes | — | Sarvam AI API key (`SARVAM_API_SUBSCRIPTION_KEY` also supported) |
 | `DATABASE_URL` | No | — | MySQL / TiDB Cloud connection URI (auto-enables TLS for remote hosts) |
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | No | `shutterlog` | Local MySQL alternative when `DATABASE_URL` is unset |
-| `NEXTAUTH_URL` | No | — | App URL (`http://localhost:3000` or `https://shutterlog.vercel.app`) |
+| `NEXTAUTH_URL` | No | — | App URL (`http://localhost:3000` or your deployed domain) |
 | `NEXTAUTH_SECRET` | No | — | Random secret for NextAuth JWT sessions |
 | `GOOGLE_CLIENT_ID` | No | — | Google OAuth Client ID (enables optional Sign-In) |
 | `GOOGLE_CLIENT_SECRET` | No | — | Google OAuth Client Secret |
@@ -144,13 +129,13 @@ Switch between **EN / TA / KN / TE / HI** from the navbar globe dropdown, first-
 
 ```bash
 # Check Sarvam key and active storage backend (mysql / local-json / vercel-tmp)
-curl https://shutterlog.vercel.app/api/sarvam/status
+curl http://localhost:3000/api/sarvam/status
 
 # Check optional Google OAuth status
-curl https://shutterlog.vercel.app/api/auth/status
+curl http://localhost:3000/api/auth/status
 
 # Fetch dashboard data (scoped to guest when unauthenticated)
-curl https://shutterlog.vercel.app/api/dashboard
+curl http://localhost:3000/api/dashboard
 ```
 
 ---
@@ -204,7 +189,7 @@ SHUTTERLOG is an installable **Progressive Web App (PWA)** — works like a nati
 - **Service Worker**: `public/sw.js` (registered via `src/components/PwaRegister.tsx`; caches the app shell and bypasses `/api/*` so AI responses stay fresh)
 - **Icons**: `public/icons/icon-192.png`, `public/icons/icon-512.png`, `public/icons/apple-touch-icon.png`
 - **Install**:
-  - **Chrome / Edge / Android**: Open `https://shutterlog.vercel.app` → tap the **Install app** icon (or menu → **Install SHUTTERLOG**)
+  - **Chrome / Edge / Android**: Open the app in your browser → tap the **Install app** icon (or menu → **Install SHUTTERLOG**)
   - **iOS Safari**: Tap **Share** → **Add to Home Screen**
 
 ---
