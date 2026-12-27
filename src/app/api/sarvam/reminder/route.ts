@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getProgress, getReminderCache, listBooks, saveReminderCache } from "@/lib/storage";
+import { getCurrentUserId } from "@/lib/auth";
 import { getTodayIST } from "@/lib/date";
+import { getLanguageMeta, normalizeVoiceLang } from "@/lib/languages";
 import {
   callSarvamChat,
   extractJsonFromText,
@@ -16,53 +18,65 @@ export async function POST(request: Request) {
     const body = (await request.json().catch(() => ({}))) as {
       withVoice?: boolean;
       force?: boolean;
-      voiceLang?: "en-IN" | "ta-IN";
+      voiceLang?: string;
     };
-    const voiceLang: "en-IN" | "ta-IN" = body.voiceLang === "ta-IN" ? "ta-IN" : "en-IN";
+
+    const voiceLang = normalizeVoiceLang(body.voiceLang);
+    const meta = getLanguageMeta(voiceLang);
     const today = getTodayIST();
-    const cached = !body.force ? await getReminderCache(today) : null;
+    const cacheKey = `${today}:${voiceLang}`;
 
-    let messageTa = cached?.messageTa || "";
-    let messageEn = cached?.messageEn || "";
+    const cached = !body.force ? await getReminderCache(cacheKey) : null;
+    let message = cached?.messageEn || "";
 
-    if (!messageEn) {
-      const [progress, books] = await Promise.all([getProgress(), listBooks()]);
-      const bookTitles = books.slice(0, 3).map((b) => b.title).join(", ") || "your book";
+    if (!message) {
+      let progress = { streak: 0, xp: 0, pagesReadToday: 0, dailyGoalPages: 5 };
+      let bookTitles = "your story book";
+
+      try {
+        const userId = await getCurrentUserId();
+        const [p, books] = await Promise.all([getProgress(userId), listBooks(userId)]);
+        progress = p;
+        if (books.length > 0) {
+          bookTitles = books.slice(0, 3).map((b) => b.title).join(", ");
+        }
+      } catch {
+        // Do not block reminder playback if DB migration/query is temporarily unavailable
+      }
+
       const raw = await callSarvamChat({
         temperature: 0.7,
-        maxTokens: 1500,
+        maxTokens: 1200,
         messages: [
           {
             role: "system",
             content:
-              "You write warm, motivating 1-sentence daily reading reminders in English and Tamil. Output valid JSON only.",
+              "You write warm, joyful 1-sentence daily reading cheers suitable for a 7-year-old reader. Output valid JSON only.",
           },
           {
             role: "user",
             content: `Reader stats: streak=${progress.streak} days, XP=${progress.xp}, pagesReadToday=${progress.pagesReadToday}/${progress.dailyGoalPages}, books=${bookTitles}.
-Write ONE friendly, short, encouraging daily reading reminder (max 20 words each).
+Write ONE short, cheerful reading message (max 16 words) in ${meta.promptName} (${meta.label}, native script).
 Output JSON only:
-{ "messageEn": "...", "messageTa": "..." }`,
+{ "message": "..." }`,
           },
         ],
       });
 
-      const parsed = extractJsonFromText<{ messageTa?: string; messageEn?: string }>(raw);
-      messageEn = String(
-        parsed.messageEn || "Let's read for 5 minutes today and keep your streak alive!"
-      );
-      messageTa = String(
-        parsed.messageTa || "இன்று 5 நிமிடம் படிப்போம்! உங்கள் தொடர்ச்சியைத் தொடருங்கள்."
-      );
+      const parsed = extractJsonFromText<{ message?: string }>(raw);
+      message = String(parsed.message || meta.fallbackReminder).trim() || meta.fallbackReminder;
 
-      await saveReminderCache(today, messageTa, messageEn);
+      try {
+        await saveReminderCache(cacheKey, message, message);
+      } catch {
+        // non-fatal cache write
+      }
     }
 
     let audioBase64: string | undefined;
     if (body.withVoice) {
-      const textToSpeak = voiceLang === "ta-IN" ? messageTa : messageEn;
       const audio = await synthesizeWithBulbul({
-        text: textToSpeak,
+        text: message,
         languageCode: voiceLang,
         speaker: "ritu",
         pace: 1.0,
@@ -71,8 +85,9 @@ Output JSON only:
     }
 
     return NextResponse.json({
-      messageEn,
-      messageTa,
+      message,
+      messageEn: message,
+      messageTa: message,
       voiceLang,
       audioBase64,
       mimeType: audioBase64 ? "audio/wav" : undefined,

@@ -61,13 +61,15 @@ export function isMySQLEnabled(): boolean {
 const TABLE_STATEMENTS: string[] = [
   `CREATE TABLE IF NOT EXISTS books (
     id VARCHAR(64) PRIMARY KEY,
+    user_id VARCHAR(128) NOT NULL DEFAULT 'guest',
     title VARCHAR(255) NOT NULL,
     filename VARCHAR(255) NOT NULL,
     mime_type VARCHAR(100) NOT NULL,
     language VARCHAR(16) NOT NULL DEFAULT 'ta-IN',
     page_count INT NOT NULL DEFAULT 0,
     job_id VARCHAR(128) NULL,
-    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+    created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    KEY idx_books_user (user_id)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
 
   `CREATE TABLE IF NOT EXISTS book_chunks (
@@ -141,7 +143,7 @@ const TABLE_STATEMENTS: string[] = [
   `INSERT IGNORE INTO progress (id) VALUES (1)`,
 
   `CREATE TABLE IF NOT EXISTS reminder_cache (
-    reminder_date VARCHAR(10) PRIMARY KEY,
+    reminder_date VARCHAR(32) PRIMARY KEY,
     message_ta TEXT NOT NULL,
     message_en TEXT NOT NULL
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
@@ -215,16 +217,41 @@ async function initDatabase(cfg: MysqlConnConfig): Promise<Pool> {
     await pool.query(stmt);
   }
 
-  // Safe idempotent migration: add user_id column to books if missing
+  // Safe idempotent migration for TiDB & MySQL: run ADD COLUMN separately from ADD INDEX
+  const [cols] = await pool.query(
+    `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'books' AND COLUMN_NAME = 'user_id'`,
+    [cfg.database]
+  );
+  if (Array.isArray(cols) && cols.length === 0) {
+    await pool.query(
+      "ALTER TABLE books ADD COLUMN user_id VARCHAR(128) NOT NULL DEFAULT 'guest'"
+    );
+    try {
+      await pool.query("CREATE INDEX idx_books_user ON books (user_id)");
+    } catch {
+      // index may already exist
+    }
+  }
+
+  // Widen reminder_cache.reminder_date from VARCHAR(10) to VARCHAR(32) for YYYY-MM-DD:<voiceLang> keys
   try {
-    const [cols] = await pool.query("SHOW COLUMNS FROM books LIKE 'user_id'");
-    if (Array.isArray(cols) && cols.length === 0) {
+    const [remCols] = await pool.query(
+      `SELECT CHARACTER_MAXIMUM_LENGTH FROM INFORMATION_SCHEMA.COLUMNS
+       WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'reminder_cache' AND COLUMN_NAME = 'reminder_date'`,
+      [cfg.database]
+    );
+    const maxLen =
+      Array.isArray(remCols) && remCols[0]
+        ? Number((remCols[0] as { CHARACTER_MAXIMUM_LENGTH?: number }).CHARACTER_MAXIMUM_LENGTH ?? 0)
+        : 32;
+    if (maxLen > 0 && maxLen < 32) {
       await pool.query(
-        "ALTER TABLE books ADD COLUMN user_id VARCHAR(128) NOT NULL DEFAULT 'guest', ADD INDEX idx_books_user (user_id)"
+        "ALTER TABLE reminder_cache MODIFY COLUMN reminder_date VARCHAR(32) NOT NULL"
       );
     }
   } catch {
-    // ignore if migration already applied concurrently
+    // non-fatal if provider restricts MODIFY COLUMN on PK
   }
 
   return pool;

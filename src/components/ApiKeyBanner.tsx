@@ -3,11 +3,9 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { useLanguage } from "./LanguageContext";
-import { t } from "@/lib/i18n";
 
 export function ApiKeyBanner() {
-  const { lang } = useLanguage();
-  const copy = t(lang);
+  const { ui } = useLanguage();
   const [configured, setConfigured] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -35,8 +33,8 @@ export function ApiKeyBanner() {
       >
         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
         <div>
-          <span>{copy.apiKeyMissingTitle}: </span>
-          <span className="font-normal">{copy.apiKeyMissingBody}</span>
+          <span>{ui.apiKeyMissingTitle}: </span>
+          <span className="font-normal">{ui.apiKeyMissingBody}</span>
         </div>
       </div>
     </div>

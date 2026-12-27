@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { LogOut } from "lucide-react";
 import { useToast } from "./ToastContext";
+import { useLanguage } from "./LanguageContext";
 import { purgeLegacyUnscopedKeys, setClientScope } from "@/lib/clientStore";
 
 function GoogleIcon({ className = "h-4 w-4" }: { className?: string }) {
@@ -31,14 +32,16 @@ function GoogleIcon({ className = "h-4 w-4" }: { className?: string }) {
 
 export function GoogleSignInButton({
   compact = false,
-  label = "Sign in with Google",
+  label,
 }: {
   compact?: boolean;
   label?: string;
 }) {
   const { data: session, status } = useSession();
+  const { ui } = useLanguage();
   const toast = useToast();
   const [configured, setConfigured] = useState<boolean | null>(null);
+  const fullLabel = label ?? ui.home.signInWithGoogle;
 
   useEffect(() => {
     fetch("/api/auth/status")
@@ -79,8 +82,8 @@ export function GoogleSignInButton({
           <button
             type="button"
             onClick={handleSignOut}
-            title="Sign out"
-            aria-label="Sign out"
+            title={ui.nav.signOut}
+            aria-label={ui.nav.signOut}
             className="rounded-full p-0.5 text-[#555550] hover:bg-[#121212] hover:text-white transition cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" />
@@ -92,13 +95,13 @@ export function GoogleSignInButton({
     return (
       <div className="inline-flex items-center gap-2.5 rounded-full border-[2.5px] border-[#121212] bg-white px-4 py-2 text-[13px] font-bold text-[#121212]">
         <GoogleIcon className="h-4 w-4" />
-        <span>Signed in as {session.user.name || session.user.email}</span>
+        <span>{ui.home.signedInAs} {session.user.name || session.user.email}</span>
         <button
           type="button"
           onClick={handleSignOut}
           className="ml-1 rounded-full border border-[#121212] px-2.5 py-0.5 text-[11px] hover:bg-[#121212] hover:text-white transition cursor-pointer"
         >
-          Sign out
+          {ui.nav.signOut}
         </button>
       </div>
     );
@@ -106,9 +109,7 @@ export function GoogleSignInButton({
 
   const handleSignIn = () => {
     if (configured === false) {
-      toast.info(
-        "Google Sign-In keys not added yet. Add GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET in .env to turn it on — guests can keep using everything right now!"
-      );
+      toast.info(ui.home.googleNotConfigured);
       return;
     }
     signIn("google");
@@ -123,7 +124,7 @@ export function GoogleSignInButton({
       }`}
     >
       <GoogleIcon className={compact ? "h-3.5 w-3.5" : "h-4 w-4"} />
-      <span className={compact ? "hidden sm:inline" : ""}>{compact ? "Sign in" : label}</span>
+      <span className={compact ? "hidden sm:inline" : ""}>{compact ? ui.nav.signIn : fullLabel}</span>
     </button>
   );
 }

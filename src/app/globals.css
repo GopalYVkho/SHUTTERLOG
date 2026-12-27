@@ -15,15 +15,37 @@ body {
   background-image: radial-gradient(rgba(18, 18, 18, 0.085) 1px, transparent 1px);
   background-size: 20px 20px;
   color: var(--toem-ink);
-  font-family: var(--font-toem-tamil), var(--font-toem-display), var(--font-toem-body), system-ui, sans-serif;
+  font-family:
+    var(--font-toem-tamil),
+    var(--font-toem-kannada),
+    var(--font-toem-telugu),
+    var(--font-toem-devanagari),
+    var(--font-toem-display),
+    var(--font-toem-body),
+    system-ui,
+    sans-serif;
 }
 
 .font-toem-mono {
-  font-family: var(--font-toem-mono), ui-monospace, SFMono-Regular, monospace;
+  font-family:
+    var(--font-toem-mono),
+    var(--font-toem-tamil),
+    var(--font-toem-kannada),
+    var(--font-toem-telugu),
+    var(--font-toem-devanagari),
+    ui-monospace,
+    SFMono-Regular,
+    monospace;
 }
 
 .font-toem-display {
-  font-family: var(--font-toem-display), var(--font-toem-tamil), sans-serif;
+  font-family:
+    var(--font-toem-display),
+    var(--font-toem-tamil),
+    var(--font-toem-kannada),
+    var(--font-toem-telugu),
+    var(--font-toem-devanagari),
+    sans-serif;
 }
 
 @layer components {

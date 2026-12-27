@@ -1,245 +1,36 @@
 import type { AppLang } from "./types";
+import type { VoiceLangCode } from "./languages";
+import { enStrings, type UIStrings } from "./locales/en";
+import { taStrings } from "./locales/ta";
+import { knStrings } from "./locales/kn";
+import { teStrings } from "./locales/te";
+import { hiStrings } from "./locales/hi";
 
-export const UI_TEXT = {
-  ta: {
-    brand: "SHUTTERLOG",
-    brandSub: "உங்கள் தமிழ் வாசிப்பு துணை",
-    nav: {
-      home: "முகப்பு",
-      upload: "பதிவேற்று",
-      ask: "கேள்",
-      learn: "பாடங்கள்",
-      audio: "ஆடியோ",
-    },
-    apiKeyMissingTitle: "Sarvam API Key அமைக்கப்படவில்லை",
-    apiKeyMissingBody:
-      ".env.local (அல்லது Vercel Environment Variables) file-இல் SARVAM_API_KEY சேர்க்கவும். API key இல்லாமல் mock பதில் கொடுக்கப்படாது.",
-    common: {
-      loading: "ஏற்றப்படுகிறது...",
-      noBooksYet: "இன்னும் புத்தகம் பதிவேற்றவில்லை.",
-      uploadFirst: "முதலில் ஒரு புத்தகத்தைப் பதிவேற்றவும்",
-      pages: "பக்கங்கள்",
-      page: "பக்கம்",
-      delete: "நீக்கு",
-      retry: "மீண்டும் முயற்சி",
-      selectBook: "புத்தகத்தைத் தேர்ந்தெடுக்கவும்",
-      translateToEn: "English-இல் பார்",
-      translateToTa: "தமிழில் பார்",
-      translating: "மொழிபெயர்க்கிறது...",
-    },
-    upload: {
-      title: "புத்தகம் / பக்கப் படம் பதிவேற்று",
-      subtitle:
-        "PDF அல்லது பக்கப் புகைப்படம் (JPG, PNG) பதிவேற்றவும். Sarvam Vision (Document AI) ஒவ்வொரு பக்கத்தின் உரையையும் பக்க எண்ணுடன் சேமிக்கும்.",
-      bookTitleLabel: "புத்தகத்தின் பெயர் (விருப்பமானது)",
-      bookTitlePlaceholder: "எ.கா: திருக்குறள் – அறத்துப்பால்",
-      docLangLabel: "புத்தக மொழி",
-      dropTitle: "PDF அல்லது படத்தை இங்கே இழுத்துப் போடவும்",
-      dropSub: "அல்லது கிளிக் செய்து தேர்ந்தெடுக்கவும் (அதிகபட்சம் 15 MB)",
-      submitBtn: "Sarvam Vision-இல் பிரித்தெடு",
-      processingSteps: [
-        "கோப்பு Sarvam Document AI-க்கு அனுப்பப்படுகிறது...",
-        "பக்கங்கள் மற்றும் தமிழ்/ஆங்கில எழுத்துக்கள் படிக்கப்படுகின்றன...",
-        "பக்க எண்களுடன் தரவுத்தளத்தில் சேமிக்கப்படுகிறது...",
-      ],
-      successTitle: "வெற்றிகரமாகச் சேமிக்கப்பட்டது!",
-      askNowBtn: "இந்தப் புத்தகத்தில் கேள்வி கேள்",
-      learnNowBtn: "தினசரி பாடங்கள் உருவாக்கு",
-      libraryTitle: "உங்கள் புத்தகங்கள்",
-      parsedPreview: "பிரித்தெடுக்கப்பட்ட பக்கங்கள்",
-    },
-    ask: {
-      title: "புத்தகத்திலிருந்து மட்டும் கேள்",
-      subtitle:
-        "Sarvam 105B உங்கள் பதிவேற்றிய பக்கங்களிலிருந்து மட்டும் பதிலளிக்கும் — பக்க எண் மற்றும் highlight செய்யப்பட்ட வரியுடன். Source-இல் இல்லையெனில் யூகிக்காது.",
-      placeholder: "உங்கள் கேள்வியைத் தமிழில் அல்லது ஆங்கிலத்தில் கேளுங்கள்...",
-      sendBtn: "கேள்",
-      micStart: "குரலில் கேள் (Saaras)",
-      micStop: "நிறுத்து",
-      micProcessing: "குரலை எழுத்தாக்குகிறது...",
-      thinking: "புத்தகப் பக்கங்களைத் தேடுகிறது...",
-      groundedBadge: "Source-இல் இருந்து உறுதி செய்யப்பட்டது",
-      notFoundBadge: "Source-இல் இல்லை",
-      notFoundHint:
-        "SHUTTERLOG யூகிக்காது. இந்தக் கேள்விக்குரிய தகவல் பதிவேற்றிய பக்கங்களில் நேரடியாக இல்லை.",
-      citationsLabel: "ஆதாரப் பக்கங்கள் (கிளிக் செய்து highlight பார்)",
-      sourcePanelTitle: "ஆதாரப் பக்கம்",
-      highlightTip: "இடது பக்கத்திலிருந்து ஒரு மேற்கோளை (citation) கிளிக் செய்தால் அந்த வரி இங்கே highlight ஆகும்.",
-      historyTitle: "முந்தைய கேள்விகள்",
-      emptyHint: "மேலே ஒரு கேள்வியைக் கேட்கவும் அல்லது மைக் பொத்தானை அழுத்திப் பேசவும்.",
-    },
-    home: {
-      greeting: "வணக்கம் வாசகரே!",
-      tagline: "ஒவ்வொரு நாளும் கொஞ்சம் படி — தமிழ் புத்தகங்களை ஆழமாகப் புரிந்துகொள்.",
-      startBtn: "தொடங்கு",
-      streakLabel: "நாள் தொடர்ச்சி",
-      xpLabel: "மொத்த XP",
-      todayGoalLabel: "இன்று படித்தவை",
-      pagesUnit: "பக்கங்கள்",
-      lessonsUnit: "பாடங்கள்",
-      reminderTitle: "இன்றைய வாசிப்பு நினைவூட்டல்",
-      reminderBtn: "நினைவூட்டல் உருவாக்கு",
-      listenBtn: "குரலில் கேள்",
-      quickUpload: "புத்தகம் பதிவேற்று",
-      quickUploadSub: "PDF / புகைப்படம் → Document AI",
-      quickAsk: "கேள்வி கேள்",
-      quickAskSub: "பக்க மேற்கோள் + குரல் தேடல்",
-      quickLearn: "3 தினசரி பாடங்கள்",
-      quickLearnSub: "Sarvam 105B + Prism மதிப்பீடு",
-      quickAudio: "ஆடியோ சுருக்கம்",
-      quickAudioSub: "இரு குரல் தமிழ் பாட்காஸ்ட்",
-    },
-    learn: {
-      title: "இன்றைய 3 சிறு பாடங்கள்",
-      subtitle:
-        "Sarvam 105B உங்கள் புத்தகத்திலிருந்து 3 பாடங்களை உருவாக்கும். உங்கள் பதிலை Sarvam Prism மதிப்பிட்டு XP வழங்கும்.",
-      generateBtn: "இன்றைய 3 பாடங்களை உருவாக்கு",
-      regenerateBtn: "புதிய பாடங்கள் உருவாக்கு",
-      generating: "புத்தகத்திலிருந்து 3 பாடங்கள் உருவாக்கப்படுகின்றன...",
-      answerPlaceholder: "உங்கள் பதிலைத் தமிழில், ஆங்கிலத்தில் அல்லது Tanglish-இல் எழுதுங்கள்...",
-      checkBtn: "பதிலைச் சரிபார் (Prism)",
-      checking: "Sarvam Prism மதிப்பிடுகிறது...",
-      hintLabel: "குறிப்பு",
-      correctTitle: "சரியான பதில்! +25 XP",
-      tryAgainTitle: "மிக அருகில்! மீண்டும் முயற்சி செய்யலாம்.",
-      confidenceLabel: "Prism நம்பிக்கை",
-      allDoneTitle: "இன்றைய 3 பாடங்களும் முடிந்தன!",
-      allDoneSub: "அற்புதம்! உங்கள் தினசரி தொடர்ச்சி பாதுகாக்கப்பட்டது.",
-    },
-    audio: {
-      title: "இரு குரல் தமிழ் ஆடியோ சுருக்கம்",
-      subtitle:
-        "கவின் & அனன்யா — இரு தொகுப்பாளர்களும் உங்கள் புத்தகப் பக்கங்களைச் சுருக்கமாகப் பேசுவார்கள் (Sarvam 105B + Bulbul v3).",
-      generateBtn: "ஆடியோ சுருக்கம் உருவாக்கு",
-      generating: "தமிழ் பாட்காஸ்ட் ஸ்கிரிப்ட் மற்றும் இரு குரல் ஆடியோ உருவாகிறது...",
-      playAll: "முழுவதும் கேள்",
-      pause: "இடைநிறுத்து",
-      stop: "நிறுத்து",
-      transcriptTitle: "உரையாடல் வரிகள்",
-      emptyHint: "ஒரு புத்தகத்தைத் தேர்ந்தெடுத்து பொத்தானை அழுத்துங்கள்.",
-    },
-  },
-  en: {
-    brand: "SHUTTERLOG",
-    brandSub: "Your Tamil-first reading companion",
-    nav: {
-      home: "Home",
-      upload: "Upload",
-      ask: "Ask",
-      learn: "Learn",
-      audio: "Audio",
-    },
-    apiKeyMissingTitle: "Sarvam API Key Not Configured",
-    apiKeyMissingBody:
-      "Add SARVAM_API_KEY in .env.local (or Vercel Environment Variables). SHUTTERLOG never returns mock AI answers.",
-    common: {
-      loading: "Loading...",
-      noBooksYet: "No books uploaded yet.",
-      uploadFirst: "Upload your first book",
-      pages: "pages",
-      page: "Page",
-      delete: "Delete",
-      retry: "Try again",
-      selectBook: "Select a book",
-      translateToEn: "View in English",
-      translateToTa: "View in Tamil",
-      translating: "Translating...",
-    },
-    upload: {
-      title: "Upload Book or Page Photo",
-      subtitle:
-        "Upload a PDF or page photo (JPG, PNG). Sarvam Vision (Document AI) extracts every page with page numbers.",
-      bookTitleLabel: "Book Title (optional)",
-      bookTitlePlaceholder: "e.g., Thirukkural – Chapter 1",
-      docLangLabel: "Book Language",
-      dropTitle: "Drag & drop a PDF or page photo here",
-      dropSub: "or click to browse (max 15 MB)",
-      submitBtn: "Extract with Sarvam Vision",
-      processingSteps: [
-        "Sending document to Sarvam Document AI...",
-        "Reading layout and Tamil/English text...",
-        "Saving text chunks with page numbers...",
-      ],
-      successTitle: "Book saved successfully!",
-      askNowBtn: "Ask Questions on This Book",
-      learnNowBtn: "Generate Daily Lessons",
-      libraryTitle: "Your Books",
-      parsedPreview: "Extracted Pages",
-    },
-    ask: {
-      title: "Ask Only From Your Book",
-      subtitle:
-        "Sarvam 105B answers strictly from your uploaded pages — with page citations and highlighted lines. Never guesses when absent.",
-      placeholder: "Ask a question in Tamil or English...",
-      sendBtn: "Ask!",
-      micStart: "Talk to Me",
-      micStop: "Stop",
-      micProcessing: "Listening...",
-      thinking: "Looking in your book...",
-      groundedBadge: "Found in your book!",
-      notFoundBadge: "Not in this book!",
-      notFoundHint:
-        "I only answer from your book — I didn't see this on your pages.",
-      citationsLabel: "Look at these pages",
-      sourcePanelTitle: "Book Page",
-      highlightTip: "Tap a page button to see the matching line!",
-      historyTitle: "Earlier Questions",
-      emptyHint: "Ask me a question or tap the mic to talk!",
-    },
-    home: {
-      greeting: "Welcome back, Reader!",
-      tagline: "Read a little every day — truly understand your Tamil & English books.",
-      startBtn: "Start",
-      streakLabel: "Day Streak",
-      xpLabel: "Total XP",
-      todayGoalLabel: "Read Today",
-      pagesUnit: "pages",
-      lessonsUnit: "lessons",
-      reminderTitle: "Today's Reading Reminder",
-      reminderBtn: "Generate Reminder",
-      listenBtn: "Play Voice",
-      quickUpload: "Upload Book",
-      quickUploadSub: "PDF / Photo → Document AI",
-      quickAsk: "Ask Source",
-      quickAskSub: "Page citations + voice input",
-      quickLearn: "3 Daily Lessons",
-      quickLearnSub: "Sarvam 105B + Prism grading",
-      quickAudio: "Audio Overview",
-      quickAudioSub: "Two-voice Tamil podcast",
-    },
-    learn: {
-      title: "Today's 3 Micro-Lessons",
-      subtitle:
-        "Sarvam 105B creates 3 bite-sized lessons from your book. Sarvam Prism grades your answer and awards XP.",
-      generateBtn: "Generate 3 Lessons",
-      regenerateBtn: "Regenerate Lessons",
-      generating: "Generating 3 lessons from your book...",
-      answerPlaceholder: "Type your answer in Tamil, English, or Tanglish...",
-      checkBtn: "Grade Answer (Prism)",
-      checking: "Grading with Sarvam Prism...",
-      hintLabel: "Hint",
-      correctTitle: "Yay! You got it! +25 XP",
-      tryAgainTitle: "Good try! Let's try again!",
-      confidenceLabel: "How close",
-      allDoneTitle: "Woohoo! You finished all 3!",
-      allDoneSub: "Awesome job! Your reading streak keeps going!",
-    },
-    audio: {
-      title: "Two-Voice Tamil Audio Overview",
-      subtitle:
-        "Kavin & Ananya discuss your book chapter as a lively Tamil mini-podcast (Sarvam 105B + Bulbul v3).",
-      generateBtn: "Generate Audio Overview",
-      generating: "Creating Tamil dialogue script and synthesizing two voices...",
-      playAll: "Play All",
-      pause: "Pause",
-      stop: "Stop",
-      transcriptTitle: "Dialogue Transcript",
-      emptyHint: "Pick a book and click Generate Audio Overview.",
-    },
-  },
-} as const;
+export type { UIStrings };
 
-export function t(lang: AppLang) {
-  return UI_TEXT[lang];
+export const LOCALE_UI: Record<VoiceLangCode, UIStrings> = {
+  "en-IN": enStrings,
+  "ta-IN": taStrings,
+  "kn-IN": knStrings,
+  "te-IN": teStrings,
+  "hi-IN": hiStrings,
+};
+
+export function getUI(code: VoiceLangCode): UIStrings {
+  return LOCALE_UI[code] ?? enStrings;
 }
 
+export const UI_TEXT: Record<AppLang, UIStrings> = {
+  en: enStrings,
+  ta: taStrings,
+};
+
+export function t(lang: AppLang): UIStrings {
+  return UI_TEXT[lang] ?? enStrings;
+}
+
+export function fmt(template: string, vars: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) =>
+    key in vars ? String(vars[key]) : `{${key}}`
+  );
+}

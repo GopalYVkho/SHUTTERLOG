@@ -13,7 +13,6 @@ import {
 import { useLanguage } from "@/components/LanguageContext";
 import { useToast } from "@/components/ToastContext";
 import { BuddyMascot } from "@/components/ToemArtwork";
-import { t } from "@/lib/i18n";
 import { normalizeForMatch } from "@/lib/chunker";
 import { saveClientQA } from "@/lib/clientStore";
 import { MODEL_LIMITS, validateAudioFile } from "@/lib/validation";
@@ -44,8 +43,7 @@ export function SnapTab({
   initialHistory: QAEntry[];
   onHistoryChange?: (entries: QAEntry[]) => void;
 }) {
-  const { lang, aiLang } = useLanguage();
-  const copy = t(lang);
+  const { lang, voiceLang, ui } = useLanguage();
   const toast = useToast();
 
   const [history, setHistory] = useState<QAEntry[]>(initialHistory);
@@ -102,7 +100,7 @@ export function SnapTab({
         body: JSON.stringify({
           bookId: book.id,
           question: q,
-          responseLang: aiLang,
+          responseLang: voiceLang,
           bookSnapshot: book,
         }),
       });
@@ -177,7 +175,7 @@ export function SnapTab({
         try {
           const form = new FormData();
           form.append("file", blob, "question.webm");
-          form.append("languageCode", aiLang === "ta" ? "ta-IN" : "en-IN");
+          form.append("languageCode", voiceLang);
 
           const res = await fetch("/api/sarvam/stt", {
             method: "POST",
@@ -213,7 +211,7 @@ export function SnapTab({
         });
       }, 1000);
     } catch {
-      const msg = "Microphone permission denied. Please allow mic access in your browser.";
+      const msg = ui.snap.micDenied;
       setError(msg);
       toast.error(msg);
     }
@@ -259,14 +257,14 @@ export function SnapTab({
       <div className="space-y-5 lg:col-span-6">
         <form onSubmit={handleAsk} className="toem-card p-4 space-y-3">
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-            ASK ME ABOUT THIS BOOK!
+            {ui.snap.askHeader}
           </p>
           <textarea
             rows={3}
             maxLength={MODEL_LIMITS.chat.maxQuestionChars}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask me anything from your book..."
+            placeholder={ui.snap.placeholder}
             className="toem-input w-full resize-none p-3.5 text-[14.5px]"
           />
           <p className="font-toem-mono text-right text-[10px] text-[#6b6b66]">
@@ -286,7 +284,7 @@ export function SnapTab({
               {transcribing ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>{copy.ask.micProcessing}</span>
+                  <span>{ui.snap.micProcessing}</span>
                 </>
               ) : recording ? (
                 <>
@@ -299,7 +297,7 @@ export function SnapTab({
                 <>
                   <span className="h-2.5 w-2.5 rounded-full bg-[#dc2626]" />
                   <Mic className="h-3.5 w-3.5" />
-                  <span>{copy.ask.micStart}</span>
+                  <span>{ui.snap.micStart}</span>
                 </>
               )}
             </button>
@@ -312,12 +310,12 @@ export function SnapTab({
               {asking ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>{copy.ask.thinking}</span>
+                  <span>{ui.snap.thinking}</span>
                 </>
               ) : (
                 <>
                   <Send className="h-4 w-4" />
-                  <span>{copy.ask.sendBtn}</span>
+                  <span>{ui.snap.sendBtn}</span>
                 </>
               )}
             </button>
@@ -340,7 +338,7 @@ export function SnapTab({
               <div className="mx-auto inline-flex flex-col items-center rounded-2xl border-2 border-[#121212] bg-white px-6 py-4 shadow-[3px_3px_0_#121212]">
                 <BuddyMascot pose="think" className="h-24 w-24" />
                 <p className="mt-1 text-[13.5px] font-bold text-[#121212]">
-                  Ask me a question or tap the mic to talk!
+                  {ui.snap.emptyHint}
                 </p>
               </div>
             </div>
@@ -354,11 +352,11 @@ export function SnapTab({
                   {entry.foundInSource ? (
                     <span className="toem-stamp shrink-0">
                       <Check className="h-3.5 w-3.5 stroke-[3]" />
-                      FOUND IT!
+                      {ui.snap.foundStamp}
                     </span>
                   ) : (
                     <span className="toem-stamp toem-stamp-red shrink-0">
-                      NOT IN BOOK!
+                      {ui.snap.notInBookStamp}
                     </span>
                   )}
                 </div>
@@ -374,7 +372,7 @@ export function SnapTab({
                 )}
 
                 {!entry.foundInSource && (
-                  <p className="text-[12px] font-bold text-[#6b6b66]">{copy.ask.notFoundHint}</p>
+                  <p className="text-[12px] font-bold text-[#6b6b66]">{ui.snap.notFoundHint}</p>
                 )}
 
                 {entry.foundInSource && (
@@ -387,7 +385,7 @@ export function SnapTab({
                           onClick={() => handleCitationClick(c)}
                           className="toem-btn font-toem-mono px-3 py-1 text-[11px] font-bold cursor-pointer"
                         >
-                          PAGE {String(c.pageNumber).padStart(2, "0")}
+                          {ui.common.pageUpper} {String(c.pageNumber).padStart(2, "0")}
                         </button>
                       ))}
                     </div>
@@ -401,12 +399,12 @@ export function SnapTab({
                       <Languages className="h-3.5 w-3.5" />
                       <span>
                         {translatingId === entry.id
-                          ? copy.common.translating
+                          ? ui.common.translating
                           : translations[entry.id]
-                            ? "Hide"
+                            ? ui.common.hide
                             : lang === "ta"
-                              ? copy.common.translateToEn
-                              : copy.common.translateToTa}
+                              ? ui.common.translateToEn
+                              : ui.common.translateToTa}
                       </span>
                     </button>
                   </div>
@@ -423,10 +421,10 @@ export function SnapTab({
           <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#121212] pb-3">
             <div>
               <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-                BOOK PAGE
+                {ui.snap.bookPageLabel}
               </p>
               <h2 className="font-toem-display text-[20px] font-bold text-[#121212]">
-                {copy.ask.sourcePanelTitle}
+                {ui.snap.sourcePanelTitle}
                 {currentChunk ? ` ${String(currentChunk.pageNumber).padStart(2, "0")}` : ""}
               </h2>
             </div>

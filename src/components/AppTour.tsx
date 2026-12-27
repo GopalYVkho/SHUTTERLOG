@@ -15,50 +15,17 @@ export function triggerAppTour() {
   }
 }
 
-interface TourStep {
+interface TourStepMeta {
   selector: string | null;
   pose: "wave" | "think" | "party";
-  badge: string;
-  title: string;
-  body: string;
 }
 
-const STEPS: TourStep[] = [
-  {
-    selector: null,
-    pose: "wave",
-    badge: "HELLO!",
-    title: "Welcome to SHUTTERLOG!",
-    body: "Hi explorer! Let me show you around Story Camp in 4 super quick steps.",
-  },
-  {
-    selector: '[data-tour="add-book"]',
-    pose: "think",
-    badge: "STEP 01",
-    title: "Snap & Add a Book",
-    body: "Tap here to drop 1 or many photos from the same book. You can sort page order before reading!",
-  },
-  {
-    selector: '[data-tour="shelf"]',
-    pose: "think",
-    badge: "STEP 02",
-    title: "Open Any Book!",
-    body: "Inside every book you get 5 fun tools: Pages, Ask Me!, Chat Friend, Fun Quiz & Story Radio.",
-  },
-  {
-    selector: '[data-tour="happy-note"]',
-    pose: "wave",
-    badge: "STEP 03",
-    title: "Pick Your Voice!",
-    body: "Switch between English Voice & Tamil Voice right here anytime — then tap Read to Me!",
-  },
-  {
-    selector: '[data-tour="signin"]',
-    pose: "party",
-    badge: "STEP 04",
-    title: "Save Your Stars (Optional!)",
-    body: "You can play as a guest with zero login! Sign in with Google anytime to save books & streaks everywhere.",
-  },
+const STEP_META: TourStepMeta[] = [
+  { selector: null, pose: "wave" },
+  { selector: '[data-tour="add-book"]', pose: "think" },
+  { selector: '[data-tour="shelf"]', pose: "think" },
+  { selector: '[data-tour="happy-note"]', pose: "wave" },
+  { selector: '[data-tour="signin"]', pose: "party" },
 ];
 
 /**
@@ -67,9 +34,16 @@ const STEPS: TourStep[] = [
  */
 export function AppTour() {
   const pathname = usePathname();
-  const { needsChoice } = useLanguage();
+  const { needsChoice, ui } = useLanguage();
   const [open, setOpen] = useState(false);
   const [stepIdx, setStepIdx] = useState(0);
+
+  const STEPS = STEP_META.map((m, idx) => ({
+    ...m,
+    badge: idx === 0 ? ui.tour.welcomeBadge : `${ui.tour.badge} 0${idx}`,
+    title: ui.tour.steps[idx]?.title ?? "",
+    body: ui.tour.steps[idx]?.body ?? "",
+  }));
 
   const finish = useCallback(() => {
     setOpen(false);
@@ -125,7 +99,7 @@ export function AppTour() {
     });
     if (!open) return;
 
-    const current = STEPS[stepIdx];
+    const current = STEP_META[stepIdx];
     if (!current?.selector) return;
 
     const target = document.querySelector(current.selector) as HTMLElement | null;
@@ -223,7 +197,7 @@ export function AppTour() {
                 className="toem-btn inline-flex items-center gap-1 px-3 py-1.5 text-[12px] font-bold cursor-pointer"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                <span>Back</span>
+                <span>{ui.tour.back}</span>
               </button>
             ) : (
               <button
@@ -231,7 +205,7 @@ export function AppTour() {
                 onClick={finish}
                 className="px-2 py-1 text-[12px] font-bold text-[#6b6b66] underline hover:text-[#121212] cursor-pointer"
               >
-                Skip
+                {ui.tour.skip}
               </button>
             )}
 
@@ -240,7 +214,7 @@ export function AppTour() {
               onClick={() => (isLast ? finish() : setStepIdx((i) => i + 1))}
               className="toem-btn-ink inline-flex items-center gap-1 px-4 py-1.5 text-[12px] font-bold cursor-pointer"
             >
-              <span>{isLast ? "Let's Go! ★" : "Next"}</span>
+              <span>{isLast ? ui.tour.done : ui.tour.next}</span>
               {!isLast && <ArrowRight className="h-3.5 w-3.5" />}
             </button>
           </div>

@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
 import { useToast } from "@/components/ToastContext";
-import { t } from "@/lib/i18n";
+import { fmt } from "@/lib/i18n";
 import {
   BuddyMascot,
   SleepyBookCat,
@@ -33,6 +33,7 @@ import {
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { RevealCard } from "@/components/RevealSection";
+import { getLanguageMeta, SUPPORTED_LANGUAGES, type VoiceLangCode } from "@/lib/languages";
 import {
   deleteClientBook,
   getClientBooks,
@@ -54,12 +55,12 @@ const POLAROID_TILTS = ["-rotate-2", "rotate-1", "-rotate-1", "rotate-2"];
 
 export default function HomePage() {
   const { data: session, status: sessionStatus } = useSession();
-  const { lang, aiLang, setAiLang } = useLanguage();
-  const copy = t(lang);
+  const { voiceLang, setVoiceLang, ui } = useLanguage();
   const toast = useToast();
 
   const [data, setData] = useState<DashboardData | null>(null);
-  const [reminder, setReminder] = useState<{ messageTa: string; messageEn: string } | null>(null);
+  const [reminder, setReminder] = useState<string | null>(null);
+  const [reminderLang, setReminderLang] = useState<VoiceLangCode>(voiceLang);
   const [loadingReminder, setLoadingReminder] = useState(false);
   const [playingVoice, setPlayingVoice] = useState(false);
   const [reminderError, setReminderError] = useState<string | null>(null);
@@ -83,7 +84,6 @@ export default function HomePage() {
         // When MySQL is active, the server DB is the single source of truth per user!
         if (d.storageMode === "mysql") {
           setData(d);
-          if (d.reminder) setReminder(d.reminder);
           return;
         }
         const seen = new Set<string>();
@@ -99,7 +99,6 @@ export default function HomePage() {
             ? localProgress
             : d.progress;
         setData({ ...d, books: mergedBooks, progress: bestProgress });
-        if (d.reminder) setReminder(d.reminder);
       })
       .catch(() => {
         if (localBooks.length > 0) {
@@ -139,11 +138,12 @@ export default function HomePage() {
     setDeleteTarget(null);
     deleteClientBook(id);
     await fetch(`/api/books/${id}`, { method: "DELETE" }).catch(() => {});
-    toast.success(`Removed "${title}"!`);
+    toast.success(fmt(ui.home.removedBookToast, { title }));
     loadDashboard();
   };
 
-  const handleReminder = async (withVoice: boolean) => {
+  const handleReminder = async (withVoice: boolean, langOverride?: VoiceLangCode) => {
+    const activeLang = langOverride ?? voiceLang;
     setLoadingReminder(true);
     setReminderError(null);
     try {
@@ -153,19 +153,21 @@ export default function HomePage() {
         body: JSON.stringify({
           withVoice,
           force: false,
-          voiceLang: aiLang === "ta" ? "ta-IN" : "en-IN",
+          voiceLang: activeLang,
         }),
       });
       const json = (await res.json()) as {
-        messageTa?: string;
+        message?: string;
         messageEn?: string;
         audioBase64?: string;
         mimeType?: string;
         error?: string;
       };
       if (!res.ok) throw new Error(json.error || "Reminder failed");
-      if (json.messageTa) {
-        setReminder({ messageTa: json.messageTa, messageEn: json.messageEn || json.messageTa });
+      const text = json.message || json.messageEn;
+      if (text) {
+        setReminder(text);
+        setReminderLang(activeLang);
       }
       if (json.audioBase64 && json.mimeType) {
         const audio = new Audio(`data:${json.mimeType};base64,${json.audioBase64}`);
@@ -183,6 +185,14 @@ export default function HomePage() {
     }
   };
 
+  const handleLanguageSelect = (next: VoiceLangCode) => {
+    setVoiceLang(next);
+    // Clear old-language message and fetch fresh note in the selected language
+    setReminder(null);
+    setReminderLang(next);
+    handleReminder(false, next);
+  };
+
   const progress = data?.progress ?? {
     xp: 0,
     streak: 0,
@@ -196,71 +206,30 @@ export default function HomePage() {
   const lessonsDone = (data?.todayLessons ?? []).filter((l) => l.completed).length;
 
   const steps = [
-    {
-      num: "01",
-      title: "Snap Your Book",
-      desc: "Take 1 or more photos of any page (PDF, JPG, PNG, TIFF). SHUTTERLOG reads every line in order!",
-      Art: StepSnapArt,
-    },
-    {
-      num: "02",
-      title: "Ask, Chat & Listen",
-      desc: "Ask questions by text or voice, chat with your reading friend, or listen to a 2-voice Story Show.",
-      Art: StepChatArt,
-    },
-    {
-      num: "03",
-      title: "Win Stars & Streaks",
-      desc: "Flip 3 fun quiz cards each day, earn shiny XP stars, and keep your reading streak glowing!",
-      Art: StepStarArt,
-    },
+    { ...ui.home.steps[0], Art: StepSnapArt },
+    { ...ui.home.steps[1], Art: StepChatArt },
+    { ...ui.home.steps[2], Art: StepStarArt },
   ];
 
-  const features = [
-    {
-      icon: ImageIcon,
-      title: "Pages",
-      desc: "Add more photos anytime, sort page order, or remove blurry shots.",
-    },
-    {
-      icon: Camera,
-      title: "Ask Me!",
-      desc: "Answers ONLY from your book — highlights the exact proof line!",
-    },
-    {
-      icon: MessageCircle,
-      title: "Chat Friend",
-      desc: "A friendly buddy who talks about your book and remembers the chat.",
-    },
-    {
-      icon: CheckSquare,
-      title: "Fun Quiz",
-      desc: "3D flip flashcards with confetti bursts when you nail the answer!",
-    },
-    {
-      icon: Headphones,
-      title: "Story Radio",
-      desc: "Spinning cassette show where two hosts chat about your story.",
-    },
-    {
-      icon: ShieldCheck,
-      title: "No Guessing",
-      desc: "If it's not on your page, SHUTTERLOG tells you honestly.",
-    },
-  ];
+  const featureIcons = [ImageIcon, Camera, MessageCircle, CheckSquare, Headphones, ShieldCheck];
+  const features = ui.home.features.map((f, idx) => ({
+    icon: featureIcons[idx] ?? ShieldCheck,
+    title: f.title,
+    desc: f.desc,
+  }));
 
   return (
     <div className="space-y-8">
       <ConfirmModal
         open={Boolean(deleteTarget)}
-        title="Remove This Book?"
+        title={ui.home.removeBookTitle}
         message={
           deleteTarget
-            ? `Bye-bye "${deleteTarget.title}"? All its pages, chats, and quiz stars will go away.`
+            ? fmt(ui.home.removeBookMsg, { title: deleteTarget.title })
             : ""
         }
-        confirmLabel="Yes, Remove"
-        cancelLabel="Keep It"
+        confirmLabel={ui.common.yesRemove}
+        cancelLabel={ui.common.keepIt}
         onConfirm={confirmDeleteBook}
         onCancel={() => setDeleteTarget(null)}
       />
@@ -270,10 +239,10 @@ export default function HomePage() {
         <div className="font-toem-mono flex flex-wrap items-center justify-between gap-2 pb-4 text-[11px] font-bold uppercase tracking-wider text-[#6b6b66]">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-[#dc2626] animate-pulse" />
-            HI EXPLORER!
+            {ui.home.hiExplorer}
           </span>
           <span>
-            DAYS {String(progress.streak).padStart(2, "0")} · STARS {String(progress.xp).padStart(3, "0")} · QUIZ {lessonsDone}/3
+            {ui.home.daysShort} {String(progress.streak).padStart(2, "0")} · {ui.home.starsShort} {String(progress.xp).padStart(3, "0")} · {ui.home.quizShort} {lessonsDone}/3
           </span>
         </div>
 
@@ -281,18 +250,17 @@ export default function HomePage() {
           <div className="space-y-4 md:col-span-6">
             <span className="toem-stamp">
               <Stamp className="h-3.5 w-3.5" />
-              Story Camp
+              {ui.home.storyCamp}
             </span>
 
-            <h1 className="font-toem-display text-[36px] font-bold leading-[1.06] tracking-tight text-[#121212] sm:text-[46px]">
-              Snap a Page.
+            <h1 className="font-toem-display text-[34px] font-bold leading-[1.12] tracking-tight text-[#121212] sm:text-[44px]">
+              {ui.home.heroLine1}
               <br />
-              Make Reading Fun!
+              {ui.home.heroLine2}
             </h1>
 
             <p className="max-w-md text-[15px] leading-relaxed text-[#3a3a36]">
-              SHUTTERLOG turns photos of your books into a playful story world — ask questions,
-              chat with a friend, flip quiz cards, and listen to your own mini radio show!
+              {ui.home.heroSubtitle}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -301,13 +269,13 @@ export default function HomePage() {
                 className="toem-btn-ink inline-flex items-center gap-2 px-6 py-3 text-[14px] font-bold"
               >
                 <Plus className="h-4 w-4" />
-                <span>Add a Book!</span>
+                <span>{ui.home.addBookBtn}</span>
               </Link>
               <a
                 href="#my-books"
                 className="toem-btn inline-flex items-center gap-2 px-5 py-3 text-[14px] font-bold"
               >
-                <span>My Books ({books.length})</span>
+                <span>{ui.home.myBooksBtn} ({books.length})</span>
               </a>
             </div>
 
@@ -315,7 +283,7 @@ export default function HomePage() {
               <div className="toem-card-sm inline-flex items-center gap-1.5 px-3 py-1.5 text-[12.5px] font-bold">
                 <Flame className="h-4 w-4" />
                 <span>{progress.streak}</span>
-                <span className="text-[11px] font-normal text-[#6b6b66]">Days</span>
+                <span className="text-[11px] font-normal text-[#6b6b66]">{ui.home.daysLabel}</span>
               </div>
               <div className="toem-card-sm inline-flex items-center gap-1.5 px-3 py-1.5 text-[12.5px] font-bold">
                 <Zap className="h-4 w-4" />
@@ -337,10 +305,10 @@ export default function HomePage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-              MY SHELF · {books.length}
+              {ui.home.myShelfEyebrow} · {books.length}
             </p>
             <h2 className="font-toem-display text-[24px] font-bold text-[#121212]">
-              My Story Books
+              {ui.home.myShelfTitle}
             </h2>
           </div>
         </div>
@@ -354,10 +322,10 @@ export default function HomePage() {
               <SleepyBookCat className="h-20 w-28" />
               <span className="mt-1 inline-flex items-center gap-1 rounded-full border-2 border-[#121212] bg-[#121212] px-3 py-1 text-[12px] font-bold text-white">
                 <Plus className="h-3.5 w-3.5" />
-                Add a Book!
+                {ui.home.addBookBtn}
               </span>
               <p className="font-toem-mono mt-1.5 text-[9.5px] font-bold text-[#6b6b66]">
-                SNAP OR UPLOAD
+                {ui.home.snapOrUpload}
               </p>
             </div>
           </Link>
@@ -378,8 +346,8 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={(e) => handleDeleteBook(e, b.id, b.title)}
-                  aria-label={`Delete ${b.title}`}
-                  title={copy.common.delete}
+                  aria-label={`${ui.common.delete} ${b.title}`}
+                  title={ui.common.delete}
                   className="absolute right-2 top-2 rounded-md border-2 border-[#121212] bg-white p-1.5 text-[#121212] opacity-85 transition hover:bg-[#dc2626] hover:border-[#dc2626] hover:text-white hover:opacity-100 cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -389,11 +357,11 @@ export default function HomePage() {
               <div className="mt-3 text-center">
                 <p className="truncate text-[15px] font-bold text-[#121212]">{b.title}</p>
                 <p className="font-toem-mono mt-0.5 text-[10px] font-bold text-[#6b6b66]">
-                  {b.pageCount} {b.pageCount === 1 ? "PAGE" : "PAGES"} · {b.language}
+                  {b.pageCount} {b.pageCount === 1 ? ui.common.pageUpper : ui.common.pagesUpper} · {b.language}
                 </p>
                 <p className="font-toem-mono mt-1.5 inline-flex items-center gap-1 rounded-full border border-[#121212] px-2.5 py-0.5 text-[9.5px] font-bold uppercase text-[#121212] group-hover:bg-[#121212] group-hover:text-white transition">
                   <Camera className="h-3 w-3" />
-                  Open
+                  {ui.common.open}
                 </p>
               </div>
             </Link>
@@ -401,71 +369,72 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* HAPPY NOTE + VOICE PICKER */}
-      <section data-tour="happy-note" className="toem-card flex flex-wrap items-center justify-between gap-4 p-5">
-        <div className="space-y-1 max-w-2xl">
-          <div className="flex items-center gap-2 font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-            <Headphones className="h-3.5 w-3.5 text-[#121212]" />
-            <span>HAPPY NOTE</span>
+      {/* HAPPY NOTE + 5-LANGUAGE PICKER */}
+      <section data-tour="happy-note" className="toem-card p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-1 max-w-2xl">
+            <div className="flex items-center gap-2 font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
+              <Headphones className="h-3.5 w-3.5 text-[#121212]" />
+              <span>{ui.home.happyNoteEyebrow} · {getLanguageMeta(voiceLang).nativeLabel}</span>
+            </div>
+            <p className="text-[15px] font-medium leading-relaxed text-[#121212]">
+              “{reminder && reminderLang === voiceLang
+                ? reminder
+                : getLanguageMeta(voiceLang).fallbackReminder}”
+            </p>
+            {reminderError && <p className="text-[12px] text-[#dc2626]">{reminderError}</p>}
           </div>
-          <p className="text-[14.5px] font-medium text-[#121212]">
-            “{reminder
-              ? aiLang === "ta"
-                ? reminder.messageTa
-                : reminder.messageEn
-              : "Yay! Let's read a fun page today and win a shiny star!"}”
-          </p>
-          {reminderError && <p className="text-[12px] text-[#dc2626]">{reminderError}</p>}
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleReminder(false)}
+              disabled={loadingReminder}
+              className="toem-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[12px] font-bold cursor-pointer disabled:opacity-50"
+            >
+              {loadingReminder ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="h-3.5 w-3.5" />
+              )}
+              <span>{ui.home.newNote}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleReminder(true)}
+              disabled={loadingReminder}
+              className="toem-btn-ink inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[12px] font-bold cursor-pointer disabled:opacity-50"
+            >
+              <Volume2 className={`h-3.5 w-3.5 ${playingVoice ? "animate-pulse" : ""}`} />
+              <span>{ui.home.readToMe}</span>
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div
-            className="inline-flex overflow-hidden rounded-full border-[2.5px] border-[#121212] bg-white"
-            role="group"
-            aria-label="Voice language"
-          >
+        {/* 5-Language selector strip */}
+        <div
+          className="flex flex-wrap items-center gap-2 border-t-2 border-dashed border-[#e2e2da] pt-3"
+          role="group"
+          aria-label={ui.voiceModal.title}
+        >
+          <span className="font-toem-mono mr-1 text-[10px] font-bold uppercase text-[#6b6b66]">
+            {ui.home.languageLabel}
+          </span>
+          {SUPPORTED_LANGUAGES.map((l) => (
             <button
+              key={l.code}
               type="button"
-              onClick={() => setAiLang("en")}
-              className={`px-3 py-1.5 text-[11.5px] font-bold transition cursor-pointer ${
-                aiLang === "en" ? "bg-[#121212] text-white" : "text-[#121212] hover:bg-[#f2f2ec]"
+              disabled={loadingReminder}
+              onClick={() => handleLanguageSelect(l.code)}
+              className={`rounded-full border-2 border-[#121212] px-3 py-1 text-[12px] font-bold transition cursor-pointer disabled:opacity-50 ${
+                voiceLang === l.code
+                  ? "bg-[#121212] text-white"
+                  : "bg-white text-[#121212] hover:bg-[#f2f2ec]"
               }`}
             >
-              EN Voice
+              {l.nativeLabel}
             </button>
-            <button
-              type="button"
-              onClick={() => setAiLang("ta")}
-              className={`px-3 py-1.5 text-[11.5px] font-bold transition cursor-pointer ${
-                aiLang === "ta" ? "bg-[#121212] text-white" : "text-[#121212] hover:bg-[#f2f2ec]"
-              }`}
-            >
-              தமிழ் Voice
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => handleReminder(false)}
-            disabled={loadingReminder}
-            className="toem-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[12px] font-bold cursor-pointer disabled:opacity-50"
-          >
-            {loadingReminder ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Sparkles className="h-3.5 w-3.5" />
-            )}
-            <span>New Note</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleReminder(true)}
-            disabled={loadingReminder}
-            className="toem-btn-ink inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[12px] font-bold cursor-pointer disabled:opacity-50"
-          >
-            <Volume2 className={`h-3.5 w-3.5 ${playingVoice ? "animate-pulse" : ""}`} />
-            <span>Read to Me!</span>
-          </button>
+          ))}
         </div>
       </section>
 
@@ -473,10 +442,10 @@ export default function HomePage() {
       <section className="space-y-4">
         <div>
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-            HOW IT WORKS
+            {ui.home.howItWorksEyebrow}
           </p>
           <h2 className="font-toem-display text-[24px] font-bold text-[#121212]">
-            Start in 3 Easy Steps!
+            {ui.home.howItWorksTitle}
           </h2>
         </div>
 
@@ -491,7 +460,7 @@ export default function HomePage() {
                 <div className="toem-card toem-fun-card flex h-full flex-col p-5 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <span className="font-toem-mono inline-block rounded-lg border-2 border-[#121212] bg-[#121212] px-2.5 py-0.5 text-[11px] font-bold text-white">
-                      STEP {s.num}
+                      {ui.home.stepPrefix} {s.num}
                     </span>
                   </div>
                   <div className="toem-halftone flex items-center justify-center rounded-xl border-2 border-[#121212] py-3">
@@ -512,10 +481,10 @@ export default function HomePage() {
       <section className="space-y-4">
         <div>
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-            INSIDE EVERY BOOK
+            {ui.home.insideBookEyebrow}
           </p>
           <h2 className="font-toem-display text-[24px] font-bold text-[#121212]">
-            Cool Stuff You Can Do
+            {ui.home.insideBookTitle}
           </h2>
         </div>
 
@@ -524,7 +493,7 @@ export default function HomePage() {
             const Icon = f.icon;
             const delays = ["", "delay-1", "delay-2", "delay-3", "delay-4", "delay-5"];
             return (
-              <RevealCard key={f.title} delayClass={delays[idx] ?? ""}>
+              <RevealCard key={`${idx}-${f.title}`} delayClass={delays[idx] ?? ""}>
                 <div className="toem-card-sm toem-fun-card flex h-full items-start gap-3.5 p-4">
                   <span className="toem-fun-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#121212] bg-[#f4f4ee] text-[#121212]">
                     <Icon className="h-5 w-5" />
@@ -548,16 +517,16 @@ export default function HomePage() {
           <div className="flex items-center gap-4">
             <BuddyMascot pose="party" className="hidden h-20 w-20 shrink-0 sm:block" />
             <div className="space-y-1">
-              <span className="toem-stamp">OPTIONAL · NO WALL</span>
+              <span className="toem-stamp">{ui.home.signInEyebrow}</span>
               <h2 className="font-toem-display text-[21px] font-bold text-[#121212]">
                 {session?.user
-                  ? "Your Books Are Saved!"
-                  : "Want to Save Your Books Everywhere?"}
+                  ? ui.home.signInTitleSignedIn
+                  : ui.home.signInTitleGuest}
               </h2>
               <p className="max-w-lg text-[13.5px] leading-relaxed text-[#555550]">
                 {session?.user
-                  ? "Everything you upload, chat, and earn is tied to your Google account."
-                  : "Guests can try every feature right now with zero login. Sign in with Google anytime to save your own private books, chats, XP, and daily streaks!"}
+                  ? ui.home.signInDescSignedIn
+                  : ui.home.signInDescGuest}
               </p>
             </div>
           </div>

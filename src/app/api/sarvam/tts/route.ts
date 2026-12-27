@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { handleRouteError, synthesizeWithBulbul } from "@/lib/sarvam";
+import { normalizeVoiceLang } from "@/lib/languages";
 import { MODEL_LIMITS, validateTextLength } from "@/lib/validation";
 
 export const runtime = "nodejs";
@@ -22,7 +23,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: textCheck.error }, { status: 400 });
     }
 
-    const languageCode: "en-IN" | "ta-IN" = body.languageCode === "ta-IN" ? "ta-IN" : "en-IN";
+    const languageCode = normalizeVoiceLang(body.languageCode);
     const allowedSpeakers = MODEL_LIMITS.bulbul.allowedSpeakers as readonly string[];
     const speaker =
       body.speaker && allowedSpeakers.includes(body.speaker) ? body.speaker : "ritu";

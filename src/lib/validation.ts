@@ -43,7 +43,7 @@ export const MODEL_LIMITS = {
   // Bulbul v3 (Text-to-Speech REST)
   bulbul: {
     maxChars: 2500,
-    allowedLanguages: ["en-IN", "ta-IN"] as const,
+    allowedLanguages: ["en-IN", "ta-IN", "kn-IN", "te-IN", "hi-IN"] as const,
     allowedSpeakers: ["rohan", "ritu", "ratan", "ishita", "shubh"] as const,
   },
 

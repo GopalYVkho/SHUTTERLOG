@@ -14,7 +14,6 @@ import {
   Volume2,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
-import { t } from "@/lib/i18n";
 import { CassetteReel } from "@/components/ToemArtwork";
 import type { AudioSegment } from "@/lib/types";
 
@@ -25,8 +24,7 @@ interface BookSummary {
 }
 
 export default function AudioPage() {
-  const { lang } = useLanguage();
-  const copy = t(lang);
+  const { lang, voiceLang, ui: copy } = useLanguage();
 
   const [books, setBooks] = useState<BookSummary[]>([]);
   const [selectedBookId, setSelectedBookId] = useState("");
@@ -122,7 +120,7 @@ export default function AudioPage() {
       const res = await fetch("/api/sarvam/audio-overview", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bookId: selectedBookId }),
+        body: JSON.stringify({ bookId: selectedBookId, voiceLang }),
       });
       const data = (await res.json()) as {
         titleTa?: string;

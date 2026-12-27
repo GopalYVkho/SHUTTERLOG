@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
 import { useToast } from "@/components/ToastContext";
-import { t } from "@/lib/i18n";
 import {
   CelebrationBurst,
   type CelebrationPayload,
@@ -34,8 +33,8 @@ import type { Book, DailyLesson, ProgressState } from "@/lib/types";
 
 export function QuestsTab({ book }: { book: Book }) {
   const bookId = book.id;
-  const { lang } = useLanguage();
-  const copy = t(lang);
+  const { lang, voiceLang, ui } = useLanguage();
+  const isEnglish = voiceLang === "en-IN";
   const toast = useToast();
 
   const [lessons, setLessons] = useState<DailyLesson[]>([]);
@@ -95,7 +94,7 @@ export function QuestsTab({ book }: { book: Book }) {
       const res = await fetch("/api/sarvam/lessons", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bookId, force, bookSnapshot: book }),
+        body: JSON.stringify({ bookId, force, voiceLang, bookSnapshot: book }),
       });
       const data = (await res.json()) as { lessons?: DailyLesson[]; error?: string };
       if (!res.ok || !data.lessons) throw new Error(data.error || "Failed to generate lessons");
@@ -185,7 +184,7 @@ export function QuestsTab({ book }: { book: Book }) {
   const currentLesson = lessons[cardIdx];
 
   if (loading) {
-    return <p className="font-toem-mono p-6 text-[13px]">{copy.common.loading}</p>;
+    return <p className="font-toem-mono p-6 text-[13px]">{ui.common.loading}</p>;
   }
 
   return (
@@ -196,10 +195,10 @@ export function QuestsTab({ book }: { book: Book }) {
       <div className="toem-card flex flex-wrap items-center justify-between gap-4 p-5">
         <div>
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-            3 FUN CARDS!
+            {ui.quests.eyebrow}
           </p>
           <h2 className="font-toem-display text-[22px] font-bold text-[#121212]">
-            Today&apos;s Fun Quiz
+            {ui.quests.title}
           </h2>
         </div>
 
@@ -231,17 +230,17 @@ export function QuestsTab({ book }: { book: Book }) {
             {generating ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                <span>{copy.learn.generating}</span>
+                <span>{ui.quests.generating}</span>
               </>
             ) : lessons.length > 0 ? (
               <>
                 <RefreshCw className="h-4 w-4" />
-                <span>New Quiz!</span>
+                <span>{ui.quests.newQuiz}</span>
               </>
             ) : (
               <>
                 <Sparkles className="h-4 w-4" />
-                <span>Make 3 Fun Cards!</span>
+                <span>{ui.quests.makeCards}</span>
               </>
             )}
           </button>
@@ -263,7 +262,7 @@ export function QuestsTab({ book }: { book: Book }) {
           <div className="mx-auto inline-flex flex-col items-center rounded-2xl border-2 border-[#121212] bg-white px-6 py-5 shadow-[3px_3px_0_#121212]">
             <BuddyMascot pose="party" className="h-24 w-24" />
             <p className="mt-1 text-[13.5px] font-bold text-[#121212]">
-              Tap &ldquo;Make 3 Fun Cards!&rdquo; to play a quiz from your book!
+              {ui.quests.emptyHint}
             </p>
           </div>
         </div>
@@ -290,7 +289,7 @@ export function QuestsTab({ book }: { book: Book }) {
               ))}
             </div>
             <span className="font-toem-mono text-[11px] font-bold uppercase text-[#6b6b66]">
-              STAMPS {completedCount}/{lessons.length}
+              {ui.quests.stampsLabel} {completedCount}/{lessons.length}
             </span>
           </div>
 
@@ -314,30 +313,30 @@ export function QuestsTab({ book }: { book: Book }) {
                     <div className="space-y-4">
                       <div className="flex items-center justify-between gap-2 border-b-2 border-dashed border-[#121212] pb-3">
                         <span className="font-toem-mono rounded bg-[#121212] px-2.5 py-0.5 text-[10px] font-bold text-white">
-                          CARD 0{currentLesson.index} / 0{lessons.length}
+                          {ui.quests.cardLabel} 0{currentLesson.index} / 0{lessons.length}
                         </span>
                         <div className="flex items-center gap-2">
                           {currentLesson.completed && (
-                            <span className="toem-stamp">YAY! ★</span>
+                            <span className="toem-stamp">{ui.quests.yayStar}</span>
                           )}
                           <span className="font-toem-mono rounded-full border-2 border-[#121212] bg-[#f4f4ee] px-2.5 py-0.5 text-[10px] font-bold">
-                            PAGE {String(currentLesson.pageNumber).padStart(2, "0")}
+                            {ui.common.pageUpper} {String(currentLesson.pageNumber).padStart(2, "0")}
                           </span>
                         </div>
                       </div>
 
                       <h3 className="font-toem-display text-[26px] font-bold leading-snug text-[#121212]">
-                        {lang === "ta" ? currentLesson.titleTa : currentLesson.titleEn}
+                        {isEnglish ? currentLesson.titleEn : currentLesson.titleTa}
                       </h3>
 
                       <p className="rounded-xl border-2 border-[#121212] bg-[#fafaf7] p-4 text-[16px] leading-[1.75] text-[#121212]">
-                        {lang === "ta" ? currentLesson.summaryTa : currentLesson.summaryEn}
+                        {isEnglish ? currentLesson.summaryEn : currentLesson.summaryTa}
                       </p>
                     </div>
 
                     <div className="mt-6 flex items-center justify-between gap-3">
                       <span className="font-toem-mono text-[10px] font-bold uppercase text-[#6b6b66]">
-                        FRONT · LESSON
+                        {ui.quests.frontLabel}
                       </span>
                       <button
                         type="button"
@@ -345,7 +344,7 @@ export function QuestsTab({ book }: { book: Book }) {
                         className="toem-btn-ink inline-flex items-center gap-2 px-5 py-2.5 text-[13.5px] font-bold cursor-pointer"
                       >
                         <RotateCw className="h-4 w-4" />
-                        <span>Try the Quiz!</span>
+                        <span>{ui.quests.tryQuizBtn}</span>
                       </button>
                     </div>
                   </div>
@@ -355,15 +354,15 @@ export function QuestsTab({ book }: { book: Book }) {
                     <div className="rounded-xl border-2 border-[#121212] bg-white p-5 space-y-3.5">
                       <div className="flex items-center justify-between gap-2 border-b-2 border-dashed border-[#121212] pb-2.5">
                         <span className="font-toem-mono text-[10px] font-bold uppercase text-[#6b6b66]">
-                          QUIZ TIME!
+                          {ui.quests.quizTimeLabel}
                         </span>
                         {currentLesson.completed && (
-                          <span className="toem-stamp">YAY! ★</span>
+                          <span className="toem-stamp">{ui.quests.yayStar}</span>
                         )}
                       </div>
 
                       <p className="text-[16px] font-bold leading-snug text-[#121212]">
-                        {lang === "ta" ? currentLesson.quizQuestionTa : currentLesson.quizQuestionEn}
+                        {isEnglish ? currentLesson.quizQuestionEn : currentLesson.quizQuestionTa}
                       </p>
 
                       <div className="flex flex-col gap-2.5 sm:flex-row">
@@ -383,7 +382,7 @@ export function QuestsTab({ book }: { book: Book }) {
                               handleGrade(currentLesson);
                             }
                           }}
-                          placeholder="Type your answer here..."
+                          placeholder={ui.quests.answerPlaceholder}
                           className="toem-input flex-1 px-4 py-2.5 text-[14px]"
                         />
                         <button
@@ -398,10 +397,10 @@ export function QuestsTab({ book }: { book: Book }) {
                           {gradingId === currentLesson.id ? (
                             <>
                               <Loader2 className="h-4 w-4 animate-spin" />
-                              <span>{copy.learn.checking}</span>
+                              <span>{ui.quests.checking}</span>
                             </>
                           ) : (
-                            <span>Check It!</span>
+                            <span>{ui.quests.checkBtn}</span>
                           )}
                         </button>
                       </div>
@@ -419,7 +418,7 @@ export function QuestsTab({ book }: { book: Book }) {
                             className="inline-flex items-center gap-1 text-[12px] font-bold text-[#555550] underline cursor-pointer"
                           >
                             <HelpCircle className="h-3.5 w-3.5" />
-                            <span>{copy.learn.hintLabel}</span>
+                            <span>{ui.quests.hintLabel}</span>
                           </button>
                           {showHint[currentLesson.id] && (
                             <p className="mt-1 text-[12.5px] text-[#3a3a36]">
@@ -440,8 +439,8 @@ export function QuestsTab({ book }: { book: Book }) {
                           <div className="flex flex-wrap items-center justify-between gap-2 font-bold">
                             <span>
                               {currentLesson.isCorrect
-                                ? copy.learn.correctTitle
-                                : copy.learn.tryAgainTitle}
+                                ? ui.quests.correctTitle
+                                : ui.quests.tryAgainTitle}
                             </span>
                             <span className="font-toem-mono text-[11px]">
                               {(currentLesson.prismScore ?? 0).toFixed(1)}/4.0 ·{" "}
@@ -467,7 +466,7 @@ export function QuestsTab({ book }: { book: Book }) {
                         className="toem-btn inline-flex items-center gap-1.5 px-4 py-2 text-[12.5px] font-bold cursor-pointer"
                       >
                         <ArrowLeft className="h-3.5 w-3.5" />
-                        <span>{lang === "ta" ? "குறிப்பு பார்" : "See Lesson"}</span>
+                        <span>{ui.quests.seeLesson}</span>
                       </button>
 
                       {cardIdx + 1 < lessons.length && currentLesson.completed && (
@@ -476,7 +475,7 @@ export function QuestsTab({ book }: { book: Book }) {
                           onClick={() => goCard(cardIdx + 1)}
                           className="toem-btn-ink inline-flex items-center gap-1.5 px-4 py-2 text-[12.5px] font-bold cursor-pointer"
                         >
-                          <span>{lang === "ta" ? "அடுத்த Card" : "Next Card"}</span>
+                          <span>{ui.quests.nextCard}</span>
                           <ArrowRight className="h-3.5 w-3.5" />
                         </button>
                       )}
@@ -496,7 +495,7 @@ export function QuestsTab({ book }: { book: Book }) {
               className="toem-btn inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-bold disabled:opacity-40 cursor-pointer"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span>{lang === "ta" ? "முந்தையது" : "Prev"}</span>
+              <span>{ui.quests.prev}</span>
             </button>
 
             <button
@@ -504,13 +503,7 @@ export function QuestsTab({ book }: { book: Book }) {
               onClick={() => setFlipped((f) => !f)}
               className="font-toem-mono text-[11px] font-bold uppercase underline text-[#6b6b66] hover:text-[#121212] cursor-pointer"
             >
-              {flipped
-                ? lang === "ta"
-                  ? "முன்பக்கம் திருப்பு"
-                  : "FLIP TO FRONT"
-                : lang === "ta"
-                  ? "பின்பக்கம் திருப்பு"
-                  : "FLIP TO BACK"}
+              {flipped ? ui.quests.flipToFront : ui.quests.flipToBack}
             </button>
 
             <button
@@ -519,7 +512,7 @@ export function QuestsTab({ book }: { book: Book }) {
               disabled={cardIdx === lessons.length - 1}
               className="toem-btn inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-bold disabled:opacity-40 cursor-pointer"
             >
-              <span>{lang === "ta" ? "அடுத்தது" : "Next"}</span>
+              <span>{ui.quests.next}</span>
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -530,9 +523,9 @@ export function QuestsTab({ book }: { book: Book }) {
                 <Trophy className="h-8 w-8 shrink-0 text-[#121212]" />
                 <div>
                   <h3 className="font-toem-display text-[20px] font-bold">
-                    {copy.learn.allDoneTitle}
+                    {ui.quests.allDoneTitle}
                   </h3>
-                  <p className="text-[13px] text-[#555550]">{copy.learn.allDoneSub}</p>
+                  <p className="text-[13px] text-[#555550]">{ui.quests.allDoneSub}</p>
                 </div>
               </div>
             </div>

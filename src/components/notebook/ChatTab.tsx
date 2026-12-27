@@ -16,11 +16,12 @@ import { ConfirmModal } from "@/components/ConfirmModal";
 import { useToast } from "@/components/ToastContext";
 import { BuddyMascot } from "@/components/ToemArtwork";
 import { getClientChat, saveClientChat } from "@/lib/clientStore";
+import { fmt } from "@/lib/i18n";
 import { MODEL_LIMITS, validateAudioFile } from "@/lib/validation";
 import type { Book, ChatTurnEntry } from "@/lib/types";
 
 export function ChatTab({ book }: { book: Book }) {
-  const { lang, aiLang } = useLanguage();
+  const { voiceLang, ui } = useLanguage();
   const toast = useToast();
   const [messages, setMessages] = useState<ChatTurnEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -82,7 +83,7 @@ export function ChatTab({ book }: { book: Book }) {
         body: JSON.stringify({
           bookId: book.id,
           message: msg,
-          responseLang: aiLang,
+          responseLang: voiceLang,
           bookSnapshot: book,
           historySnapshot: messages,
         }),
@@ -154,7 +155,7 @@ export function ChatTab({ book }: { book: Book }) {
         try {
           const form = new FormData();
           form.append("file", blob, "chat.webm");
-          form.append("languageCode", aiLang === "ta" ? "ta-IN" : "en-IN");
+          form.append("languageCode", voiceLang);
           const res = await fetch("/api/sarvam/stt", { method: "POST", body: form });
           const data = (await res.json()) as { transcript?: string; error?: string };
           if (!res.ok || !data.transcript) {
@@ -185,7 +186,7 @@ export function ChatTab({ book }: { book: Book }) {
         });
       }, 1000);
     } catch {
-      setError("Microphone permission denied.");
+      setError(ui.chat.micDenied);
     }
   };
 
@@ -205,7 +206,7 @@ export function ChatTab({ book }: { book: Book }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           text: entry.content,
-          languageCode: aiLang === "ta" ? "ta-IN" : "en-IN",
+          languageCode: voiceLang,
           speaker: "ritu",
         }),
       });
@@ -232,27 +233,16 @@ export function ChatTab({ book }: { book: Book }) {
     }
   };
 
-  const starters =
-    lang === "ta"
-      ? [
-          "இந்தப் பக்கத்தின் முக்கிய கருத்து என்ன?",
-          "இதை எளிமையா ஒரு உதாரணத்தோட சொல்லு",
-          "என்னை ஒரு சுவாரஸ்யமான கேள்வி கேள்!",
-        ]
-      : [
-          "What happened in this story?",
-          "Tell me in super easy words!",
-          "Ask me a fun question!",
-        ];
+  const starters = ui.chat.starters;
 
   return (
     <div className="toem-card flex flex-col overflow-hidden">
       <ConfirmModal
         open={confirmResetOpen}
-        title="Start a New Chat?"
-        message="Clear our old messages and chat fresh?"
-        confirmLabel="Yes, Start Fresh"
-        cancelLabel="Keep Chat"
+        title={ui.chat.resetTitle}
+        message={ui.chat.resetMsg}
+        confirmLabel={ui.chat.resetConfirm}
+        cancelLabel={ui.chat.resetKeep}
         onConfirm={handleReset}
         onCancel={() => setConfirmResetOpen(false)}
       />
@@ -264,10 +254,10 @@ export function ChatTab({ book }: { book: Book }) {
           </span>
           <div>
             <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-              YOUR READING PAL
+              {ui.chat.eyebrow}
             </p>
             <h2 className="font-toem-display text-[20px] font-bold leading-tight text-[#121212]">
-              Chat Friend!
+              {ui.chat.title}
             </h2>
           </div>
         </div>
@@ -279,7 +269,7 @@ export function ChatTab({ book }: { book: Book }) {
             className="toem-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-bold cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>{lang === "ta" ? "புதிதா தொடங்கு" : "Reset"}</span>
+            <span>{ui.chat.reset}</span>
           </button>
         )}
       </div>
@@ -287,17 +277,17 @@ export function ChatTab({ book }: { book: Book }) {
       {/* Message area */}
       <div className="toem-halftone max-h-[55vh] min-h-[300px] space-y-4 overflow-y-auto p-5">
         {loading ? (
-          <p className="font-toem-mono text-center text-[12px] font-bold">LOADING...</p>
+          <p className="font-toem-mono text-center text-[12px] font-bold">{ui.common.loading}</p>
         ) : messages.length === 0 ? (
           <div className="mx-auto max-w-lg rounded-2xl border-[2.5px] border-[#121212] bg-white p-6 text-center shadow-[4px_4px_0_#121212]">
             <div className="mb-1 flex justify-center">
               <BuddyMascot pose="wave" className="h-24 w-24" />
             </div>
             <p className="font-toem-display text-[20px] font-bold text-[#121212]">
-              Hi friend! Let&apos;s talk about your book!
+              {ui.chat.emptyTitle}
             </p>
             <p className="mt-1 text-[13px] text-[#555550]">
-              Ask me anything about &ldquo;{book.title}&rdquo; — we can chat and learn together!
+              {fmt(ui.chat.emptySub, { title: book.title })}
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               {starters.map((s) => (
@@ -333,13 +323,7 @@ export function ChatTab({ book }: { book: Book }) {
                         isUser ? "text-neutral-300" : "text-[#6b6b66]"
                       }`}
                     >
-                      {isUser
-                        ? lang === "ta"
-                          ? "நீங்கள்"
-                          : "YOU"
-                        : lang === "ta"
-                          ? "படி நண்பன்"
-                          : "BUDDY"}
+                      {isUser ? ui.chat.youLabel : ui.chat.buddyLabel}
                     </span>
                     {!isUser && (
                       <button
@@ -347,7 +331,7 @@ export function ChatTab({ book }: { book: Book }) {
                         onClick={() => handleSpeak(m)}
                         disabled={loadingTtsId === m.id}
                         className="inline-flex items-center gap-1 rounded-full border border-[#121212] px-2 py-0.5 text-[10px] font-bold hover:bg-[#121212] hover:text-white transition cursor-pointer"
-                        aria-label="Play buddy reply"
+                        aria-label={ui.chat.listen}
                       >
                         {loadingTtsId === m.id ? (
                           <Loader2 className="h-3 w-3 animate-spin" />
@@ -356,7 +340,7 @@ export function ChatTab({ book }: { book: Book }) {
                             className={`h-3 w-3 ${playingId === m.id ? "animate-pulse" : ""}`}
                           />
                         )}
-                        <span>{playingId === m.id ? "Stop" : "Listen"}</span>
+                        <span>{playingId === m.id ? ui.chat.stop : ui.chat.listen}</span>
                       </button>
                     )}
                   </div>
@@ -373,7 +357,7 @@ export function ChatTab({ book }: { book: Book }) {
           <div className="flex justify-start">
             <div className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#121212] bg-white px-4 py-2.5 text-[13px] font-bold shadow-[3px_3px_0_#121212]">
               <Loader2 className="h-4 w-4 animate-spin" />
-              <span>{lang === "ta" ? "யோசிக்கிறேன்..." : "Thinking..."}</span>
+              <span>{ui.chat.thinking}</span>
             </div>
           </div>
         )}
@@ -425,8 +409,8 @@ export function ChatTab({ book }: { book: Book }) {
           onChange={(e) => setInput(e.target.value)}
           placeholder={
             recording
-              ? `Listening... ${recSeconds}/${MODEL_LIMITS.saaras.maxDurationSeconds}s`
-              : "Say hi or ask your friend..."
+              ? `${ui.chat.listening} ${recSeconds}/${MODEL_LIMITS.saaras.maxDurationSeconds}s`
+              : ui.chat.inputPlaceholder
           }
           className="toem-input h-11 flex-1 px-4 text-[14px]"
         />
@@ -437,7 +421,7 @@ export function ChatTab({ book }: { book: Book }) {
           className="toem-btn-ink inline-flex h-11 shrink-0 items-center gap-1.5 px-5 text-[13.5px] font-bold disabled:opacity-50 cursor-pointer"
         >
           <Send className="h-4 w-4" />
-          <span className="hidden sm:inline">{lang === "ta" ? "அனுப்பு" : "Send"}</span>
+          <span className="hidden sm:inline">{ui.chat.send}</span>
         </button>
       </form>
     </div>

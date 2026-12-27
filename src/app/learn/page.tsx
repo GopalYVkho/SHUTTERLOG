@@ -17,7 +17,6 @@ import {
   Zap,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
-import { t } from "@/lib/i18n";
 import type { DailyLesson, ProgressState } from "@/lib/types";
 
 interface BookSummary {
@@ -27,8 +26,8 @@ interface BookSummary {
 }
 
 function LearnContent() {
-  const { lang } = useLanguage();
-  const copy = t(lang);
+  const { voiceLang, ui: copy } = useLanguage();
+  const isEnglish = voiceLang === "en-IN";
   const searchParams = useSearchParams();
   const initialBookId = searchParams.get("bookId") || "";
 
@@ -79,7 +78,7 @@ function LearnContent() {
       const res = await fetch("/api/sarvam/lessons", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bookId: selectedBookId, force }),
+        body: JSON.stringify({ bookId: selectedBookId, force, voiceLang }),
       });
       const data = (await res.json()) as { lessons?: DailyLesson[]; error?: string };
       if (!res.ok || !data.lessons) {
@@ -281,7 +280,7 @@ function LearnContent() {
                     {lesson.completed ? <Check className="h-5 w-5 stroke-[3]" /> : `0${lesson.index}`}
                   </span>
                   <h2 className="font-toem-display text-[20px] font-bold text-[#121212]">
-                    {lang === "ta" ? lesson.titleTa : lesson.titleEn}
+                    {isEnglish ? lesson.titleEn : lesson.titleTa}
                   </h2>
                 </div>
                 <div className="flex items-center gap-2">
@@ -289,18 +288,18 @@ function LearnContent() {
                     <span className="toem-stamp">CLEARED ★</span>
                   )}
                   <span className="font-toem-mono rounded-full border-2 border-[#121212] bg-[#f4f4ee] px-2.5 py-0.5 text-[10px] font-bold">
-                    PAGE {String(lesson.pageNumber).padStart(2, "0")}
+                    {copy.common.pageUpper} {String(lesson.pageNumber).padStart(2, "0")}
                   </span>
                 </div>
               </div>
 
               <p className="rounded-xl border-2 border-[#121212] bg-[#fafaf7] p-4 text-[15px] leading-relaxed text-[#121212]">
-                {lang === "ta" ? lesson.summaryTa : lesson.summaryEn}
+                {isEnglish ? lesson.summaryEn : lesson.summaryTa}
               </p>
 
               <div className="space-y-3">
                 <p className="text-[14.5px] font-bold text-[#121212]">
-                  Q: {lang === "ta" ? lesson.quizQuestionTa : lesson.quizQuestionEn}
+                  Q: {isEnglish ? lesson.quizQuestionEn : lesson.quizQuestionTa}
                 </p>
 
                 <div className="flex flex-col gap-2.5 sm:flex-row">

@@ -3,13 +3,16 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, Camera, HelpCircle, Plus } from "lucide-react";
+import { ArrowLeft, Camera, Globe, HelpCircle, Plus } from "lucide-react";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import { triggerAppTour } from "./AppTour";
+import { useLanguage } from "./LanguageContext";
+import { SUPPORTED_LANGUAGES, type VoiceLangCode } from "@/lib/languages";
 
 export function Navbar() {
   const pathname = usePathname();
   const isInsideNotebook = pathname.startsWith("/book/");
+  const { ui, voiceLang, setVoiceLang } = useLanguage();
 
   return (
     <header className="sticky top-0 z-40 px-3 pt-2.5 sm:px-4 sm:pt-3">
@@ -25,10 +28,10 @@ export function Navbar() {
             </span>
             <span className="leading-none">
               <span className="font-toem-display block text-[17px] font-bold tracking-tight text-[#121212] sm:text-[20px]">
-                SHUTTERLOG
+                {ui.brand}
               </span>
               <span className="font-toem-mono hidden text-[9px] font-bold uppercase tracking-widest text-[#6b6b66] sm:block">
-                STORY CAMP
+                {ui.nav.subtitle}
               </span>
             </span>
           </Link>
@@ -39,19 +42,39 @@ export function Navbar() {
               className="toem-btn hidden items-center gap-1.5 px-3 py-1 text-[12px] font-bold sm:inline-flex"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Camp</span>
+              <span>{ui.nav.camp}</span>
             </Link>
           )}
         </div>
 
-        {/* Right: Tour + Optional Google Sign-In + Add a Book (mobile-tight!) */}
+        {/* Right: Language + Tour + Optional Google Sign-In + Add a Book */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <label
+            className="toem-btn inline-flex h-8 items-center gap-1 px-2 text-[11px] font-bold cursor-pointer"
+            title={ui.voiceModal.title}
+          >
+            <Globe className="h-3.5 w-3.5 shrink-0" />
+            <span className="sr-only">{ui.home.languageLabel}</span>
+            <select
+              aria-label={ui.home.languageLabel}
+              value={voiceLang}
+              onChange={(e) => setVoiceLang(e.target.value as VoiceLangCode)}
+              className="font-toem-mono bg-transparent text-[11px] font-bold text-[#121212] outline-none cursor-pointer"
+            >
+              {SUPPORTED_LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.short}
+                </option>
+              ))}
+            </select>
+          </label>
+
           {pathname === "/" && (
             <button
               type="button"
               onClick={triggerAppTour}
-              title="Take a quick tour"
-              aria-label="Take a quick tour"
+              title={ui.nav.tourTooltip}
+              aria-label={ui.nav.tourTooltip}
               className="toem-btn inline-flex h-8 w-8 items-center justify-center p-0 cursor-pointer"
             >
               <HelpCircle className="h-4 w-4" />
@@ -64,11 +87,11 @@ export function Navbar() {
             <Link
               href="/upload"
               data-tour="add-book"
-              aria-label="Add a Book"
+              aria-label={ui.nav.addBook}
               className="toem-btn-ink inline-flex h-8 items-center gap-1 px-2.5 text-[12px] font-bold sm:h-auto sm:px-3.5 sm:py-1.5 sm:text-[12.5px]"
             >
               <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Add a Book</span>
+              <span className="hidden sm:inline">{ui.nav.addBook}</span>
             </Link>
           )}
         </div>

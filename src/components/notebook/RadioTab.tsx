@@ -4,14 +4,12 @@ import React, { useEffect, useRef, useState } from "react";
 import { AlertCircle, Headphones, Loader2, Pause, Play, Square, Volume2 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
 import { useToast } from "@/components/ToastContext";
-import { t } from "@/lib/i18n";
 import { CassetteReel, StoryRadioBird } from "@/components/ToemArtwork";
 import type { AudioSegment, Book } from "@/lib/types";
 
 export function RadioTab({ book }: { book: Book }) {
   const bookId = book.id;
-  const { lang, aiLang } = useLanguage();
-  const copy = t(lang);
+  const { lang, voiceLang, ui } = useLanguage();
   const toast = useToast();
 
   const [generating, setGenerating] = useState(false);
@@ -86,7 +84,7 @@ export function RadioTab({ book }: { book: Book }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           bookId,
-          voiceLang: aiLang === "ta" ? "ta-IN" : "en-IN",
+          voiceLang,
           bookSnapshot: book,
         }),
       });
@@ -112,13 +110,13 @@ export function RadioTab({ book }: { book: Book }) {
       <div className="toem-card flex flex-wrap items-center justify-between gap-4 p-5">
         <div>
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-            STORY SHOW!
+            {ui.radio.eyebrow}
           </p>
           <h2 className="font-toem-display text-[22px] font-bold text-[#121212]">
-            Story Radio
+            {ui.radio.title}
           </h2>
           <p className="mt-0.5 text-[13px] text-[#555550]">
-            Two friendly voices chat about your book like a fun little show!
+            {ui.radio.subtitle}
           </p>
         </div>
 
@@ -131,12 +129,12 @@ export function RadioTab({ book }: { book: Book }) {
           {generating ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              <span>{copy.audio.generating}</span>
+              <span>{ui.radio.generating}</span>
             </>
           ) : (
             <>
               <Headphones className="h-4 w-4" />
-              <span>Make My Story Show!</span>
+              <span>{ui.radio.generateBtn}</span>
             </>
           )}
         </button>
@@ -157,7 +155,7 @@ export function RadioTab({ book }: { book: Book }) {
           <div className="mx-auto inline-flex flex-col items-center rounded-2xl border-2 border-[#121212] bg-white px-6 py-5 shadow-[3px_3px_0_#121212]">
             <StoryRadioBird className="h-24 w-28" />
             <p className="mt-1 text-[13.5px] font-bold text-[#121212]">
-              Tap &ldquo;Make My Story Show!&rdquo; to hear two friends talk about your book!
+              {ui.radio.emptyHint}
             </p>
           </div>
         </div>
@@ -167,7 +165,7 @@ export function RadioTab({ book }: { book: Book }) {
             <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-dashed border-[#121212] pb-4">
               <div>
                 <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-                  SIDE A · TAMIL MIXTAPE
+                  {ui.radio.mixtapeLabel}
                 </p>
                 <h3 className="font-toem-display text-[24px] font-bold text-[#121212]">
                   {episodeTitle}
@@ -183,12 +181,12 @@ export function RadioTab({ book }: { book: Book }) {
                   {isPlaying ? (
                     <>
                       <Pause className="h-4 w-4" />
-                      <span>{copy.audio.pause}</span>
+                      <span>{ui.radio.pause}</span>
                     </>
                   ) : (
                     <>
                       <Play className="h-4 w-4 fill-current" />
-                      <span>{copy.audio.playAll}</span>
+                      <span>{ui.radio.playAll}</span>
                     </>
                   )}
                 </button>
@@ -196,7 +194,7 @@ export function RadioTab({ book }: { book: Book }) {
                   type="button"
                   onClick={handleStop}
                   className="toem-btn p-2.5 cursor-pointer"
-                  aria-label={copy.audio.stop}
+                  aria-label={ui.radio.stop}
                 >
                   <Square className="h-4 w-4 fill-current" />
                 </button>
@@ -207,12 +205,12 @@ export function RadioTab({ book }: { book: Book }) {
               <CassetteReel spinning={isPlaying} />
               <div className="font-toem-mono rounded-lg border-2 border-[#121212] bg-white px-4 py-2 text-center">
                 <p className="text-[10px] font-bold uppercase text-[#6b6b66]">
-                  {isPlaying ? "● ON AIR" : "STANDBY"}
+                  {isPlaying ? ui.radio.onAir : ui.radio.standby}
                 </p>
                 <p className="text-[13px] font-bold text-[#121212]">
                   {activeIdx >= 0
                     ? `${lang === "ta" ? segments[activeIdx].nameTa : segments[activeIdx].nameEn} (${activeIdx + 1}/${segments.length})`
-                    : `${segments.length} TRACKS`}
+                    : `${segments.length} ${ui.radio.tracksLabel}`}
                 </p>
               </div>
               <CassetteReel spinning={isPlaying} />
@@ -221,7 +219,7 @@ export function RadioTab({ book }: { book: Book }) {
 
           <div className="space-y-3">
             <h4 className="font-toem-mono text-[11px] font-bold uppercase tracking-widest text-[#6b6b66]">
-              {copy.audio.transcriptTitle}
+              {ui.radio.transcriptTitle}
             </h4>
             {segments.map((seg, idx) => {
               const isKavin = seg.speaker === "rohan";

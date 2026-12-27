@@ -498,7 +498,7 @@ export async function transcribeWithSaaras(params: {
 
 export async function synthesizeWithBulbul(params: {
   text: string;
-  languageCode?: "ta-IN" | "en-IN";
+  languageCode?: "ta-IN" | "en-IN" | "kn-IN" | "te-IN" | "hi-IN";
   speaker?: string;
   pace?: number;
 }): Promise<{ audioBase64: string; mimeType: string }> {

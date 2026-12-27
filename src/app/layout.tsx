@@ -1,5 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Baloo_Thambi_2, Fredoka, Space_Mono, Noto_Sans_Tamil } from "next/font/google";
+import {
+  Baloo_Thambi_2,
+  Fredoka,
+  Space_Mono,
+  Noto_Sans_Tamil,
+  Noto_Sans_Kannada,
+  Noto_Sans_Telugu,
+  Noto_Sans_Devanagari,
+} from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/components/LanguageContext";
 import { AuthProvider } from "@/components/AuthProvider";
@@ -35,6 +43,24 @@ const spaceMono = Space_Mono({
   variable: "--font-toem-mono",
 });
 
+const notoKannada = Noto_Sans_Kannada({
+  subsets: ["kannada"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-toem-kannada",
+});
+
+const notoTelugu = Noto_Sans_Telugu({
+  subsets: ["telugu"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-toem-telugu",
+});
+
+const notoDevanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-toem-devanagari",
+});
+
 export const metadata: Metadata = {
   title: "SHUTTERLOG — Story Camp",
   description:
@@ -67,7 +93,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fredoka.variable} ${balooThambi.variable} ${notoTamil.variable} ${spaceMono.variable}`}
+      className={`${fredoka.variable} ${balooThambi.variable} ${notoTamil.variable} ${notoKannada.variable} ${notoTelugu.variable} ${notoDevanagari.variable} ${spaceMono.variable}`}
     >
       <body className="min-h-screen antialiased">
         <AuthProvider>

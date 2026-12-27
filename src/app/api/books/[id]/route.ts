@@ -4,19 +4,26 @@ import { getCurrentUserId } from "@/lib/auth";
 import type { Book, BookChunk } from "@/lib/types";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET(
   _req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await context.params;
-  const userId = await getCurrentUserId();
-  const book = await getBookById(id, userId);
-  if (!book) {
-    return NextResponse.json({ error: "Book not found" }, { status: 404 });
+  try {
+    const { id } = await context.params;
+    const userId = await getCurrentUserId();
+    const book = await getBookById(id, userId);
+    if (!book) {
+      return NextResponse.json({ error: "Book not found" }, { status: 404 });
+    }
+    const qaHistory = await getBookQA(id);
+    return NextResponse.json({ book, qaHistory });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Database error";
+    console.error("[GET /api/books/[id]] error:", err);
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
-  const qaHistory = await getBookQA(id);
-  return NextResponse.json({ book, qaHistory });
 }
 
 export async function PATCH(
@@ -47,11 +54,17 @@ export async function DELETE(
   _req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await context.params;
-  const userId = await getCurrentUserId();
-  const deleted = await deleteBook(id, userId);
-  if (!deleted) {
-    return NextResponse.json({ error: "Book not found" }, { status: 404 });
+  try {
+    const { id } = await context.params;
+    const userId = await getCurrentUserId();
+    const deleted = await deleteBook(id, userId);
+    if (!deleted) {
+      return NextResponse.json({ error: "Book not found" }, { status: 404 });
+    }
+    return NextResponse.json({ deleted: true });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Database error";
+    console.error("[DELETE /api/books/[id]] error:", err);
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
-  return NextResponse.json({ deleted: true });
 }

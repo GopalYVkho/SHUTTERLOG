@@ -7,6 +7,8 @@ import { useSession } from "next-auth/react";
 import { AlertCircle, ArrowLeft, Loader2, UploadCloud } from "lucide-react";
 import { MultiPagePicker, type QueuedFile } from "@/components/MultiPagePicker";
 import { useToast } from "@/components/ToastContext";
+import { useLanguage } from "@/components/LanguageContext";
+import { fmt } from "@/lib/i18n";
 import { saveClientBook, setClientScope } from "@/lib/clientStore";
 import { MODEL_LIMITS } from "@/lib/validation";
 import type { Book, BookChunk } from "@/lib/types";
@@ -14,6 +16,7 @@ import type { Book, BookChunk } from "@/lib/types";
 export default function UploadPage() {
   const router = useRouter();
   const { data: session } = useSession();
+  const { ui } = useLanguage();
   const toast = useToast();
 
   const [items, setItems] = useState<QueuedFile[]>([]);
@@ -36,7 +39,7 @@ export default function UploadPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (items.length === 0) {
-      setError("Please select at least one PDF or page screenshot first.");
+      setError(ui.upload.selectFileError);
       return;
     }
 
@@ -53,7 +56,11 @@ export default function UploadPage() {
       for (let i = 0; i < items.length; i++) {
         const current = items[i];
         setProgressText(
-          `Processing ${i + 1} of ${items.length}: ${current.file.name}`
+          fmt(ui.upload.processing, {
+            current: i + 1,
+            total: items.length,
+            name: current.file.name,
+          })
         );
         setProgressPct(Math.round((i / items.length) * 100));
 
@@ -89,7 +96,7 @@ export default function UploadPage() {
         );
       }
 
-      setProgressText("Saving your book...");
+      setProgressText(ui.upload.savingBook);
       setProgressPct(100);
 
       const finalTitle =
@@ -138,9 +145,14 @@ export default function UploadPage() {
       saveClientBook(savedBook);
 
       if (failedFiles.length > 0) {
-        toast.error(`Skipped: ${failedFiles.join("; ")}`);
+        toast.error(`${ui.upload.skippedPrefix}: ${failedFiles.join("; ")}`);
       } else {
-        toast.success(`Saved "${savedBook.title}" (${savedBook.pageCount} page${savedBook.pageCount === 1 ? "" : "s"})!`);
+        toast.success(
+          fmt(ui.upload.savedBookToast, {
+            title: savedBook.title,
+            count: savedBook.pageCount,
+          })
+        );
       }
 
       router.push(`/book/${savedBook.id}?tab=album`);
@@ -158,19 +170,19 @@ export default function UploadPage() {
         <Link
           href="/"
           className="toem-btn inline-flex h-9 w-9 shrink-0 items-center justify-center"
-          aria-label="Back to Camp"
+          aria-label={ui.common.backToCamp}
         >
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <div>
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-            MAGIC PAGE READER
+            {ui.upload.eyebrow}
           </p>
           <h1 className="font-toem-display text-[28px] font-bold leading-tight text-[#121212]">
-            Add a New Book!
+            {ui.upload.title}
           </h1>
           <p className="text-[13px] text-[#555550]">
-            Take photos of your book pages and drop them here. You can put them in order too!
+            {ui.upload.subtitle}
           </p>
         </div>
       </div>
@@ -189,7 +201,7 @@ export default function UploadPage() {
               htmlFor="book-title"
               className="font-toem-mono mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-[#121212]"
             >
-              Book Title
+              {ui.upload.bookTitleLabel}
             </label>
             <input
               id="book-title"
@@ -198,7 +210,7 @@ export default function UploadPage() {
               value={title}
               disabled={uploading}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g., My Story Book"
+              placeholder={ui.upload.bookTitlePlaceholder}
               className="toem-input w-full px-3.5 py-2.5 text-[14px]"
             />
           </div>
@@ -208,7 +220,7 @@ export default function UploadPage() {
               htmlFor="doc-lang"
               className="font-toem-mono mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-[#121212]"
             >
-              Book Language
+              {ui.upload.docLangLabel}
             </label>
             <select
               id="doc-lang"
@@ -256,15 +268,15 @@ export default function UploadPage() {
           {uploading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Reading your pages...</span>
+              <span>{ui.upload.readingPages}</span>
             </>
           ) : (
             <>
               <UploadCloud className="h-4 w-4" />
               <span>
                 {items.length > 1
-                  ? `Read My ${items.length} Pages!`
-                  : "Read My Pages!"}
+                  ? fmt(ui.upload.readNPagesBtn, { count: items.length })
+                  : ui.upload.readPagesBtn}
               </span>
             </>
           )}

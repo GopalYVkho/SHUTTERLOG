@@ -28,7 +28,7 @@ function NotebookContent() {
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
   const { data: session, status: sessionStatus } = useSession();
-  const { lang } = useLanguage();
+  const { ui } = useLanguage();
 
   const initialTabParam = searchParams.get("tab");
   const initialTab: TabId =
@@ -91,7 +91,7 @@ function NotebookContent() {
     return (
       <div className="toem-card flex items-center justify-center gap-2 p-12 font-toem-mono text-[13px] font-bold">
         <Loader2 className="h-4 w-4 animate-spin" />
-        OPENING YOUR BOOK...
+        {ui.book.opening}
       </div>
     );
   }
@@ -100,22 +100,22 @@ function NotebookContent() {
     return (
       <div className="toem-card p-10 text-center space-y-4">
         <p className="font-toem-display text-[22px] font-bold">
-          Oops! We couldn&apos;t find this book.
+          {ui.book.notFound}
         </p>
         <Link href="/" className="toem-btn-ink inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-bold">
           <ArrowLeft className="h-4 w-4" />
-          <span>Back to Camp</span>
+          <span>{ui.common.backToCamp}</span>
         </Link>
       </div>
     );
   }
 
   const tabs: { id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: "album", label: "Pages", icon: ImageIcon },
-    { id: "snap", label: "Ask Me!", icon: Camera },
-    { id: "chat", label: "Chat Friend", icon: MessageCircle },
-    { id: "quests", label: "Fun Quiz", icon: CheckSquare },
-    { id: "radio", label: "Story Radio", icon: Headphones },
+    { id: "album", label: ui.book.tabs.album, icon: ImageIcon },
+    { id: "snap", label: ui.book.tabs.snap, icon: Camera },
+    { id: "chat", label: ui.book.tabs.chat, icon: MessageCircle },
+    { id: "quests", label: ui.book.tabs.quests, icon: CheckSquare },
+    { id: "radio", label: ui.book.tabs.radio, icon: Headphones },
   ];
 
   return (
@@ -127,13 +127,13 @@ function NotebookContent() {
             <Link
               href="/"
               className="toem-btn inline-flex h-9 w-9 shrink-0 items-center justify-center p-0"
-              aria-label="Back to Camp"
+              aria-label={ui.common.backToCamp}
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
             <div className="min-w-0">
               <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-                MY BOOK · {book.pageCount} {book.pageCount === 1 ? "PAGE" : "PAGES"}
+                {ui.book.myBookLabel} · {book.pageCount} {book.pageCount === 1 ? ui.common.pageUpper : ui.common.pagesUpper}
               </p>
               <h1 className="font-toem-display truncate text-[22px] font-bold leading-tight text-[#121212] sm:text-[26px]">
                 {book.title}

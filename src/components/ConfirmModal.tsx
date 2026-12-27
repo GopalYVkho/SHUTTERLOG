@@ -3,12 +3,14 @@
 import React, { useEffect } from "react";
 import { Trash2, X } from "lucide-react";
 
+import { useLanguage } from "./LanguageContext";
+
 export function ConfirmModal({
   open,
   title,
   message,
-  confirmLabel = "Delete",
-  cancelLabel = "Cancel",
+  confirmLabel,
+  cancelLabel,
   onConfirm,
   onCancel,
 }: {
@@ -20,6 +22,9 @@ export function ConfirmModal({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const { ui } = useLanguage();
+  const okText = confirmLabel ?? ui.common.delete;
+  const cancelText = cancelLabel ?? ui.common.cancel;
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -46,7 +51,7 @@ export function ConfirmModal({
         <button
           type="button"
           onClick={onCancel}
-          aria-label="Close"
+          aria-label={ui.common.close}
           className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#121212] bg-white text-[#121212] hover:bg-[#121212] hover:text-white transition cursor-pointer"
         >
           <X className="h-4 w-4" />
@@ -72,14 +77,14 @@ export function ConfirmModal({
             onClick={onCancel}
             className="toem-btn flex-1 py-2.5 text-[13px] font-bold cursor-pointer"
           >
-            {cancelLabel}
+            {cancelText}
           </button>
           <button
             type="button"
             onClick={onConfirm}
             className="flex-1 rounded-full border-[2.5px] border-[#dc2626] bg-[#dc2626] py-2.5 text-[13px] font-bold text-white shadow-[3px_3px_0_#121212] transition hover:bg-[#b91c1c] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none cursor-pointer"
           >
-            {confirmLabel}
+            {okText}
           </button>
         </div>
       </div>

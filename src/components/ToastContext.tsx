@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Check, Info, X } from "lucide-react";
+import { useLanguage } from "./LanguageContext";
 
 type ToastKind = "error" | "success" | "info";
 
@@ -45,6 +46,7 @@ function splitToastMessage(raw: string): { subject: string | null; body: string 
  * 100% CSP-safe: zero external libs, zero runtime <style> tags, zero inline style attributes.
  */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const { ui } = useLanguage();
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const nextIdRef = useRef(1);
 
@@ -139,7 +141,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                             : "bg-[#121212] text-white"
                       }`}
                     >
-                      {isError ? "OOPS!" : isSuccess ? "YAY!" : "HEY!"}
+                      {isError ? ui.toast.oops : isSuccess ? ui.toast.yay : ui.toast.hey}
                     </span>
                     {subject && (
                       <span
@@ -173,7 +175,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={() => dismiss(t.id)}
-                  aria-label="Close notification"
+                  aria-label={ui.toast.close}
                   className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition cursor-pointer ${
                     isSuccess
                       ? "border-white/40 text-white hover:bg-white hover:text-[#121212]"

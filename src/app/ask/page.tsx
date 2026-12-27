@@ -15,7 +15,6 @@ import {
   UploadCloud,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
-import { t } from "@/lib/i18n";
 import { normalizeForMatch } from "@/lib/chunker";
 import type { Book, Citation, QAEntry } from "@/lib/types";
 
@@ -43,8 +42,7 @@ function lineMatchesSnippet(line: string, snippet: string): boolean {
 }
 
 function AskContent() {
-  const { lang } = useLanguage();
-  const copy = t(lang);
+  const { lang, voiceLang, ui: copy } = useLanguage();
   const searchParams = useSearchParams();
   const initialBookId = searchParams.get("bookId") || "";
   const initialQuery = searchParams.get("q") || "";
@@ -134,7 +132,7 @@ function AskContent() {
         body: JSON.stringify({
           bookId: selectedBookId,
           question: q,
-          responseLang: lang,
+          responseLang: voiceLang,
         }),
       });
       const data = (await res.json()) as { entry?: QAEntry; error?: string };
@@ -183,7 +181,7 @@ function AskContent() {
         try {
           const form = new FormData();
           form.append("file", blob, "question.webm");
-          form.append("languageCode", lang === "ta" ? "ta-IN" : "en-IN");
+          form.append("languageCode", voiceLang);
 
           const res = await fetch("/api/sarvam/stt", {
             method: "POST",

@@ -2,6 +2,7 @@
 
 import React, { useEffect } from "react";
 import { Flame, Sparkles, Zap } from "lucide-react";
+import { useLanguage } from "@/components/LanguageContext";
 
 export interface CelebrationPayload {
   id: number;
@@ -38,6 +39,7 @@ export function CelebrationBurst({
   payload: CelebrationPayload | null;
   onDone: () => void;
 }) {
+  const { ui } = useLanguage();
   useEffect(() => {
     if (!payload) return;
     const ms = payload.streakExtended || payload.allDone ? 2500 : 1650;
@@ -89,10 +91,10 @@ export function CelebrationBurst({
               <Flame className="anim-flame h-11 w-11 fill-white text-white" />
             </div>
             <span className="anim-stamp-slam toem-stamp toem-stamp-red mt-4 inline-flex">
-              SUPER STREAK!
+              {ui.quests.superStreak}
             </span>
             <p className="font-toem-display mt-2 text-[44px] font-bold leading-none text-[#121212]">
-              {payload.newStreak} {payload.lang === "ta" ? "நாள்" : "DAY"}
+              {payload.newStreak} {ui.quests.dayWord}
             </p>
             <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border-2 border-[#121212] bg-[#f4f4ee] px-4 py-1 font-toem-mono text-[13px] font-bold">
               <Zap className="h-4 w-4 fill-[#121212]" />+{payload.xpAdded} XP
@@ -111,7 +113,7 @@ export function CelebrationBurst({
               +{payload.xpAdded} XP
             </p>
             <span className="anim-stamp-slam toem-stamp mt-3 inline-flex">
-              {payload.allDone ? "YOU DID ALL 3! ★" : "YAY! NICE JOB! ★"}
+              {payload.allDone ? ui.quests.youDidAll3 : ui.quests.yayNice}
             </span>
           </>
         )}

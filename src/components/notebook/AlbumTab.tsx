@@ -6,6 +6,8 @@ import { AlertCircle, Loader2, Plus, Trash2, UploadCloud, X } from "lucide-react
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { MultiPagePicker, type QueuedFile } from "@/components/MultiPagePicker";
 import { useToast } from "@/components/ToastContext";
+import { useLanguage } from "@/components/LanguageContext";
+import { fmt } from "@/lib/i18n";
 import { deleteClientBook, saveClientBook } from "@/lib/clientStore";
 import type { Book, BookChunk } from "@/lib/types";
 
@@ -19,6 +21,7 @@ export function AlbumTab({
   onBookUpdate?: (updated: Book) => void;
 }) {
   const router = useRouter();
+  const { ui } = useLanguage();
   const toast = useToast();
 
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -36,7 +39,7 @@ export function AlbumTab({
     setConfirmOpen(false);
     deleteClientBook(book.id);
     await fetch(`/api/books/${book.id}`, { method: "DELETE" }).catch(() => {});
-    toast.success(`Removed "${book.title}"!`);
+    toast.success(fmt(ui.home.removedBookToast, { title: book.title }));
     router.push("/");
   };
 
@@ -71,7 +74,7 @@ export function AlbumTab({
       return;
     }
     await persistUpdatedChunks(remaining);
-    toast.success("Page removed!");
+    toast.success(ui.album.pageRemoved);
   };
 
   const handleAppendPages = async () => {
@@ -87,7 +90,11 @@ export function AlbumTab({
       for (let i = 0; i < newItems.length; i++) {
         const current = newItems[i];
         setProgressText(
-          `Processing ${i + 1} of ${newItems.length}: ${current.file.name}`
+          fmt(ui.upload.processing, {
+            current: i + 1,
+            total: newItems.length,
+            name: current.file.name,
+          })
         );
         setProgressPct(Math.round((i / newItems.length) * 100));
 
@@ -144,20 +151,20 @@ export function AlbumTab({
     <div className="space-y-6">
       <ConfirmModal
         open={confirmOpen}
-        title="Remove This Book?"
-        message={`Bye-bye "${book.title}"? All its pages, chats, and quiz stars will go away.`}
-        confirmLabel="Yes, Remove"
-        cancelLabel="Keep It"
+        title={ui.home.removeBookTitle}
+        message={fmt(ui.home.removeBookMsg, { title: book.title })}
+        confirmLabel={ui.common.yesRemove}
+        cancelLabel={ui.common.keepIt}
         onConfirm={handleDeleteNotebook}
         onCancel={() => setConfirmOpen(false)}
       />
 
       <ConfirmModal
         open={Boolean(deletePageId)}
-        title={`Remove Page ${targetPageNum ?? ""}?`}
-        message="This page will go away and the other pages will stay in order."
-        confirmLabel="Remove It"
-        cancelLabel="Keep It"
+        title={fmt(ui.album.removePageTitle, { page: targetPageNum ?? "" })}
+        message={ui.album.removePageMsg}
+        confirmLabel={ui.album.removeIt}
+        cancelLabel={ui.common.keepIt}
         onConfirm={handleDeletePage}
         onCancel={() => setDeletePageId(null)}
       />
@@ -166,13 +173,13 @@ export function AlbumTab({
       <div className="toem-card flex flex-wrap items-center justify-between gap-4 p-5">
         <div>
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-            MY BOOK PAGES
+            {ui.album.eyebrow}
           </p>
           <h2 className="font-toem-display text-[22px] font-bold text-[#121212]">
             {book.title}
           </h2>
           <p className="font-toem-mono mt-0.5 text-[11px] font-bold text-[#6b6b66]">
-            {book.pageCount} {book.pageCount === 1 ? "PAGE" : "PAGES"}
+            {book.pageCount} {book.pageCount === 1 ? ui.common.pageUpper : ui.common.pagesUpper}
           </p>
         </div>
 
@@ -186,7 +193,7 @@ export function AlbumTab({
             className="toem-btn-ink inline-flex items-center gap-1.5 px-4 py-2 text-[12.5px] font-bold cursor-pointer"
           >
             {showAdder ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-            <span>{showAdder ? "Close" : "Add Pages"}</span>
+            <span>{showAdder ? ui.album.close : ui.album.addPages}</span>
           </button>
 
           <button
@@ -195,7 +202,7 @@ export function AlbumTab({
             className="inline-flex items-center gap-1.5 rounded-full border-[2.5px] border-[#dc2626] bg-[#fff5f5] px-4 py-2 text-[12.5px] font-bold text-[#dc2626] hover:bg-[#dc2626] hover:text-white transition cursor-pointer"
           >
             <Trash2 className="h-4 w-4" />
-            <span>Remove Book</span>
+            <span>{ui.album.removeBook}</span>
           </button>
         </div>
       </div>
@@ -205,13 +212,13 @@ export function AlbumTab({
         <div className="toem-card p-5 space-y-4">
           <div>
             <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-              ADD TO &ldquo;{book.title.toUpperCase()}&rdquo;
+              {ui.album.addMoreEyebrow} &ldquo;{book.title.toUpperCase()}&rdquo;
             </p>
             <h3 className="font-toem-display text-[20px] font-bold text-[#121212]">
-              Add More Book Photos!
+              {ui.album.addMoreTitle}
             </h3>
             <p className="text-[12.5px] text-[#555550]">
-              New photos will start at Page {String(book.chunks.length + 1).padStart(2, "0")}.
+              {fmt(ui.album.addMoreSub, { page: String(book.chunks.length + 1).padStart(2, "0") })}
             </p>
           </div>
 
@@ -247,7 +254,7 @@ export function AlbumTab({
               }}
               className="toem-btn px-4 py-2 text-[12.5px] font-bold cursor-pointer disabled:opacity-50"
             >
-              Cancel
+              {ui.common.cancel}
             </button>
             <button
               type="button"
@@ -258,15 +265,15 @@ export function AlbumTab({
               {appending ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Extracting...</span>
+                  <span>{ui.album.extracting}</span>
                 </>
               ) : (
                 <>
                   <UploadCloud className="h-4 w-4" />
                   <span>
                     {newItems.length > 1
-                      ? `Extract & Add ${newItems.length} Pages`
-                      : "Extract & Add Page"}
+                      ? fmt(ui.album.extractAddMany, { count: newItems.length })
+                      : ui.album.extractAddOne}
                   </span>
                 </>
               )}
@@ -295,11 +302,11 @@ export function AlbumTab({
             <div className="rounded-[3px] border-2 border-[#121212] bg-[#fafaf7] p-4">
               <div className="flex items-center justify-between gap-2 border-b-2 border-dashed border-[#d4d4cc] pb-2">
                 <span className="font-toem-mono rounded bg-[#121212] px-2.5 py-0.5 text-[10px] font-bold text-white">
-                  PAGE {String(chunk.pageNumber).padStart(2, "0")}
+                  {ui.common.pageUpper} {String(chunk.pageNumber).padStart(2, "0")}
                 </span>
                 <div className="flex items-center gap-2">
                   <span className="font-toem-mono text-[10px] font-bold text-[#6b6b66]">
-                    {chunk.lines.length} LINES
+                    {chunk.lines.length} {ui.common.linesUpper}
                   </span>
                   {book.chunks.length > 1 && (
                     <button

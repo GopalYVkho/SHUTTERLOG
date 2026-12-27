@@ -9,13 +9,15 @@ USE shutterlog;
 
 CREATE TABLE IF NOT EXISTS books (
   id VARCHAR(64) PRIMARY KEY,
+  user_id VARCHAR(128) NOT NULL DEFAULT 'guest',
   title VARCHAR(255) NOT NULL,
   filename VARCHAR(255) NOT NULL,
   mime_type VARCHAR(100) NOT NULL,
   language VARCHAR(16) NOT NULL DEFAULT 'ta-IN',
   page_count INT NOT NULL DEFAULT 0,
   job_id VARCHAR(128) NULL,
-  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  KEY idx_books_user (user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS book_chunks (
@@ -89,7 +91,7 @@ CREATE TABLE IF NOT EXISTS progress (
 INSERT IGNORE INTO progress (id) VALUES (1);
 
 CREATE TABLE IF NOT EXISTS reminder_cache (
-  reminder_date VARCHAR(10) PRIMARY KEY,
+  reminder_date VARCHAR(32) PRIMARY KEY,
   message_ta TEXT NOT NULL,
   message_en TEXT NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

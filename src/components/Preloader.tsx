@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Camera } from "lucide-react";
+import { useLanguage } from "./LanguageContext";
 import { BuddyMascot } from "./ToemArtwork";
 
 const PRELOADER_KEY = "shutterlog-preloader-seen";
@@ -11,6 +12,7 @@ const PRELOADER_KEY = "shutterlog-preloader-seen";
  * Plays once per browser session (~1s) with pure CSS animations (100% CSP-safe).
  */
 export function Preloader() {
+  const { ui } = useLanguage();
   const [phase, setPhase] = useState<"hidden" | "show" | "fade">("hidden");
 
   useEffect(() => {
@@ -55,7 +57,7 @@ export function Preloader() {
         </div>
 
         <p className="font-toem-mono mt-1 text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-          SNAPPING YOUR STORY CAMP...
+          {ui.preloader.caption}
         </p>
 
         {/* Pure CSS halftone loading bar */}

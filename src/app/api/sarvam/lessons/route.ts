@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { getBookById, getTodayLessons, saveTodayLessons } from "@/lib/storage";
 import { getTodayIST } from "@/lib/date";
+import { getLanguageMeta, normalizeVoiceLang } from "@/lib/languages";
 import { callSarvamChat, extractJsonFromText, handleRouteError } from "@/lib/sarvam";
 import type { Book, DailyLesson } from "@/lib/types";
 
@@ -32,10 +33,13 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       bookId?: string;
       force?: boolean;
+      voiceLang?: string;
       bookSnapshot?: Book;
     };
     const bookId = String(body.bookId || "").trim();
     const force = Boolean(body.force);
+    const voiceLang = normalizeVoiceLang(body.voiceLang);
+    const meta = getLanguageMeta(voiceLang);
 
     if (!bookId) {
       return NextResponse.json({ error: "bookId thevai (bookId is required)." }, { status: 400 });
@@ -65,20 +69,20 @@ export async function POST(request: Request) {
 
     const prompt = `Create EXACTLY 3 short Duolingo-style micro-lessons based ONLY on the book pages below.
 Each lesson must teach ONE clear idea from the book and include ONE short open-ended quiz question whose answer is explicitly stated in the text.
-Write natural, friendly Tamil for *Ta fields and simple English for *En fields.
+Write ${meta.promptName} (${meta.label}, native script) for ALL *Ta fields (even if the field name ends in Ta, write in ${meta.label}!) and simple English for *En fields.
 Output ONLY valid JSON matching this exact shape (no markdown, no explanation):
 {
   "lessons": [
     {
-      "titleTa": "string (short title in Tamil)",
+      "titleTa": "string (short title in ${meta.label})",
       "titleEn": "string (short title in English)",
-      "summaryTa": "string (2 short, easy sentences in Tamil)",
+      "summaryTa": "string (2 short, easy sentences in ${meta.label})",
       "summaryEn": "string (2 short, easy sentences in English)",
       "pageNumber": number,
-      "quizQuestionTa": "string (clear question in Tamil)",
+      "quizQuestionTa": "string (clear question in ${meta.label})",
       "quizQuestionEn": "string (clear question in English)",
-      "expectedAnswerKey": "string (concise factual answer key in English/Tamil)",
-      "hintTa": "string (1 short helpful hint in Tamil without giving the full answer)"
+      "expectedAnswerKey": "string (concise factual answer key in English/${meta.label})",
+      "hintTa": "string (1 short helpful hint in ${meta.label} without giving the full answer)"
     }
   ]
 }`;

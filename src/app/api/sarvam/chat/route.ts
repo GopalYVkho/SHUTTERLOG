@@ -10,6 +10,7 @@ import {
 import { getCurrentUserId } from "@/lib/auth";
 import { selectRelevantChunks } from "@/lib/chunker";
 import { callSarvamChat, handleRouteError } from "@/lib/sarvam";
+import { getLanguageMeta, normalizeVoiceLang } from "@/lib/languages";
 import { MODEL_LIMITS, validateTextLength } from "@/lib/validation";
 import type { Book, ChatTurnEntry } from "@/lib/types";
 
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       bookId?: string;
       message?: string;
-      responseLang?: "ta" | "en";
+      responseLang?: string;
       bookSnapshot?: Book;
       historySnapshot?: ChatTurnEntry[];
     };
@@ -51,7 +52,8 @@ export async function POST(request: Request) {
       "Message",
       MODEL_LIMITS.chat.maxMessageChars
     );
-    const responseLang = body.responseLang === "ta" ? "ta" : "en";
+    const voiceLang = normalizeVoiceLang(body.responseLang);
+    const langMeta = getLanguageMeta(voiceLang);
 
     if (!bookId) {
       return NextResponse.json({ error: "bookId is required." }, { status: 400 });
@@ -90,7 +92,7 @@ export async function POST(request: Request) {
     const systemPrompt = `You are SHUTTERLOG Buddy, a warm, encouraging co-reader & study partner discussing the book "${book.title}" with the user.
 STYLE:
 - Talk naturally like a smart reading friend over coffee — concise (2-5 short sentences), engaging, conversational.
-- Reply in ${responseLang === "en" ? "simple, friendly English" : "natural, warm spoken Tamil (light English terms OK if helpful)"}.
+- Reply in ${langMeta.promptName} (${langMeta.label}, native script).
 - Mention the page number (e.g., "பக்கம் 1-ல") when referring to specific facts from the book.
 - Strictly stick to facts inside the uploaded pages below. If the user asks something NOT in the book, warmly say it's not in these pages and don't invent facts.
 - Occasionally ask a playful short follow-up question to keep the reading discussion lively.

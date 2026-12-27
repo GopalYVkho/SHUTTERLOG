@@ -3,6 +3,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Camera, FileText, Plus, X } from "lucide-react";
 import { useToast } from "@/components/ToastContext";
+import { useLanguage } from "@/components/LanguageContext";
+import { fmt } from "@/lib/i18n";
 import { DOC_ACCEPT_ATTR, MODEL_LIMITS, validateDocFile } from "@/lib/validation";
 
 export interface QueuedFile {
@@ -34,6 +36,7 @@ export function MultiPagePicker({
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [dragActive, setDragActive] = useState(false);
+  const { ui } = useLanguage();
   const toast = useToast();
 
   const prevUrlsRef = useRef<Set<string>>(new Set());
@@ -63,15 +66,13 @@ export function MultiPagePicker({
 
     for (const file of Array.from(files)) {
       if (accepted.length >= remainingSlots) {
-        warnings.push(
-          `Limit reached: max ${maxTotalPages} files per batch (Sarvam Vision limit).`
-        );
+        warnings.push(fmt(ui.upload.limitReached, { max: maxTotalPages }));
         break;
       }
 
       const key = `${file.name}::${file.size}::${file.lastModified}`;
       if (existingKeys.has(key)) {
-        warnings.push(`${file.name}: Already added!`);
+        warnings.push(`${file.name}: ${ui.upload.alreadyAdded}`);
         continue;
       }
 
@@ -155,10 +156,10 @@ export function MultiPagePicker({
           <div className="rounded-2xl border-[2.5px] border-[#121212] bg-white px-6 py-5 shadow-[3px_3px_0_#121212]">
             <Camera className="mx-auto h-9 w-9 text-[#121212]" />
             <p className="mt-2.5 text-[15px] font-bold text-[#121212]">
-              Drop your book photos here!
+              {ui.upload.dropTitle}
             </p>
             <p className="mt-1 text-[12px] text-[#6b6b66]">
-              PDF, JPG, PNG, or TIFF only · max 1 MB each · up to {maxTotalPages} pages
+              {fmt(ui.upload.dropSub, { max: maxTotalPages })}
             </p>
           </div>
         </div>
@@ -180,7 +181,7 @@ export function MultiPagePicker({
         >
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <span className="font-toem-mono text-[11px] font-bold uppercase text-[#121212]">
-              {items.length}/{maxTotalPages} {items.length === 1 ? "PAGE" : "PAGES"} READY · USE ARROWS TO SORT
+              {items.length}/{maxTotalPages} {items.length === 1 ? ui.common.pageUpper : ui.common.pagesUpper} · {ui.upload.pagesReady}
             </span>
             <button
               type="button"
@@ -189,7 +190,7 @@ export function MultiPagePicker({
               className="toem-btn inline-flex items-center gap-1 px-3 py-1 text-[11.5px] font-bold cursor-pointer disabled:opacity-50"
             >
               <Plus className="h-3.5 w-3.5" />
-              <span>{atMax ? "Max Reached" : "Add More Pages"}</span>
+              <span>{atMax ? ui.common.maxReached : ui.upload.addMorePages}</span>
             </button>
           </div>
 

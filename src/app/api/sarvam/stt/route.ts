@@ -11,7 +11,13 @@ export async function POST(request: Request) {
     const file = formData.get("file");
     const rawLang = String(formData.get("languageCode") || "unknown");
     const languageCode =
-      rawLang === "ta-IN" || rawLang === "en-IN" ? rawLang : "unknown";
+      rawLang === "ta-IN" ||
+      rawLang === "en-IN" ||
+      rawLang === "kn-IN" ||
+      rawLang === "te-IN" ||
+      rawLang === "hi-IN"
+        ? rawLang
+        : "unknown";
 
     if (!(file instanceof File)) {
       return NextResponse.json({ error: "No audio file provided." }, { status: 400 });
