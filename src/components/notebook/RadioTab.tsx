@@ -107,7 +107,7 @@ export function RadioTab({ book }: { book: Book }) {
 
   return (
     <div className="space-y-6">
-      <div className="toem-card flex flex-wrap items-center justify-between gap-4 p-5">
+      <div className="toem-card flex flex-wrap items-center justify-between gap-3 p-4 sm:gap-4 sm:p-5">
         <div>
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
             {ui.radio.eyebrow}
@@ -161,7 +161,7 @@ export function RadioTab({ book }: { book: Book }) {
         </div>
       ) : (
         <div className="space-y-6">
-          <div className="toem-card p-6 space-y-5">
+          <div className="toem-card p-4 space-y-4 sm:p-6 sm:space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-dashed border-[#121212] pb-4">
               <div>
                 <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
@@ -201,13 +201,13 @@ export function RadioTab({ book }: { book: Book }) {
               </div>
             </div>
 
-            <div className="toem-halftone flex items-center justify-center gap-6 rounded-2xl border-[2.5px] border-[#121212] py-5 px-4 sm:gap-12">
+            <div className="toem-halftone flex items-center justify-center gap-3 rounded-2xl border-[2.5px] border-[#121212] px-2.5 py-4 sm:gap-12 sm:px-4 sm:py-5">
               <CassetteReel spinning={isPlaying} />
-              <div className="font-toem-mono rounded-lg border-2 border-[#121212] bg-white px-4 py-2 text-center">
-                <p className="text-[10px] font-bold uppercase text-[#6b6b66]">
+              <div className="font-toem-mono min-w-0 rounded-lg border-2 border-[#121212] bg-white px-2.5 py-1.5 text-center sm:px-4 sm:py-2">
+                <p className="text-[9.5px] font-bold uppercase text-[#6b6b66] sm:text-[10px]">
                   {isPlaying ? ui.radio.onAir : ui.radio.standby}
                 </p>
-                <p className="text-[13px] font-bold text-[#121212]">
+                <p className="truncate text-[11.5px] font-bold text-[#121212] sm:text-[13px]">
                   {activeIdx >= 0
                     ? `${lang === "ta" ? segments[activeIdx].nameTa : segments[activeIdx].nameEn} (${activeIdx + 1}/${segments.length})`
                     : `${segments.length} ${ui.radio.tracksLabel}`}
@@ -232,7 +232,7 @@ export function RadioTab({ book }: { book: Book }) {
                   <button
                     type="button"
                     onClick={() => playSegment(idx)}
-                    className={`flex max-w-[90%] items-start gap-3 rounded-2xl border-[2.5px] border-[#121212] p-4 text-left transition cursor-pointer sm:max-w-[78%] ${
+                    className={`flex max-w-[94%] items-start gap-2.5 rounded-2xl border-[2.5px] border-[#121212] p-3 text-left transition cursor-pointer sm:max-w-[78%] sm:gap-3 sm:p-4 ${
                       isCurrent
                         ? "bg-[#121212] text-white shadow-[4px_4px_0_rgba(18,18,18,0.28)]"
                         : "bg-white text-[#121212] shadow-[3px_3px_0_#121212] hover:-translate-y-0.5"

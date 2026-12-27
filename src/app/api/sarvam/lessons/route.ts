@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { getBookById, getTodayLessons, saveTodayLessons } from "@/lib/storage";
+import { getCurrentUserId } from "@/lib/auth";
 import { getTodayIST } from "@/lib/date";
 import { getLanguageMeta, normalizeVoiceLang } from "@/lib/languages";
 import { callSarvamChat, extractJsonFromText, handleRouteError } from "@/lib/sarvam";
@@ -24,6 +25,10 @@ interface GeneratedLessonRaw {
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const bookId = searchParams.get("bookId") || undefined;
+  const userId = await getCurrentUserId();
+  if (userId === "guest") {
+    return NextResponse.json({ lessons: [], date: getTodayIST() });
+  }
   const lessons = await getTodayLessons(bookId);
   return NextResponse.json({ lessons, date: getTodayIST() });
 }
@@ -45,8 +50,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "bookId thevai (bookId is required)." }, { status: 400 });
     }
 
+    const userId = await getCurrentUserId();
+    const isGuest = userId === "guest";
     const book =
-      (await getBookById(bookId)) ??
+      (!isGuest ? await getBookById(bookId, userId) : undefined) ??
       (body.bookSnapshot && Array.isArray(body.bookSnapshot.chunks)
         ? body.bookSnapshot
         : undefined);
@@ -54,7 +61,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Book not found." }, { status: 404 });
     }
 
-    if (!force) {
+    if (!force && !isGuest) {
       const existing = await getTodayLessons(bookId);
       if (existing.length > 0) {
         return NextResponse.json({ lessons: existing, cached: true });
@@ -126,7 +133,9 @@ Output ONLY valid JSON matching this exact shape (no markdown, no explanation):
       completed: false,
     }));
 
-    await saveTodayLessons(book.id, lessons);
+    if (!isGuest) {
+      await saveTodayLessons(book.id, lessons);
+    }
     return NextResponse.json({ lessons, cached: false });
   } catch (err) {
     const { body, status } = handleRouteError(err);

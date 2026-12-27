@@ -136,13 +136,34 @@ export function QuestsTab({ book }: { book: Book }) {
       const updatedLessons = lessons.map((l) => (l.id === lesson.id ? data.lesson! : l));
       setLessons(updatedLessons);
       saveClientLessons(bookId, updatedLessons);
-      if (data.progress) {
-        setProgress(data.progress);
-        saveClientProgress(data.progress);
+      let nextProgress: ProgressState | undefined = data.progress;
+      if (!nextProgress && data.xpAwarded && data.xpAwarded > 0) {
+        const base = progress ?? {
+          xp: 0,
+          streak: 0,
+          pagesReadToday: 0,
+          dailyGoalPages: 5,
+          completedLessonsTotal: 0,
+          audioPlayedCount: 0,
+          lastActiveDate: null,
+        };
+        const today = new Date().toISOString().slice(0, 10);
+        nextProgress = {
+          ...base,
+          xp: base.xp + data.xpAwarded,
+          streak: base.lastActiveDate === today ? base.streak : Math.max(1, base.streak + 1),
+          pagesReadToday: base.pagesReadToday + 1,
+          completedLessonsTotal: base.completedLessonsTotal + 1,
+          lastActiveDate: today,
+        };
+      }
+      if (nextProgress) {
+        setProgress(nextProgress);
+        saveClientProgress(nextProgress);
       }
 
       if (data.xpAwarded && data.xpAwarded > 0) {
-        const newStreak = data.progress?.streak ?? prevStreak;
+        const newStreak = nextProgress?.streak ?? prevStreak;
         const streakExtended = newStreak > prevStreak;
         const newCompletedCount = updatedLessons.filter((l) => l.completed).length;
         const allDone = newCompletedCount === updatedLessons.length && prevCompletedCount < updatedLessons.length;
@@ -192,7 +213,7 @@ export function QuestsTab({ book }: { book: Book }) {
       <CelebrationBurst payload={celebration} onDone={clearCelebration} />
 
       {/* Top HUD Bar */}
-      <div className="toem-card flex flex-wrap items-center justify-between gap-4 p-5">
+      <div className="toem-card flex flex-wrap items-center justify-between gap-3 p-4 sm:gap-4 sm:p-5">
         <div>
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
             {ui.quests.eyebrow}
@@ -295,21 +316,21 @@ export function QuestsTab({ book }: { book: Book }) {
 
           {/* 3D Flip Flashcard with stacked paper depth behind it */}
           {currentLesson && (
-            <div className="relative pb-3 pr-3">
+            <div className="relative pb-2 pr-1.5 sm:pb-3 sm:pr-3">
               {/* Background stacked deck layers */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-3 bottom-0 top-3 rounded-2xl border-[2.5px] border-[#121212] bg-[#e9e9e2]"
+                className="pointer-events-none absolute inset-x-2.5 bottom-0 top-2.5 rounded-2xl border-[2.5px] border-[#121212] bg-[#e9e9e2] sm:inset-x-3 sm:top-3"
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-1.5 bottom-1.5 top-1.5 rounded-2xl border-[2.5px] border-[#121212] bg-[#f4f4ee]"
+                className="pointer-events-none absolute inset-x-1 bottom-1 top-1 rounded-2xl border-[2.5px] border-[#121212] bg-[#f4f4ee] sm:inset-x-1.5 sm:bottom-1.5 sm:top-1.5"
               />
 
               <div className="fc-scene relative">
                 <div className={`fc-card ${flipped ? "is-flipped" : ""}`}>
                   {/* FRONT: Micro-Lesson Note */}
-                  <div className="fc-face toem-card min-h-[340px] flex flex-col justify-between p-6 sm:p-8">
+                  <div className="fc-face toem-card flex min-h-[410px] flex-col justify-between p-4 sm:min-h-[360px] sm:p-8">
                     <div className="space-y-4">
                       <div className="flex items-center justify-between gap-2 border-b-2 border-dashed border-[#121212] pb-3">
                         <span className="font-toem-mono rounded bg-[#121212] px-2.5 py-0.5 text-[10px] font-bold text-white">
@@ -325,11 +346,11 @@ export function QuestsTab({ book }: { book: Book }) {
                         </div>
                       </div>
 
-                      <h3 className="font-toem-display text-[26px] font-bold leading-snug text-[#121212]">
+                      <h3 className="font-toem-display break-words text-[21px] font-bold leading-snug text-[#121212] sm:text-[26px]">
                         {isEnglish ? currentLesson.titleEn : currentLesson.titleTa}
                       </h3>
 
-                      <p className="rounded-xl border-2 border-[#121212] bg-[#fafaf7] p-4 text-[16px] leading-[1.75] text-[#121212]">
+                      <p className="rounded-xl border-2 border-[#121212] bg-[#fafaf7] p-3.5 text-[14.5px] leading-[1.65] text-[#121212] sm:p-4 sm:text-[16px] sm:leading-[1.75]">
                         {isEnglish ? currentLesson.summaryEn : currentLesson.summaryTa}
                       </p>
                     </div>
@@ -350,8 +371,8 @@ export function QuestsTab({ book }: { book: Book }) {
                   </div>
 
                   {/* BACK: Interactive Quiz Card */}
-                  <div className="fc-face fc-back toem-card toem-halftone flex flex-col justify-between p-6 sm:p-8">
-                    <div className="rounded-xl border-2 border-[#121212] bg-white p-5 space-y-3.5">
+                  <div className="fc-face fc-back toem-card toem-halftone flex flex-col justify-between p-3.5 sm:p-8">
+                    <div className="rounded-xl border-2 border-[#121212] bg-white p-3.5 space-y-3 sm:p-5 sm:space-y-3.5">
                       <div className="flex items-center justify-between gap-2 border-b-2 border-dashed border-[#121212] pb-2.5">
                         <span className="font-toem-mono text-[10px] font-bold uppercase text-[#6b6b66]">
                           {ui.quests.quizTimeLabel}
@@ -361,7 +382,7 @@ export function QuestsTab({ book }: { book: Book }) {
                         )}
                       </div>
 
-                      <p className="text-[16px] font-bold leading-snug text-[#121212]">
+                      <p className="break-words text-[14.5px] font-bold leading-snug text-[#121212] sm:text-[16px]">
                         {isEnglish ? currentLesson.quizQuestionEn : currentLesson.quizQuestionTa}
                       </p>
 

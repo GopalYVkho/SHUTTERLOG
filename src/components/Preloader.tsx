@@ -44,7 +44,7 @@ export function Preloader() {
         phase === "fade" ? "pointer-events-none scale-105 opacity-0" : "opacity-100"
       }`}
     >
-      <div className="toem-card toem-viewfinder flex w-[290px] flex-col items-center p-7 text-center shadow-[7px_7px_0_#121212]">
+      <div className="toem-card toem-viewfinder flex w-[calc(100vw-2rem)] max-w-[290px] flex-col items-center p-6 text-center shadow-[5px_5px_0_#121212] sm:p-7 sm:shadow-[7px_7px_0_#121212]">
         <BuddyMascot pose="wave" className="anim-loader-bob h-24 w-24" />
 
         <div className="mt-2 inline-flex items-center gap-2">

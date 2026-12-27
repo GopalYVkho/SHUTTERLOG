@@ -13,6 +13,10 @@ export async function GET(
   try {
     const { id } = await context.params;
     const userId = await getCurrentUserId();
+    // Guest books live purely in browser sessionStorage — never read from shared DB
+    if (userId === "guest") {
+      return NextResponse.json({ error: "Book not found" }, { status: 404 });
+    }
     const book = await getBookById(id, userId);
     if (!book) {
       return NextResponse.json({ error: "Book not found" }, { status: 404 });
@@ -39,7 +43,24 @@ export async function PATCH(
     if (!Array.isArray(body.chunks)) {
       return NextResponse.json({ error: "chunks array required" }, { status: 400 });
     }
-    const updated = await upsertBookChunks(id, body.chunks, body.bookSnapshot);
+
+    const userId = await getCurrentUserId();
+    if (userId === "guest") {
+      const renumbered = body.chunks.map((c, idx) => ({ ...c, pageNumber: idx + 1 }));
+      const base = body.bookSnapshot;
+      if (!base) {
+        return NextResponse.json({ error: "Book not found" }, { status: 404 });
+      }
+      return NextResponse.json({
+        book: { ...base, id, chunks: renumbered, pageCount: renumbered.length },
+      });
+    }
+
+    const owned = await getBookById(id, userId);
+    if (!owned) {
+      return NextResponse.json({ error: "Book not found" }, { status: 404 });
+    }
+    const updated = await upsertBookChunks(id, body.chunks, owned);
     if (!updated) {
       return NextResponse.json({ error: "Book not found" }, { status: 404 });
     }
@@ -57,6 +78,9 @@ export async function DELETE(
   try {
     const { id } = await context.params;
     const userId = await getCurrentUserId();
+    if (userId === "guest") {
+      return NextResponse.json({ deleted: true });
+    }
     const deleted = await deleteBook(id, userId);
     if (!deleted) {
       return NextResponse.json({ error: "Book not found" }, { status: 404 });

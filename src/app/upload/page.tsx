@@ -178,7 +178,7 @@ export default function UploadPage() {
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
             {ui.upload.eyebrow}
           </p>
-          <h1 className="font-toem-display text-[28px] font-bold leading-tight text-[#121212]">
+          <h1 className="font-toem-display text-[23px] font-bold leading-tight text-[#121212] sm:text-[28px]">
             {ui.upload.title}
           </h1>
           <p className="text-[13px] text-[#555550]">
@@ -187,7 +187,7 @@ export default function UploadPage() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="toem-card toem-viewfinder p-6 space-y-5">
+      <form onSubmit={handleSubmit} className="toem-card toem-viewfinder p-4 space-y-4 sm:p-6 sm:space-y-5">
         <MultiPagePicker
           items={items}
           onChange={handleItemsChange}

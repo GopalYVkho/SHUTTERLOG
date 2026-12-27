@@ -8,6 +8,16 @@ export function setClientScope(userId?: string | null): void {
   activeScope = userId && userId.trim() ? userId.trim() : "guest";
 }
 
+function isGuestScope(): boolean {
+  return activeScope === "guest";
+}
+
+function getStore(): Storage | null {
+  if (typeof window === "undefined") return null;
+  // Anonymous guests stay strictly inside this browser tab (cleared automatically on tab close)
+  return isGuestScope() ? window.sessionStorage : window.localStorage;
+}
+
 function scopedKey(base: string): string {
   return `${base}::${activeScope}`;
 }
@@ -19,9 +29,10 @@ const LESSONS_BASE = "shutterlog-lessons-v1";
 const PROGRESS_BASE = "shutterlog-progress-v1";
 
 function safeParse<T>(key: string, fallback: T): T {
-  if (typeof window === "undefined") return fallback;
+  const store = getStore();
+  if (!store) return fallback;
   try {
-    const raw = window.localStorage.getItem(key);
+    const raw = store.getItem(key);
     if (!raw) return fallback;
     return JSON.parse(raw) as T;
   } catch {
@@ -30,22 +41,25 @@ function safeParse<T>(key: string, fallback: T): T {
 }
 
 function safeSave(key: string, value: unknown): void {
-  if (typeof window === "undefined") return;
+  const store = getStore();
+  if (!store) return;
   try {
-    window.localStorage.setItem(key, JSON.stringify(value));
+    store.setItem(key, JSON.stringify(value));
   } catch {
     // ignore quota errors
   }
 }
 
 /**
- * Remove any legacy un-scoped keys so signed-in user books never leak to guests after logout.
+ * Remove any legacy un-scoped keys AND old persistent ::guest localStorage keys
+ * so previously saved anonymous uploads never stick around across tabs/sessions.
  */
 export function purgeLegacyUnscopedKeys(): void {
   if (typeof window === "undefined") return;
   try {
     for (const k of [BOOKS_BASE, QA_BASE, CHAT_BASE, LESSONS_BASE, PROGRESS_BASE]) {
       window.localStorage.removeItem(k);
+      window.localStorage.removeItem(`${k}::guest`);
     }
   } catch {
     // ignore

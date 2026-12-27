@@ -45,6 +45,7 @@ import type { ProgressState } from "@/lib/types";
 
 interface DashboardData {
   storageMode?: "mysql" | "vercel-tmp" | "local-json";
+  isGuest?: boolean;
   progress: ProgressState;
   books: { id: string; title: string; pageCount: number; language: string }[];
   todayLessons: { id: string; completed: boolean }[];
@@ -68,6 +69,7 @@ export default function HomePage() {
 
   const loadDashboard = () => {
     purgeLegacyUnscopedKeys();
+    const isSignedIn = Boolean(session?.user?.id);
     setClientScope(session?.user?.id || "guest");
 
     const localBooks = getClientBooks().map((b) => ({
@@ -78,10 +80,30 @@ export default function HomePage() {
     }));
     const localProgress = getClientProgress();
 
+    // Anonymous guests keep everything strictly in this tab's sessionStorage
+    if (!isSignedIn) {
+      setData({
+        isGuest: true,
+        progress: localProgress ?? {
+          xp: 0,
+          streak: 0,
+          pagesReadToday: 0,
+          dailyGoalPages: 5,
+          completedLessonsTotal: 0,
+          audioPlayedCount: 0,
+          lastActiveDate: null,
+        },
+        books: localBooks,
+        todayLessons: [],
+        reminder: null,
+      });
+      return;
+    }
+
     fetch("/api/dashboard", { cache: "no-store" })
       .then((res) => res.json())
       .then((d: DashboardData) => {
-        // When MySQL is active, the server DB is the single source of truth per user!
+        // When MySQL is active for signed-in users, DB is the single source of truth!
         if (d.storageMode === "mysql") {
           setData(d);
           return;
@@ -101,22 +123,20 @@ export default function HomePage() {
         setData({ ...d, books: mergedBooks, progress: bestProgress });
       })
       .catch(() => {
-        if (localBooks.length > 0) {
-          setData({
-            progress: localProgress ?? {
-              xp: 0,
-              streak: 0,
-              pagesReadToday: 0,
-              dailyGoalPages: 5,
-              completedLessonsTotal: 0,
-              audioPlayedCount: 0,
-              lastActiveDate: null,
-            },
-            books: localBooks,
-            todayLessons: [],
-            reminder: null,
-          });
-        }
+        setData({
+          progress: localProgress ?? {
+            xp: 0,
+            streak: 0,
+            pagesReadToday: 0,
+            dailyGoalPages: 5,
+            completedLessonsTotal: 0,
+            audioPlayedCount: 0,
+            lastActiveDate: null,
+          },
+          books: localBooks,
+          todayLessons: [],
+          reminder: null,
+        });
       });
   };
 
@@ -235,45 +255,45 @@ export default function HomePage() {
       />
 
       {/* HERO VIEWFINDER */}
-      <section className="toem-card toem-viewfinder overflow-hidden p-6 sm:p-8">
-        <div className="font-toem-mono flex flex-wrap items-center justify-between gap-2 pb-4 text-[11px] font-bold uppercase tracking-wider text-[#6b6b66]">
+      <section className="toem-card toem-viewfinder overflow-hidden p-4 sm:p-8">
+        <div className="font-toem-mono flex flex-wrap items-center justify-between gap-2 pb-3 text-[10px] font-bold uppercase tracking-wider text-[#6b6b66] sm:pb-4 sm:text-[11px]">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-[#dc2626] animate-pulse" />
             {ui.home.hiExplorer}
           </span>
-          <span>
+          <span className="break-words">
             {ui.home.daysShort} {String(progress.streak).padStart(2, "0")} · {ui.home.starsShort} {String(progress.xp).padStart(3, "0")} · {ui.home.quizShort} {lessonsDone}/3
           </span>
         </div>
 
-        <div className="grid items-center gap-6 md:grid-cols-12">
-          <div className="space-y-4 md:col-span-6">
+        <div className="grid items-center gap-5 md:grid-cols-12 md:gap-6">
+          <div className="min-w-0 space-y-3.5 md:col-span-6 md:space-y-4">
             <span className="toem-stamp">
               <Stamp className="h-3.5 w-3.5" />
               {ui.home.storyCamp}
             </span>
 
-            <h1 className="font-toem-display text-[34px] font-bold leading-[1.12] tracking-tight text-[#121212] sm:text-[44px]">
+            <h1 className="font-toem-display break-words text-[27px] font-bold leading-[1.15] tracking-tight text-[#121212] sm:text-[44px] sm:leading-[1.12]">
               {ui.home.heroLine1}
               <br />
               {ui.home.heroLine2}
             </h1>
 
-            <p className="max-w-md text-[15px] leading-relaxed text-[#3a3a36]">
+            <p className="max-w-md text-[14px] leading-relaxed text-[#3a3a36] sm:text-[15px]">
               {ui.home.heroSubtitle}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5 pt-1 sm:gap-3">
               <Link
                 href="/upload"
-                className="toem-btn-ink inline-flex items-center gap-2 px-6 py-3 text-[14px] font-bold"
+                className="toem-btn-ink inline-flex items-center gap-2 px-5 py-2.5 text-[13.5px] font-bold sm:px-6 sm:py-3 sm:text-[14px]"
               >
                 <Plus className="h-4 w-4" />
                 <span>{ui.home.addBookBtn}</span>
               </Link>
               <a
                 href="#my-books"
-                className="toem-btn inline-flex items-center gap-2 px-5 py-3 text-[14px] font-bold"
+                className="toem-btn inline-flex items-center gap-2 px-4 py-2.5 text-[13.5px] font-bold sm:px-5 sm:py-3 sm:text-[14px]"
               >
                 <span>{ui.home.myBooksBtn} ({books.length})</span>
               </a>
@@ -370,7 +390,7 @@ export default function HomePage() {
       </section>
 
       {/* HAPPY NOTE + 5-LANGUAGE PICKER */}
-      <section data-tour="happy-note" className="toem-card p-5 space-y-4">
+      <section data-tour="happy-note" className="toem-card p-4 space-y-3.5 sm:p-5 sm:space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1 max-w-2xl">
             <div className="flex items-center gap-2 font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
@@ -413,11 +433,11 @@ export default function HomePage() {
 
         {/* 5-Language selector strip */}
         <div
-          className="flex flex-wrap items-center gap-2 border-t-2 border-dashed border-[#e2e2da] pt-3"
+          className="flex flex-wrap items-center gap-1.5 border-t-2 border-dashed border-[#e2e2da] pt-3 sm:gap-2"
           role="group"
           aria-label={ui.voiceModal.title}
         >
-          <span className="font-toem-mono mr-1 text-[10px] font-bold uppercase text-[#6b6b66]">
+          <span className="font-toem-mono mr-0.5 text-[10px] font-bold uppercase text-[#6b6b66] sm:mr-1">
             {ui.home.languageLabel}
           </span>
           {SUPPORTED_LANGUAGES.map((l) => (
@@ -426,7 +446,7 @@ export default function HomePage() {
               type="button"
               disabled={loadingReminder}
               onClick={() => handleLanguageSelect(l.code)}
-              className={`rounded-full border-2 border-[#121212] px-3 py-1 text-[12px] font-bold transition cursor-pointer disabled:opacity-50 ${
+              className={`rounded-full border-2 border-[#121212] px-2.5 py-1 text-[11.5px] font-bold transition cursor-pointer disabled:opacity-50 sm:px-3 sm:text-[12px] ${
                 voiceLang === l.code
                   ? "bg-[#121212] text-white"
                   : "bg-white text-[#121212] hover:bg-[#f2f2ec]"

@@ -35,10 +35,12 @@ export async function POST(request: Request) {
 
       try {
         const userId = await getCurrentUserId();
-        const [p, books] = await Promise.all([getProgress(userId), listBooks(userId)]);
-        progress = p;
-        if (books.length > 0) {
-          bookTitles = books.slice(0, 3).map((b) => b.title).join(", ");
+        if (userId !== "guest") {
+          const [p, books] = await Promise.all([getProgress(userId), listBooks(userId)]);
+          progress = p;
+          if (books.length > 0) {
+            bookTitles = books.slice(0, 3).map((b) => b.title).join(", ");
+          }
         }
       } catch {
         // Do not block reminder playback if DB migration/query is temporarily unavailable

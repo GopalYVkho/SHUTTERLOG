@@ -93,7 +93,7 @@ export function CelebrationBurst({
             <span className="anim-stamp-slam toem-stamp toem-stamp-red mt-4 inline-flex">
               {ui.quests.superStreak}
             </span>
-            <p className="font-toem-display mt-2 text-[44px] font-bold leading-none text-[#121212]">
+            <p className="font-toem-display mt-2 text-[34px] font-bold leading-none text-[#121212] sm:text-[44px]">
               {payload.newStreak} {ui.quests.dayWord}
             </p>
             <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border-2 border-[#121212] bg-[#f4f4ee] px-4 py-1 font-toem-mono text-[13px] font-bold">

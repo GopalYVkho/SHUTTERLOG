@@ -255,7 +255,7 @@ export function SnapTab({
     <div className="grid gap-6 lg:grid-cols-12">
       {/* Left: Ask & Speech Bubbles */}
       <div className="space-y-5 lg:col-span-6">
-        <form onSubmit={handleAsk} className="toem-card p-4 space-y-3">
+        <form onSubmit={handleAsk} className="toem-card p-3.5 space-y-3 sm:p-4">
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
             {ui.snap.askHeader}
           </p>
@@ -344,7 +344,7 @@ export function SnapTab({
             </div>
           ) : (
             history.map((entry) => (
-              <article key={entry.id} className="toem-card p-5 space-y-3">
+              <article key={entry.id} className="toem-card p-3.5 space-y-3 sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <p className="font-toem-mono text-[11px] font-bold text-[#6b6b66]">
                     Q: {entry.question}
@@ -417,7 +417,7 @@ export function SnapTab({
 
       {/* Right: Spiral Field Notebook Source Viewer */}
       <aside className="lg:col-span-6">
-        <div className="toem-card toem-notebook-dots sticky top-[88px] overflow-hidden pl-9 pr-5 py-5">
+        <div className="toem-card toem-notebook-dots overflow-hidden py-4 pl-8 pr-3.5 sm:py-5 sm:pl-9 sm:pr-5 lg:sticky lg:top-[88px]">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#121212] pb-3">
             <div>
               <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">

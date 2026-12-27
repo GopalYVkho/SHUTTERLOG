@@ -33,7 +33,9 @@ export async function POST(request: Request) {
     }
     const userAnswer = aCheck.value;
 
-    const found = await getLessonById(lessonId);
+    const userId = await getCurrentUserId();
+    const isGuest = userId === "guest";
+    const found = !isGuest ? await getLessonById(lessonId) : undefined;
     const lesson = found ?? (body.lessonSnapshot ? { ...body.lessonSnapshot } : undefined);
     if (!lesson) {
       return NextResponse.json({ error: "Lesson not found." }, { status: 404 });
@@ -55,23 +57,26 @@ export async function POST(request: Request) {
     lesson.prismScore = grade.score;
     lesson.gradedAt = new Date().toISOString();
 
-    const userId = await getCurrentUserId();
-    let progress = await getProgress(userId);
+    let progress = !isGuest ? await getProgress(userId) : undefined;
     if (grade.isCorrect && !alreadyCompleted) {
       lesson.completed = true;
       lesson.xpAwarded = XP_PER_CORRECT_LESSON;
       xpAwarded = XP_PER_CORRECT_LESSON;
-      progress = await recordActivity(
-        {
-          xpDelta: XP_PER_CORRECT_LESSON,
-          pagesDelta: 1,
-          completedLesson: true,
-        },
-        userId
-      );
+      if (!isGuest) {
+        progress = await recordActivity(
+          {
+            xpDelta: XP_PER_CORRECT_LESSON,
+            pagesDelta: 1,
+            completedLesson: true,
+          },
+          userId
+        );
+      }
     }
 
-    await updateLessonGrade(lesson);
+    if (!isGuest) {
+      await updateLessonGrade(lesson);
+    }
 
     return NextResponse.json({
       lesson,

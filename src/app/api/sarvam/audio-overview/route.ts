@@ -33,8 +33,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "bookId thevai." }, { status: 400 });
     }
 
+    const userId = await getCurrentUserId();
+    const isGuest = userId === "guest";
     const book =
-      (await getBookById(bookId)) ??
+      (!isGuest ? await getBookById(bookId, userId) : undefined) ??
       (body.bookSnapshot && Array.isArray(body.bookSnapshot.chunks)
         ? body.bookSnapshot
         : undefined);
@@ -117,8 +119,9 @@ ${sourceText}`,
       })
     );
 
-    const userId = await getCurrentUserId();
-    const progress = await recordActivity({ playedAudio: true, xpDelta: 10 }, userId);
+    const progress = !isGuest
+      ? await recordActivity({ playedAudio: true, xpDelta: 10 }, userId)
+      : undefined;
 
     return NextResponse.json({
       titleTa: parsed.titleTa || book.title,

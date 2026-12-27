@@ -90,7 +90,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       <div
         aria-live="polite"
         aria-atomic="false"
-        className="pointer-events-none fixed right-4 top-[82px] z-50 flex w-[calc(100vw-2rem)] max-w-[390px] flex-col gap-3"
+        className="pointer-events-none fixed right-2.5 top-[72px] z-50 flex w-[calc(100vw-1.25rem)] max-w-[390px] flex-col gap-2.5 sm:right-4 sm:top-[82px] sm:w-[calc(100vw-2rem)] sm:gap-3"
       >
         {toasts.map((t) => {
           const isError = t.kind === "error";

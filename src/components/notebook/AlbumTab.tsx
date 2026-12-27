@@ -170,7 +170,7 @@ export function AlbumTab({
       />
 
       {/* Book header strip */}
-      <div className="toem-card flex flex-wrap items-center justify-between gap-4 p-5">
+      <div className="toem-card flex flex-wrap items-center justify-between gap-3 p-4 sm:gap-4 sm:p-5">
         <div>
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
             {ui.album.eyebrow}
@@ -209,7 +209,7 @@ export function AlbumTab({
 
       {/* Inline Append Screenshots Darkroom Panel */}
       {showAdder && (
-        <div className="toem-card p-5 space-y-4">
+        <div className="toem-card p-4 space-y-4 sm:p-5">
           <div>
             <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
               {ui.album.addMoreEyebrow} &ldquo;{book.title.toUpperCase()}&rdquo;

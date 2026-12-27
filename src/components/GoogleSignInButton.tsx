@@ -63,7 +63,7 @@ export function GoogleSignInButton({
   if (session?.user) {
     if (compact) {
       return (
-        <div className="inline-flex items-center gap-2 rounded-full border-2 border-[#121212] bg-[#f4f4ee] py-1 pl-1 pr-2.5">
+        <div className="inline-flex h-8 items-center gap-1 rounded-full border-2 border-[#121212] bg-[#f4f4ee] px-1 sm:h-auto sm:gap-2 sm:py-1 sm:pl-1 sm:pr-2.5">
           {session.user.image ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -119,8 +119,11 @@ export function GoogleSignInButton({
     <button
       type="button"
       onClick={handleSignIn}
-      className={`toem-btn inline-flex items-center gap-2 font-bold cursor-pointer ${
-        compact ? "px-3 py-1.5 text-[12px]" : "px-5 py-2.5 text-[13.5px]"
+      aria-label={compact ? ui.nav.signIn : undefined}
+      className={`toem-btn inline-flex items-center justify-center gap-2 font-bold cursor-pointer ${
+        compact
+          ? "h-8 w-8 p-0 text-[12px] sm:h-auto sm:w-auto sm:px-3 sm:py-1.5"
+          : "px-5 py-2.5 text-[13.5px]"
       }`}
     >
       <GoogleIcon className={compact ? "h-3.5 w-3.5" : "h-4 w-4"} />

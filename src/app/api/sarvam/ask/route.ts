@@ -43,8 +43,10 @@ export async function POST(request: Request) {
     }
     const question = qCheck.value;
 
+    const userId = await getCurrentUserId();
+    const isGuest = userId === "guest";
     const book =
-      (await getBookById(bookId)) ??
+      (!isGuest ? await getBookById(bookId, userId) : undefined) ??
       (body.bookSnapshot && Array.isArray(body.bookSnapshot.chunks)
         ? body.bookSnapshot
         : undefined);
@@ -138,11 +140,11 @@ RULES (MUST FOLLOW WITHOUT EXCEPTION):
       createdAt: new Date().toISOString(),
     };
 
-    await addQAEntry(entry);
-
-    if (foundInSource) {
-      const userId = await getCurrentUserId();
-      await recordActivity({ pagesDelta: 1, xpDelta: 5 }, userId);
+    if (!isGuest) {
+      await addQAEntry(entry);
+      if (foundInSource) {
+        await recordActivity({ pagesDelta: 1, xpDelta: 5 }, userId);
+      }
     }
 
     return NextResponse.json({ entry });

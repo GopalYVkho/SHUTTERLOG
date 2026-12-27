@@ -23,6 +23,10 @@ export async function GET(request: Request) {
   if (!bookId) {
     return NextResponse.json({ error: "bookId thevai." }, { status: 400 });
   }
+  const userId = await getCurrentUserId();
+  if (userId === "guest") {
+    return NextResponse.json({ messages: [] });
+  }
   return NextResponse.json({ messages: await getBookChat(bookId) });
 }
 
@@ -31,6 +35,10 @@ export async function DELETE(request: Request) {
   const bookId = searchParams.get("bookId") || "";
   if (!bookId) {
     return NextResponse.json({ error: "bookId thevai." }, { status: 400 });
+  }
+  const userId = await getCurrentUserId();
+  if (userId === "guest") {
+    return NextResponse.json({ cleared: true });
   }
   await clearBookChat(bookId);
   return NextResponse.json({ cleared: true });
@@ -63,8 +71,10 @@ export async function POST(request: Request) {
     }
     const message = mCheck.value;
 
+    const userId = await getCurrentUserId();
+    const isGuest = userId === "guest";
     const book =
-      (await getBookById(bookId)) ??
+      (!isGuest ? await getBookById(bookId, userId) : undefined) ??
       (body.bookSnapshot && Array.isArray(body.bookSnapshot.chunks)
         ? body.bookSnapshot
         : undefined);
@@ -72,7 +82,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Book not found." }, { status: 404 });
     }
 
-    const serverExisting = await getBookChat(bookId);
+    const serverExisting = !isGuest ? await getBookChat(bookId) : [];
     const existing =
       serverExisting.length > 0
         ? serverExisting
@@ -128,9 +138,10 @@ ${bookContext}`;
       createdAt: new Date().toISOString(),
     };
 
-    const userId = await getCurrentUserId();
-    const messages = await appendBookChatTurns(bookId, [userTurn, assistantTurn]);
-    const progress = await recordActivity({ xpDelta: 5 }, userId);
+    const messages = !isGuest
+      ? await appendBookChatTurns(bookId, [userTurn, assistantTurn])
+      : [...existing, userTurn, assistantTurn].slice(-60);
+    const progress = !isGuest ? await recordActivity({ xpDelta: 5 }, userId) : undefined;
 
     return NextResponse.json({
       userTurn,

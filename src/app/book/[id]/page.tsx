@@ -52,6 +52,20 @@ function NotebookContent() {
     const bookId = params.id;
     setLoading(true);
     setNotFound(false);
+
+    // Anonymous guests load strictly from this tab's sessionStorage
+    if (!session?.user?.id) {
+      const cached = getClientBook(bookId);
+      if (cached) {
+        setBook(cached);
+        setQaHistory(getClientQA(bookId));
+      } else {
+        setNotFound(true);
+      }
+      setLoading(false);
+      return;
+    }
+
     fetch(`/api/books/${bookId}`, { cache: "no-store" })
       .then(async (res) => {
         if (!res.ok) {
@@ -121,7 +135,7 @@ function NotebookContent() {
   return (
     <div className="space-y-6">
       {/* Notebook Header + 4 Focused Tabs */}
-      <div className="toem-card p-4 sm:p-5 space-y-4">
+      <div className="toem-card p-3.5 sm:p-5 space-y-3 sm:space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <Link
@@ -135,7 +149,7 @@ function NotebookContent() {
               <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
                 {ui.book.myBookLabel} · {book.pageCount} {book.pageCount === 1 ? ui.common.pageUpper : ui.common.pagesUpper}
               </p>
-              <h1 className="font-toem-display truncate text-[22px] font-bold leading-tight text-[#121212] sm:text-[26px]">
+              <h1 className="font-toem-display truncate text-[19px] font-bold leading-tight text-[#121212] sm:text-[26px]">
                 {book.title}
               </h1>
             </div>
@@ -146,7 +160,7 @@ function NotebookContent() {
         <div
           role="tablist"
           aria-label="Book activities"
-          className="flex items-center gap-2 overflow-x-auto border-t-2 border-dashed border-[#d4d4cc] pt-3"
+          className="flex items-center gap-1.5 overflow-x-auto border-t-2 border-dashed border-[#d4d4cc] pb-1 pt-3 sm:gap-2"
         >
           {tabs.map((item) => {
             const Icon = item.icon;
@@ -158,9 +172,9 @@ function NotebookContent() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setTab(item.id)}
-                className={`flex shrink-0 items-center gap-2 rounded-full border-[2.5px] px-4 py-2 text-[13.5px] font-bold transition cursor-pointer ${
+                className={`flex shrink-0 items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-[12.5px] font-bold transition cursor-pointer sm:gap-2 sm:border-[2.5px] sm:px-4 sm:py-2 sm:text-[13.5px] ${
                   active
-                    ? "border-[#121212] bg-[#121212] text-white shadow-[3px_3px_0_rgba(18,18,18,0.2)]"
+                    ? "border-[#121212] bg-[#121212] text-white shadow-[2px_2px_0_rgba(18,18,18,0.2)] sm:shadow-[3px_3px_0_rgba(18,18,18,0.2)]"
                     : "border-[#121212] bg-white text-[#121212] hover:bg-[#f2f2ec]"
                 }`}
               >

@@ -5,11 +5,25 @@ import { getCurrentUserId } from "@/lib/auth";
 import type { Book, BookChunk } from "@/lib/types";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const EMPTY_PROGRESS = {
+  xp: 0,
+  streak: 0,
+  lastActiveDate: null,
+  pagesReadToday: 0,
+  dailyGoalPages: 5,
+  completedLessonsTotal: 0,
+  audioPlayedCount: 0,
+};
 
 export async function GET() {
   const userId = await getCurrentUserId();
+  if (userId === "guest") {
+    return NextResponse.json({ books: [], progress: EMPTY_PROGRESS, isGuest: true });
+  }
   const [books, progress] = await Promise.all([listBooks(userId), getProgress(userId)]);
-  return NextResponse.json({ books, progress });
+  return NextResponse.json({ books, progress, isGuest: false });
 }
 
 export async function POST(request: Request) {
@@ -48,10 +62,15 @@ export async function POST(request: Request) {
     };
 
     const userId = await getCurrentUserId();
+    // Never write anonymous guest books into the shared database — client stores them in sessionStorage
+    if (userId === "guest") {
+      return NextResponse.json({ book, persisted: false }, { status: 201 });
+    }
+
     await addBook(book, userId);
     await recordActivity({ xpDelta: Math.min(30, 10 + (renumbered.length - 1) * 5) }, userId);
 
-    return NextResponse.json({ book }, { status: 201 });
+    return NextResponse.json({ book, persisted: true }, { status: 201 });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Failed to save book.";
     return NextResponse.json({ error: msg }, { status: 500 });

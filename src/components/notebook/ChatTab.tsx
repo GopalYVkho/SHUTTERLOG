@@ -247,7 +247,7 @@ export function ChatTab({ book }: { book: Book }) {
         onCancel={() => setConfirmResetOpen(false)}
       />
       {/* Buddy header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-dashed border-[#121212] bg-[#fafaf7] px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b-2 border-dashed border-[#121212] bg-[#fafaf7] px-3.5 py-3 sm:gap-3 sm:px-5 sm:py-4">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#121212] bg-[#121212] text-white">
             <MessageCircle className="h-5 w-5" />
@@ -275,7 +275,7 @@ export function ChatTab({ book }: { book: Book }) {
       </div>
 
       {/* Message area */}
-      <div className="toem-halftone max-h-[55vh] min-h-[300px] space-y-4 overflow-y-auto p-5">
+      <div className="toem-halftone max-h-[52dvh] min-h-[240px] space-y-3 overflow-y-auto p-3.5 sm:max-h-[55vh] sm:min-h-[300px] sm:space-y-4 sm:p-5">
         {loading ? (
           <p className="font-toem-mono text-center text-[12px] font-bold">{ui.common.loading}</p>
         ) : messages.length === 0 ? (
@@ -311,7 +311,7 @@ export function ChatTab({ book }: { book: Book }) {
                 className={`flex ${isUser ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl border-[2.5px] border-[#121212] px-4 py-3 sm:max-w-[74%] ${
+                  className={`max-w-[90%] break-words rounded-2xl border-[2.5px] border-[#121212] px-3 py-2.5 sm:max-w-[74%] sm:px-4 sm:py-3 ${
                     isUser
                       ? "bg-[#121212] text-white shadow-[3px_3px_0_rgba(18,18,18,0.25)]"
                       : "bg-white text-[#121212] shadow-[3px_3px_0_#121212]"
@@ -380,13 +380,13 @@ export function ChatTab({ book }: { book: Book }) {
           e.preventDefault();
           sendMessage();
         }}
-        className="flex items-center gap-2 border-t-[2.5px] border-[#121212] bg-white p-4"
+        className="flex items-center gap-1.5 border-t-[2.5px] border-[#121212] bg-white p-2.5 sm:gap-2 sm:p-4"
       >
         <button
           type="button"
           onClick={toggleRecording}
           disabled={transcribing || sending}
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[2.5px] transition cursor-pointer ${
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-[2.5px] transition cursor-pointer sm:h-11 sm:w-11 ${
             recording
               ? "border-[#dc2626] bg-[#dc2626] text-white animate-pulse"
               : "border-[#121212] bg-white text-[#121212] hover:bg-[#f2f2ec]"
@@ -412,13 +412,13 @@ export function ChatTab({ book }: { book: Book }) {
               ? `${ui.chat.listening} ${recSeconds}/${MODEL_LIMITS.saaras.maxDurationSeconds}s`
               : ui.chat.inputPlaceholder
           }
-          className="toem-input h-11 flex-1 px-4 text-[14px]"
+          className="toem-input h-10 min-w-0 flex-1 px-3 text-[13.5px] sm:h-11 sm:px-4 sm:text-[14px]"
         />
 
         <button
           type="submit"
           disabled={sending || !input.trim()}
-          className="toem-btn-ink inline-flex h-11 shrink-0 items-center gap-1.5 px-5 text-[13.5px] font-bold disabled:opacity-50 cursor-pointer"
+          className="toem-btn-ink inline-flex h-10 shrink-0 items-center gap-1.5 px-3.5 text-[13px] font-bold disabled:opacity-50 cursor-pointer sm:h-11 sm:px-5 sm:text-[13.5px]"
         >
           <Send className="h-4 w-4" />
           <span className="hidden sm:inline">{ui.chat.send}</span>

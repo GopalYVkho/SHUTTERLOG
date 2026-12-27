@@ -145,31 +145,31 @@ export function AppTour() {
       />
 
       <div
-        className="fixed inset-x-0 bottom-5 z-[70] flex justify-center px-4 pointer-events-none"
+        className="fixed inset-x-0 bottom-3 z-[70] flex justify-center px-3 pointer-events-none sm:bottom-5 sm:px-4"
         role="dialog"
         aria-modal="true"
         aria-label="App Tour"
       >
-        <div className="anim-pop-in toem-card pointer-events-auto relative w-full max-w-md p-5 shadow-[7px_7px_0_#121212]">
+        <div className="anim-pop-in toem-card pointer-events-auto relative max-h-[82dvh] w-full max-w-md overflow-y-auto p-4 shadow-[5px_5px_0_#121212] sm:p-5 sm:shadow-[7px_7px_0_#121212]">
         <button
           type="button"
           onClick={finish}
           aria-label="Skip tour"
-          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#121212] bg-white text-[#121212] hover:bg-[#121212] hover:text-white transition cursor-pointer"
+          className="absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#121212] bg-white text-[#121212] hover:bg-[#121212] hover:text-white transition cursor-pointer sm:right-3 sm:top-3 sm:h-8 sm:w-8"
         >
-          <X className="h-4 w-4" />
+          <X className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
         </button>
 
-        <div className="flex items-start gap-4">
-          <BuddyMascot pose={step.pose} className="h-20 w-20 shrink-0" />
-          <div className="min-w-0 flex-1 pr-6 space-y-1">
-            <span className="font-toem-mono inline-block rounded bg-[#121212] px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-white">
+        <div className="flex items-start gap-2.5 sm:gap-4">
+          <BuddyMascot pose={step.pose} className="h-14 w-14 shrink-0 sm:h-20 sm:w-20" />
+          <div className="min-w-0 flex-1 pr-7 space-y-1 sm:pr-6">
+            <span className="font-toem-mono inline-block rounded bg-[#121212] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white sm:text-[9.5px]">
               {step.badge} · {stepIdx + 1}/{STEPS.length}
             </span>
-            <h2 className="font-toem-display text-[20px] font-bold leading-tight text-[#121212]">
+            <h2 className="font-toem-display break-words text-[17px] font-bold leading-tight text-[#121212] sm:text-[20px]">
               {step.title}
             </h2>
-            <p className="text-[13px] leading-relaxed text-[#454540]">{step.body}</p>
+            <p className="text-[12.5px] leading-relaxed text-[#454540] sm:text-[13px]">{step.body}</p>
           </div>
         </div>
 

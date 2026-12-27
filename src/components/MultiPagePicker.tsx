@@ -147,13 +147,13 @@ export function MultiPagePicker({
               inputRef.current?.click();
             }
           }}
-          className={`flex flex-col items-center justify-center rounded-xl border-[2.5px] border-dashed px-6 py-10 text-center transition cursor-pointer ${
+          className={`flex flex-col items-center justify-center rounded-xl border-[2.5px] border-dashed px-3 py-7 text-center transition cursor-pointer sm:px-6 sm:py-10 ${
             dragActive
               ? "border-[#121212] bg-[#ecece4]"
               : "border-[#121212] toem-halftone hover:bg-[#ecece4]"
           }`}
         >
-          <div className="rounded-2xl border-[2.5px] border-[#121212] bg-white px-6 py-5 shadow-[3px_3px_0_#121212]">
+          <div className="rounded-2xl border-[2.5px] border-[#121212] bg-white px-4 py-4 shadow-[3px_3px_0_#121212] sm:px-6 sm:py-5">
             <Camera className="mx-auto h-9 w-9 text-[#121212]" />
             <p className="mt-2.5 text-[15px] font-bold text-[#121212]">
               {ui.upload.dropTitle}
