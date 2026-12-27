@@ -40,9 +40,23 @@ export const authOptions: NextAuthOptions = {
         GoogleProvider({
           clientId: googleCreds.clientId,
           clientSecret: googleCreds.clientSecret,
+          // Raise NextAuth v4's default 3500ms timeout to prevent Vercel cold-start OAuthCallback errors
+          httpOptions: {
+            timeout: 10000,
+          },
+          authorization: {
+            params: {
+              prompt: "select_account",
+            },
+          },
         }),
       ]
     : [],
+  logger: {
+    error(code, metadata) {
+      console.error("[NextAuth Error]", code, metadata);
+    },
+  },
   callbacks: {
     async signIn({ user }) {
       // Save/update Google user in MySQL when MySQL is enabled
