@@ -1,86 +1,149 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowLeft, Camera, FileText, Loader2, UploadCloud } from "lucide-react";
-import { useLanguage } from "@/components/LanguageContext";
+import { AlertCircle, ArrowLeft, Loader2, UploadCloud } from "lucide-react";
+import { MultiPagePicker, type QueuedFile } from "@/components/MultiPagePicker";
 import { saveClientBook } from "@/lib/clientStore";
-import { t } from "@/lib/i18n";
-import type { Book } from "@/lib/types";
+import type { Book, BookChunk } from "@/lib/types";
 
 export default function UploadPage() {
   const router = useRouter();
-  const { lang } = useLanguage();
-  const copy = t(lang);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [file, setFile] = useState<File | null>(null);
-  const [dragActive, setDragActive] = useState(false);
+  const [items, setItems] = useState<QueuedFile[]>([]);
   const [title, setTitle] = useState("");
   const [docLang, setDocLang] = useState<"ta-IN" | "en-IN">("ta-IN");
 
   const [uploading, setUploading] = useState(false);
-  const [stepIdx, setStepIdx] = useState(0);
+  const [progressText, setProgressText] = useState("");
+  const [progressPct, setProgressPct] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  const handleFilePick = (picked: File | null) => {
-    if (!picked) return;
+  const handleItemsChange = (next: QueuedFile[]) => {
     setError(null);
-    setFile(picked);
-    if (!title.trim()) {
-      setTitle(picked.name.replace(/\.[^/.]+$/, ""));
+    setItems(next);
+    if (!title.trim() && next.length > 0) {
+      setTitle(next[0].file.name.replace(/\.[^/.]+$/, ""));
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file) {
-      setError(
-        lang === "ta"
-          ? "முதலில் PDF அல்லது பக்கப் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்."
-          : "Please select a PDF or page photo first."
-      );
+    if (items.length === 0) {
+      setError("Please select at least one PDF or page screenshot first.");
       return;
     }
 
     setUploading(true);
     setError(null);
-    const interval = setInterval(() => {
-      setStepIdx((prev) => (prev < 2 ? prev + 1 : prev));
-    }, 2400);
+    setProgressPct(0);
+
+    const collectedChunks: BookChunk[] = [];
+    const failedFiles: string[] = [];
+    let lastJobId: string | undefined;
 
     try {
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("title", title.trim() || file.name.replace(/\.[^/.]+$/, ""));
-      formData.append("language", docLang);
+      // Extract one file per request to avoid Vercel's 4.5 MB body limit & timeouts
+      for (let i = 0; i < items.length; i++) {
+        const current = items[i];
+        setProgressText(
+          `Processing ${i + 1} of ${items.length}: ${current.file.name}`
+        );
+        setProgressPct(Math.round((i / items.length) * 100));
 
-      const res = await fetch("/api/sarvam/upload", {
-        method: "POST",
-        body: formData,
-      });
+        const formData = new FormData();
+        formData.append("file", current.file);
+        formData.append("language", docLang);
+        formData.append("extractOnly", "true");
 
-      const data = (await res.json()) as { book?: Book; error?: string };
-      if (!res.ok || !data.book) {
-        throw new Error(data.error || "Upload failed");
+        const res = await fetch("/api/sarvam/upload", {
+          method: "POST",
+          body: formData,
+        });
+        const data = (await res.json()) as {
+          jobId?: string;
+          chunks?: BookChunk[];
+          error?: string;
+        };
+
+        if (!res.ok || !Array.isArray(data.chunks) || data.chunks.length === 0) {
+          failedFiles.push(`${current.file.name} (${data.error || "failed"})`);
+          continue;
+        }
+
+        lastJobId = data.jobId;
+        collectedChunks.push(...data.chunks);
       }
 
-      // Persist in browser too so Vercel serverless cold starts / different instances never 404
-      saveClientBook(data.book);
+      if (collectedChunks.length === 0) {
+        throw new Error(
+          failedFiles.length > 0
+            ? `Could not extract text: ${failedFiles.join("; ")}`
+            : "Could not extract text from the uploaded files."
+        );
+      }
 
-      // Open the newly created notebook directly (Album, Snap, Quests, Radio inside!)
-      router.push(`/book/${data.book.id}?tab=album`);
+      setProgressText("Saving notebook...");
+      setProgressPct(100);
+
+      const finalTitle =
+        title.trim() || items[0].file.name.replace(/\.[^/.]+$/, "") || "Untitled Notebook";
+
+      const renumbered: BookChunk[] = collectedChunks.map((c, idx) => ({
+        ...c,
+        pageNumber: idx + 1,
+      }));
+
+      // Save to local server DB when available, and always cache in browser for Vercel
+      const saveRes = await fetch("/api/books", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: finalTitle,
+          filename:
+            items.length === 1 ? items[0].file.name : `${items.length} uploaded pages`,
+          mimeType: items[0].file.type || "image/png",
+          language: docLang,
+          chunks: renumbered,
+          jobId: lastJobId,
+        }),
+      });
+
+      let savedBook: Book;
+      if (saveRes.ok) {
+        const savedJson = (await saveRes.json()) as { book: Book };
+        savedBook = savedJson.book;
+      } else {
+        savedBook = {
+          id: crypto.randomUUID(),
+          title: finalTitle,
+          filename:
+            items.length === 1 ? items[0].file.name : `${items.length} uploaded pages`,
+          mimeType: items[0].file.type || "image/png",
+          language: docLang,
+          pageCount: renumbered.length,
+          chunks: renumbered,
+          createdAt: new Date().toISOString(),
+          jobId: lastJobId,
+        };
+      }
+
+      saveClientBook(savedBook);
+
+      if (failedFiles.length > 0) {
+        setError(`Some files failed and were skipped: ${failedFiles.join("; ")}`);
+      }
+
+      router.push(`/book/${savedBook.id}?tab=album`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed");
       setUploading(false);
-    } finally {
-      clearInterval(interval);
     }
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <div className="flex items-center gap-3">
         <Link
           href="/"
@@ -94,67 +157,21 @@ export default function UploadPage() {
             NEW NOTEBOOK · DOCUMENT AI
           </p>
           <h1 className="font-toem-display text-[28px] font-bold leading-tight text-[#121212]">
-            {lang === "ta" ? "புதிய புத்தகத்தை உருவாக்கு" : "Create New Notebook"}
+            Create New Notebook
           </h1>
+          <p className="text-[13px] text-[#555550]">
+            Upload one PDF or multiple screenshots from the same book — reorder pages before extracting.
+          </p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="toem-card toem-viewfinder p-6 space-y-5">
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragActive(true);
-          }}
-          onDragLeave={() => setDragActive(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDragActive(false);
-            handleFilePick(e.dataTransfer.files?.[0] ?? null);
-          }}
-          onClick={() => fileInputRef.current?.click()}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              fileInputRef.current?.click();
-            }
-          }}
-          className={`flex flex-col items-center justify-center rounded-xl border-[2.5px] border-dashed px-6 py-12 text-center transition cursor-pointer ${
-            dragActive
-              ? "border-[#121212] bg-[#ecece4]"
-              : file
-                ? "border-[#121212] bg-[#f4f4ee]"
-                : "border-[#121212] toem-halftone hover:bg-[#ecece4]"
-          }`}
-        >
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".pdf,image/png,image/jpeg,image/webp,image/tiff"
-            className="hidden"
-            onChange={(e) => handleFilePick(e.target.files?.[0] ?? null)}
-          />
-          <div className="rounded-2xl border-[2.5px] border-[#121212] bg-white px-6 py-5 shadow-[3px_3px_0_#121212]">
-            {file ? (
-              <>
-                <FileText className="mx-auto h-9 w-9 text-[#121212]" />
-                <p className="mt-2.5 text-[15px] font-bold text-[#121212]">{file.name}</p>
-                <p className="font-toem-mono mt-0.5 text-[11px] font-bold text-[#6b6b66]">
-                  {(file.size / 1024 / 1024).toFixed(2)} MB · READY
-                </p>
-              </>
-            ) : (
-              <>
-                <Camera className="mx-auto h-9 w-9 text-[#121212]" />
-                <p className="mt-2.5 text-[15px] font-bold text-[#121212]">
-                  {copy.upload.dropTitle}
-                </p>
-                <p className="mt-1 text-[12px] text-[#6b6b66]">{copy.upload.dropSub}</p>
-              </>
-            )}
-          </div>
-        </div>
+        <MultiPagePicker
+          items={items}
+          onChange={handleItemsChange}
+          startPageNumber={1}
+          disabled={uploading}
+        />
 
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="sm:col-span-2">
@@ -162,14 +179,15 @@ export default function UploadPage() {
               htmlFor="book-title"
               className="font-toem-mono mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-[#121212]"
             >
-              {copy.upload.bookTitleLabel}
+              Book Title
             </label>
             <input
               id="book-title"
               type="text"
               value={title}
+              disabled={uploading}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder={copy.upload.bookTitlePlaceholder}
+              placeholder="e.g., Thirukkural – Chapter 1"
               className="toem-input w-full px-3.5 py-2.5 text-[14px]"
             />
           </div>
@@ -179,19 +197,35 @@ export default function UploadPage() {
               htmlFor="doc-lang"
               className="font-toem-mono mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-[#121212]"
             >
-              {copy.upload.docLangLabel}
+              Book Language
             </label>
             <select
               id="doc-lang"
               value={docLang}
+              disabled={uploading}
               onChange={(e) => setDocLang(e.target.value === "en-IN" ? "en-IN" : "ta-IN")}
               className="toem-input w-full px-3.5 py-2.5 text-[14px] font-bold"
             >
-              <option value="ta-IN">தமிழ் (ta-IN)</option>
+              <option value="ta-IN">Tamil (ta-IN)</option>
               <option value="en-IN">English (en-IN)</option>
             </select>
           </div>
         </div>
+
+        {uploading && (
+          <div className="space-y-2 rounded-xl border-2 border-[#121212] bg-[#fafaf7] p-3.5">
+            <div className="font-toem-mono flex items-center justify-between text-[11px] font-bold">
+              <span className="truncate pr-2">{progressText}</span>
+              <span>{progressPct}%</span>
+            </div>
+            <div className="h-2.5 w-full overflow-hidden rounded-full border-2 border-[#121212] bg-white">
+              <div
+                className="h-full bg-[#121212] transition-all duration-300"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+          </div>
+        )}
 
         {error && (
           <div
@@ -205,18 +239,22 @@ export default function UploadPage() {
 
         <button
           type="submit"
-          disabled={uploading || !file}
+          disabled={uploading || items.length === 0}
           className="toem-btn-ink inline-flex w-full items-center justify-center gap-2 px-6 py-3 text-[14px] font-bold disabled:opacity-50 cursor-pointer"
         >
           {uploading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              <span>{copy.upload.processingSteps[stepIdx]}</span>
+              <span>Extracting with Sarvam Vision...</span>
             </>
           ) : (
             <>
               <UploadCloud className="h-4 w-4" />
-              <span>{copy.upload.submitBtn}</span>
+              <span>
+                {items.length > 1
+                  ? `Extract ${items.length} Pages with Sarvam Vision`
+                  : "Extract with Sarvam Vision"}
+              </span>
             </>
           )}
         </button>

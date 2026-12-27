@@ -35,6 +35,7 @@ export async function POST(request: Request) {
     const file = formData.get("file");
     const rawTitle = String(formData.get("title") || "").trim();
     const rawLang = String(formData.get("language") || "ta-IN");
+    const extractOnly = String(formData.get("extractOnly") || "") === "true";
     const language: "ta-IN" | "en-IN" = rawLang === "en-IN" ? "en-IN" : "ta-IN";
 
     if (!(file instanceof File)) {
@@ -71,6 +72,16 @@ export async function POST(request: Request) {
       mimeType,
       language,
     });
+
+    // Multi-screenshot mode: return extracted chunks only so client can stitch all pages cleanly
+    if (extractOnly) {
+      return NextResponse.json({
+        jobId,
+        filename: file.name,
+        mimeType,
+        chunks,
+      });
+    }
 
     const title = rawTitle || file.name.replace(/\.[^/.]+$/, "");
     const book: Book = {

@@ -138,6 +138,25 @@ export function getBookById(id: string): Book | undefined {
   return readDB().books.find((b) => b.id === id);
 }
 
+export function upsertBookChunks(id: string, chunks: Book["chunks"], fallbackBook?: Book): Book | null {
+  const db = readDB();
+  const renumbered = chunks.map((c, idx) => ({ ...c, pageNumber: idx + 1 }));
+  const existing = db.books.find((b) => b.id === id);
+  if (existing) {
+    existing.chunks = renumbered;
+    existing.pageCount = renumbered.length;
+    writeDB(db);
+    return existing;
+  }
+  if (fallbackBook) {
+    const saved: Book = { ...fallbackBook, id, chunks: renumbered, pageCount: renumbered.length };
+    db.books.unshift(saved);
+    writeDB(db);
+    return saved;
+  }
+  return null;
+}
+
 export function deleteBook(id: string): boolean {
   const db = readDB();
   const before = db.books.length;

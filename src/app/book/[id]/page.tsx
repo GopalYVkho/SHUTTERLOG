@@ -169,7 +169,7 @@ function NotebookContent() {
       </div>
 
       {/* Active Tab Content */}
-      {tab === "album" && <AlbumTab book={book} />}
+      {tab === "album" && <AlbumTab book={book} onBookUpdate={setBook} />}
       {tab === "snap" && (
         <SnapTab book={book} initialHistory={qaHistory} onHistoryChange={setQaHistory} />
       )}
