@@ -108,12 +108,14 @@ export function RadioTab({ book }: { book: Book }) {
       <div className="toem-card flex flex-wrap items-center justify-between gap-4 p-5">
         <div>
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-            CASSETTE RADIO · BULBUL V3
+            STORY SHOW!
           </p>
           <h2 className="font-toem-display text-[22px] font-bold text-[#121212]">
-            {copy.audio.title}
+            Story Radio
           </h2>
-          <p className="mt-0.5 text-[13px] text-[#555550]">{copy.audio.subtitle}</p>
+          <p className="mt-0.5 text-[13px] text-[#555550]">
+            Two friendly voices chat about your book like a fun little show!
+          </p>
         </div>
 
         <button
@@ -130,7 +132,7 @@ export function RadioTab({ book }: { book: Book }) {
           ) : (
             <>
               <Headphones className="h-4 w-4" />
-              <span>{copy.audio.generateBtn}</span>
+              <span>Make My Story Show!</span>
             </>
           )}
         </button>
@@ -149,9 +151,7 @@ export function RadioTab({ book }: { book: Book }) {
       {segments.length === 0 ? (
         <div className="toem-card toem-halftone p-10 text-center">
           <p className="inline-block rounded-lg border-2 border-[#121212] bg-white px-5 py-2.5 text-[13px] font-bold">
-            {lang === "ta"
-              ? "இந்தப் புத்தகத்தின் இரு குரல் தமிழ் ஆடியோ சுருக்கத்தை உருவாக்க மேலே கிளிக் செய்யுங்கள்."
-              : "Click Generate Audio Overview above to record a two-voice Tamil podcast for this notebook."}
+            Tap &ldquo;Make My Story Show!&rdquo; to hear two friends talk about your book!
           </p>
         </div>
       ) : (

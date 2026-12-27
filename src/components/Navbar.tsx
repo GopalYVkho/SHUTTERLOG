@@ -26,7 +26,7 @@ export function Navbar() {
                 SHUTTERLOG
               </span>
               <span className="font-toem-mono hidden text-[9px] font-bold uppercase tracking-widest text-[#6b6b66] sm:block">
-                CAMP NOTEBOOK
+                STORY CAMP
               </span>
             </span>
           </Link>
@@ -50,7 +50,7 @@ export function Navbar() {
               className="toem-btn-ink inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[12.5px] font-bold"
             >
               <Plus className="h-4 w-4" />
-              <span>New Notebook</span>
+              <span>Add a Book</span>
             </Link>
           )}
         </div>

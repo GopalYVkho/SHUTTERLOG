@@ -188,10 +188,10 @@ export function QuestsTab({ book }: { book: Book }) {
       <div className="toem-card flex flex-wrap items-center justify-between gap-4 p-5">
         <div>
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-            FLASHCARD DECK · 105B + PRISM
+            3 FUN CARDS!
           </p>
           <h2 className="font-toem-display text-[22px] font-bold text-[#121212]">
-            {copy.learn.title}
+            Today&apos;s Fun Quiz
           </h2>
         </div>
 
@@ -228,12 +228,12 @@ export function QuestsTab({ book }: { book: Book }) {
             ) : lessons.length > 0 ? (
               <>
                 <RefreshCw className="h-4 w-4" />
-                <span>{copy.learn.regenerateBtn}</span>
+                <span>New Quiz!</span>
               </>
             ) : (
               <>
                 <Sparkles className="h-4 w-4" />
-                <span>{copy.learn.generateBtn}</span>
+                <span>Make 3 Fun Cards!</span>
               </>
             )}
           </button>
@@ -253,9 +253,7 @@ export function QuestsTab({ book }: { book: Book }) {
       {lessons.length === 0 ? (
         <div className="toem-card toem-halftone p-10 text-center">
           <p className="inline-block rounded-lg border-2 border-[#121212] bg-white px-5 py-2.5 text-[13.5px] font-bold">
-            {lang === "ta"
-              ? "இந்தப் புத்தகத்திலிருந்து 3 flashcard பாடங்களை உருவாக்க மேலே உள்ள பொத்தானை அழுத்துங்கள்."
-              : "Click Generate 3 Lessons above to build today's flashcard deck."}
+            Tap &ldquo;Make 3 Fun Cards!&rdquo; to play a quiz from your book!
           </p>
         </div>
       ) : (
@@ -309,7 +307,7 @@ export function QuestsTab({ book }: { book: Book }) {
                         </span>
                         <div className="flex items-center gap-2">
                           {currentLesson.completed && (
-                            <span className="toem-stamp">CLEARED ★</span>
+                            <span className="toem-stamp">YAY! ★</span>
                           )}
                           <span className="font-toem-mono rounded-full border-2 border-[#121212] bg-[#f4f4ee] px-2.5 py-0.5 text-[10px] font-bold">
                             PAGE {String(currentLesson.pageNumber).padStart(2, "0")}
@@ -336,7 +334,7 @@ export function QuestsTab({ book }: { book: Book }) {
                         className="toem-btn-ink inline-flex items-center gap-2 px-5 py-2.5 text-[13.5px] font-bold cursor-pointer"
                       >
                         <RotateCw className="h-4 w-4" />
-                        <span>{lang === "ta" ? "Quiz-ஐத் திருப்பு" : "Flip to Quiz"}</span>
+                        <span>Try the Quiz!</span>
                       </button>
                     </div>
                   </div>
@@ -346,10 +344,10 @@ export function QuestsTab({ book }: { book: Book }) {
                     <div className="rounded-xl border-2 border-[#121212] bg-white p-5 space-y-3.5">
                       <div className="flex items-center justify-between gap-2 border-b-2 border-dashed border-[#121212] pb-2.5">
                         <span className="font-toem-mono text-[10px] font-bold uppercase text-[#6b6b66]">
-                          BACK · QUIZ (PRISM)
+                          QUIZ TIME!
                         </span>
                         {currentLesson.completed && (
-                          <span className="toem-stamp">CLEARED ★</span>
+                          <span className="toem-stamp">YAY! ★</span>
                         )}
                       </div>
 
@@ -373,7 +371,7 @@ export function QuestsTab({ book }: { book: Book }) {
                               handleGrade(currentLesson);
                             }
                           }}
-                          placeholder={copy.learn.answerPlaceholder}
+                          placeholder="Type your answer here..."
                           className="toem-input flex-1 px-4 py-2.5 text-[14px]"
                         />
                         <button
@@ -391,7 +389,7 @@ export function QuestsTab({ book }: { book: Book }) {
                               <span>{copy.learn.checking}</span>
                             </>
                           ) : (
-                            <span>{copy.learn.checkBtn}</span>
+                            <span>Check It!</span>
                           )}
                         </button>
                       </div>

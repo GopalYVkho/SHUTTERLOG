@@ -110,10 +110,10 @@ export function MultiPagePicker({
           <div className="rounded-2xl border-[2.5px] border-[#121212] bg-white px-6 py-5 shadow-[3px_3px_0_#121212]">
             <Camera className="mx-auto h-9 w-9 text-[#121212]" />
             <p className="mt-2.5 text-[15px] font-bold text-[#121212]">
-              Drop PDF or multiple page screenshots here
+              Drop your book photos here!
             </p>
             <p className="mt-1 text-[12px] text-[#6b6b66]">
-              Select 1 or many photos from the same book (max 15 MB per file)
+              Pick 1 or lots of photos from the same book
             </p>
           </div>
         </div>
@@ -135,7 +135,7 @@ export function MultiPagePicker({
         >
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <span className="font-toem-mono text-[11px] font-bold uppercase text-[#121212]">
-              {items.length} {items.length === 1 ? "FILE" : "FILES"} QUEUED · USE ARROWS TO REORDER
+              {items.length} {items.length === 1 ? "PAGE" : "PAGES"} READY · USE ARROWS TO SORT
             </span>
             <button
               type="button"

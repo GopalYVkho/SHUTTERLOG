@@ -27,19 +27,16 @@ export function VoiceLangModal() {
 
         <div className="space-y-1.5">
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-            WELCOME TO SHUTTERLOG
+            HI FRIEND! WELCOME TO SHUTTERLOG
           </p>
           <h2
             id="voice-lang-title"
             className="font-toem-display text-[26px] font-bold leading-tight text-[#121212]"
           >
-            Choose Voice Language
+            Pick Your Voice!
           </h2>
           <p className="text-[13.5px] text-[#555550]">
-            The app stays in English. Pick the language you want for{" "}
-            <span className="font-bold text-[#121212]">Play Voice</span>,{" "}
-            <span className="font-bold text-[#121212]">Buddy Chat</span>, and{" "}
-            <span className="font-bold text-[#121212]">Radio</span>.
+            Which voice should read stories and chat with you?
           </p>
         </div>
 
@@ -68,7 +65,7 @@ export function VoiceLangModal() {
         </div>
 
         <p className="font-toem-mono text-[10px] text-[#6b6b66]">
-          You can change this anytime in Camp Radio.
+          You can switch anytime in Happy Note!
         </p>
       </div>
     </div>

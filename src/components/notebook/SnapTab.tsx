@@ -213,13 +213,13 @@ export function SnapTab({
       <div className="space-y-5 lg:col-span-6">
         <form onSubmit={handleAsk} className="toem-card p-4 space-y-3">
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-            SNAP Q&amp;A · 105B + SAARAS V4
+            ASK ME ABOUT THIS BOOK!
           </p>
           <textarea
             rows={3}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder={copy.ask.placeholder}
+            placeholder="Ask me anything from your book..."
             className="toem-input w-full resize-none p-3.5 text-[14.5px]"
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -286,7 +286,7 @@ export function SnapTab({
           {history.length === 0 ? (
             <div className="toem-card toem-halftone p-8 text-center">
               <p className="inline-block rounded-lg border-2 border-[#121212] bg-white px-4 py-2 text-[13px] font-bold">
-                {copy.ask.emptyHint}
+                Ask me a question or tap the mic to talk!
               </p>
             </div>
           ) : (
@@ -299,11 +299,11 @@ export function SnapTab({
                   {entry.foundInSource ? (
                     <span className="toem-stamp shrink-0">
                       <Check className="h-3.5 w-3.5 stroke-[3]" />
-                      SOURCE OK
+                      FOUND IT!
                     </span>
                   ) : (
                     <span className="toem-stamp toem-stamp-red shrink-0">
-                      NOT FOUND ?
+                      NOT IN BOOK!
                     </span>
                   )}
                 </div>
@@ -368,7 +368,7 @@ export function SnapTab({
           <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#121212] pb-3">
             <div>
               <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-                FIELD NOTEBOOK
+                BOOK PAGE
               </p>
               <h2 className="font-toem-display text-[20px] font-bold text-[#121212]">
                 {copy.ask.sourcePanelTitle}

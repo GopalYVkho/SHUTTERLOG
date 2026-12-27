@@ -87,7 +87,7 @@ function NotebookContent() {
     return (
       <div className="toem-card flex items-center justify-center gap-2 p-12 font-toem-mono text-[13px] font-bold">
         <Loader2 className="h-4 w-4 animate-spin" />
-        LOADING NOTEBOOK...
+        OPENING YOUR BOOK...
       </div>
     );
   }
@@ -96,22 +96,22 @@ function NotebookContent() {
     return (
       <div className="toem-card p-10 text-center space-y-4">
         <p className="font-toem-display text-[22px] font-bold">
-          {lang === "ta" ? "இந்தப் புத்தகம் கிடைக்கவில்லை." : "Notebook not found."}
+          Oops! We couldn&apos;t find this book.
         </p>
         <Link href="/" className="toem-btn-ink inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-bold">
           <ArrowLeft className="h-4 w-4" />
-          <span>{lang === "ta" ? "முகாமுக்குத் திரும்பு" : "Back to Camp"}</span>
+          <span>Back to Camp</span>
         </Link>
       </div>
     );
   }
 
   const tabs: { id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: "album", label: lang === "ta" ? "ஆல்பம்" : "Album", icon: ImageIcon },
-    { id: "snap", label: lang === "ta" ? "கேள் (Snap)" : "Snap", icon: Camera },
-    { id: "chat", label: lang === "ta" ? "நண்பன் Chat" : "Buddy Chat", icon: MessageCircle },
-    { id: "quests", label: lang === "ta" ? "பணிகள்" : "Quests", icon: CheckSquare },
-    { id: "radio", label: lang === "ta" ? "வானொலி" : "Radio", icon: Headphones },
+    { id: "album", label: "Pages", icon: ImageIcon },
+    { id: "snap", label: "Ask Me!", icon: Camera },
+    { id: "chat", label: "Chat Friend", icon: MessageCircle },
+    { id: "quests", label: "Fun Quiz", icon: CheckSquare },
+    { id: "radio", label: "Story Radio", icon: Headphones },
   ];
 
   return (
@@ -129,7 +129,7 @@ function NotebookContent() {
             </Link>
             <div className="min-w-0">
               <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-                NOTEBOOK · {book.pageCount}P · {book.language}
+                MY BOOK · {book.pageCount} {book.pageCount === 1 ? "PAGE" : "PAGES"}
               </p>
               <h1 className="font-toem-display truncate text-[22px] font-bold leading-tight text-[#121212] sm:text-[26px]">
                 {book.title}
@@ -141,7 +141,7 @@ function NotebookContent() {
         {/* NotebookLM-style TOEM 4-Tab Bar */}
         <div
           role="tablist"
-          aria-label="Notebook modes"
+          aria-label="Book activities"
           className="flex items-center gap-2 overflow-x-auto border-t-2 border-dashed border-[#d4d4cc] pt-3"
         >
           {tabs.map((item) => {

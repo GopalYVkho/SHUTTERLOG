@@ -84,11 +84,11 @@ export default function UploadPage() {
         );
       }
 
-      setProgressText("Saving notebook...");
+      setProgressText("Saving your book...");
       setProgressPct(100);
 
       const finalTitle =
-        title.trim() || items[0].file.name.replace(/\.[^/.]+$/, "") || "Untitled Notebook";
+        title.trim() || items[0].file.name.replace(/\.[^/.]+$/, "") || "My Book";
 
       const renumbered: BookChunk[] = collectedChunks.map((c, idx) => ({
         ...c,
@@ -154,13 +154,13 @@ export default function UploadPage() {
         </Link>
         <div>
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-            NEW NOTEBOOK · DOCUMENT AI
+            MAGIC PAGE READER
           </p>
           <h1 className="font-toem-display text-[28px] font-bold leading-tight text-[#121212]">
-            Create New Notebook
+            Add a New Book!
           </h1>
           <p className="text-[13px] text-[#555550]">
-            Upload one PDF or multiple screenshots from the same book — reorder pages before extracting.
+            Take photos of your book pages and drop them here. You can put them in order too!
           </p>
         </div>
       </div>
@@ -187,7 +187,7 @@ export default function UploadPage() {
               value={title}
               disabled={uploading}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g., Thirukkural – Chapter 1"
+              placeholder="e.g., My Story Book"
               className="toem-input w-full px-3.5 py-2.5 text-[14px]"
             />
           </div>
@@ -245,15 +245,15 @@ export default function UploadPage() {
           {uploading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Extracting with Sarvam Vision...</span>
+              <span>Reading your pages...</span>
             </>
           ) : (
             <>
               <UploadCloud className="h-4 w-4" />
               <span>
                 {items.length > 1
-                  ? `Extract ${items.length} Pages with Sarvam Vision`
-                  : "Extract with Sarvam Vision"}
+                  ? `Read My ${items.length} Pages!`
+                  : "Read My Pages!"}
               </span>
             </>
           )}

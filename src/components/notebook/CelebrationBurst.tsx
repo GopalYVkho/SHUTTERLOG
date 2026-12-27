@@ -89,7 +89,7 @@ export function CelebrationBurst({
               <Flame className="anim-flame h-11 w-11 fill-white text-white" />
             </div>
             <span className="anim-stamp-slam toem-stamp toem-stamp-red mt-4 inline-flex">
-              {payload.lang === "ta" ? "தொடர்ச்சி நீண்டது!" : "STREAK EXTENDED!"}
+              SUPER STREAK!
             </span>
             <p className="font-toem-display mt-2 text-[44px] font-bold leading-none text-[#121212]">
               {payload.newStreak} {payload.lang === "ta" ? "நாள்" : "DAY"}
@@ -111,13 +111,7 @@ export function CelebrationBurst({
               +{payload.xpAdded} XP
             </p>
             <span className="anim-stamp-slam toem-stamp mt-3 inline-flex">
-              {payload.allDone
-                ? payload.lang === "ta"
-                  ? "3/3 முடிந்தது! ★"
-                  : "ALL 3 CLEARED! ★"
-                : payload.lang === "ta"
-                  ? "சரியான பதில்! ✓"
-                  : "STAMP EARNED! ✓"}
+              {payload.allDone ? "YOU DID ALL 3! ★" : "YAY! NICE JOB! ★"}
             </span>
           </>
         )}

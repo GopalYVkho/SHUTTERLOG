@@ -136,10 +136,10 @@ export function AlbumTab({
     <div className="space-y-6">
       <ConfirmModal
         open={confirmOpen}
-        title="Delete Notebook?"
-        message={`Remove "${book.title}" along with its pages, Q&A, chat, and lessons?`}
-        confirmLabel="Delete"
-        cancelLabel="Cancel"
+        title="Remove This Book?"
+        message={`Bye-bye "${book.title}"? All its pages, chats, and quiz stars will go away.`}
+        confirmLabel="Yes, Remove"
+        cancelLabel="Keep It"
         onConfirm={handleDeleteNotebook}
         onCancel={() => setConfirmOpen(false)}
       />
@@ -147,25 +147,24 @@ export function AlbumTab({
       <ConfirmModal
         open={Boolean(deletePageId)}
         title={`Remove Page ${targetPageNum ?? ""}?`}
-        message="This page will be removed and remaining pages will be renumbered automatically."
-        confirmLabel="Remove Page"
-        cancelLabel="Cancel"
+        message="This page will go away and the other pages will stay in order."
+        confirmLabel="Remove It"
+        cancelLabel="Keep It"
         onConfirm={handleDeletePage}
         onCancel={() => setDeletePageId(null)}
       />
 
-      {/* Notebook metadata strip */}
+      {/* Book header strip */}
       <div className="toem-card flex flex-wrap items-center justify-between gap-4 p-5">
         <div>
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-            DARKROOM · DOCUMENT AI
+            MY BOOK PAGES
           </p>
           <h2 className="font-toem-display text-[22px] font-bold text-[#121212]">
             {book.title}
           </h2>
           <p className="font-toem-mono mt-0.5 text-[11px] font-bold text-[#6b6b66]">
-            {book.pageCount} {book.pageCount === 1 ? "PAGE" : "PAGES"} · {book.language} ·{" "}
-            {book.filename}
+            {book.pageCount} {book.pageCount === 1 ? "PAGE" : "PAGES"}
           </p>
         </div>
 
@@ -188,7 +187,7 @@ export function AlbumTab({
             className="inline-flex items-center gap-1.5 rounded-full border-[2.5px] border-[#dc2626] bg-[#fff5f5] px-4 py-2 text-[12.5px] font-bold text-[#dc2626] hover:bg-[#dc2626] hover:text-white transition cursor-pointer"
           >
             <Trash2 className="h-4 w-4" />
-            <span>Delete Notebook</span>
+            <span>Remove Book</span>
           </button>
         </div>
       </div>
@@ -198,13 +197,13 @@ export function AlbumTab({
         <div className="toem-card p-5 space-y-4">
           <div>
             <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-              APPEND TO &ldquo;{book.title.toUpperCase()}&rdquo;
+              ADD TO &ldquo;{book.title.toUpperCase()}&rdquo;
             </p>
             <h3 className="font-toem-display text-[20px] font-bold text-[#121212]">
-              Add More Screenshots or PDF Pages
+              Add More Book Photos!
             </h3>
             <p className="text-[12.5px] text-[#555550]">
-              New pages will continue from Page {String(book.chunks.length + 1).padStart(2, "0")}.
+              New photos will start at Page {String(book.chunks.length + 1).padStart(2, "0")}.
             </p>
           </div>
 

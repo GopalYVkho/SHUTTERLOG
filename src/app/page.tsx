@@ -162,14 +162,14 @@ export default function HomePage() {
     <div className="space-y-8">
       <ConfirmModal
         open={Boolean(deleteTarget)}
-        title="Delete Notebook?"
+        title="Remove This Book?"
         message={
           deleteTarget
-            ? `Remove "${deleteTarget.title}" along with its pages, Q&A, chat, and lessons?`
+            ? `Bye-bye "${deleteTarget.title}"? All its pages, chats, and quiz stars will go away.`
             : ""
         }
-        confirmLabel="Delete"
-        cancelLabel="Cancel"
+        confirmLabel="Yes, Remove"
+        cancelLabel="Keep It"
         onConfirm={confirmDeleteBook}
         onCancel={() => setDeleteTarget(null)}
       />
@@ -178,10 +178,10 @@ export default function HomePage() {
         <div className="font-toem-mono flex flex-wrap items-center justify-between gap-2 pb-4 text-[11px] font-bold uppercase tracking-wider text-[#6b6b66]">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-[#dc2626] animate-pulse" />
-            REC · READING CAMP
+            HI EXPLORER!
           </span>
           <span>
-            STREAK {String(progress.streak).padStart(2, "0")} · XP {String(progress.xp).padStart(3, "0")} · QUESTS {lessonsDone}/3
+            DAYS {String(progress.streak).padStart(2, "0")} · STARS {String(progress.xp).padStart(3, "0")} · QUIZ {lessonsDone}/3
           </span>
         </div>
 
@@ -189,7 +189,7 @@ export default function HomePage() {
           <div className="space-y-4 md:col-span-6">
             <span className="toem-stamp">
               <Stamp className="h-3.5 w-3.5" />
-              {lang === "ta" ? "தமிழ் புத்தக முகாம்" : "Reading Camp"}
+              {lang === "ta" ? "தமிழ் புத்தக முகாம்" : "Story Camp"}
             </span>
 
             <h1 className="font-toem-display text-[36px] font-bold leading-[1.08] tracking-tight text-[#121212] sm:text-[44px]">
@@ -201,9 +201,9 @@ export default function HomePage() {
                 </>
               ) : (
                 <>
-                  Your Reading
+                  Let&apos;s Read &amp;
                   <br />
-                  Notebooks
+                  Have Fun!
                 </>
               )}
             </h1>
@@ -211,7 +211,7 @@ export default function HomePage() {
             <p className="max-w-md text-[15px] leading-relaxed text-[#3a3a36]">
               {lang === "ta"
                 ? "கீழே உள்ள ஒரு புத்தகத்தைத் திறக்கவும் — Album, Snap Q&A, Quests, Radio அனைத்தும் உள்ளே இருக்கும்."
-                : "Open any book notebook below to access its Album, Snap Q&A, daily Quests, and Tamil Radio."}
+                : "Tap any book below to see its pages, ask cool questions, play a fun quiz, or listen to a story show!"}
             </p>
 
             {/* Compact stats */}
@@ -219,7 +219,7 @@ export default function HomePage() {
               <div className="toem-card-sm inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-bold">
                 <Flame className="h-4 w-4" />
                 <span>{progress.streak}</span>
-                <span className="text-[11px] font-normal text-[#6b6b66]">{copy.home.streakLabel}</span>
+                <span className="text-[11px] font-normal text-[#6b6b66]">Days</span>
               </div>
               <div className="toem-card-sm inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-bold">
                 <Zap className="h-4 w-4" />
@@ -236,21 +236,21 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* NOTEBOOKLM-STYLE: Your Book Snapshots Grid */}
+      {/* Books Grid */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-              NOTEBOOKS · {books.length}
+              MY SHELF · {books.length}
             </p>
             <h2 className="font-toem-display text-[24px] font-bold text-[#121212]">
-              {lang === "ta" ? "Your Book Snapshots" : "Your Book Snapshots"}
+              My Story Books
             </h2>
           </div>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {/* Create New Notebook Card (always first, just like NotebookLM!) */}
+          {/* Add a Book Card */}
           <Link
             href="/upload"
             className="toem-polaroid toem-halftone flex min-h-[210px] flex-col items-center justify-center text-center"
@@ -260,10 +260,10 @@ export default function HomePage() {
                 <Plus className="h-6 w-6" />
               </span>
               <p className="mt-3 text-[15px] font-bold text-[#121212]">
-                {lang === "ta" ? "புதிய புத்தகம் சேர்" : "New Notebook"}
+                Add a Book!
               </p>
               <p className="font-toem-mono mt-0.5 text-[10px] font-bold text-[#6b6b66]">
-                PDF / PHOTO
+                SNAP OR UPLOAD
               </p>
             </div>
           </Link>
@@ -314,14 +314,14 @@ export default function HomePage() {
         <div className="space-y-1 max-w-2xl">
           <div className="flex items-center gap-2 font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
             <Headphones className="h-3.5 w-3.5 text-[#121212]" />
-            <span>CAMP RADIO · 105B + BULBUL</span>
+            <span>HAPPY NOTE</span>
           </div>
           <p className="text-[14.5px] font-medium text-[#121212]">
             “{reminder
               ? aiLang === "ta"
                 ? reminder.messageTa
                 : reminder.messageEn
-              : "Let's read for 5 cozy minutes today. Open a notebook and start your quests!"}”
+              : "Yay! Let's read a fun page today and win a shiny star!"}”
           </p>
           {reminderError && <p className="text-[12px] text-[#dc2626]">{reminderError}</p>}
         </div>
@@ -364,7 +364,7 @@ export default function HomePage() {
             ) : (
               <Sparkles className="h-3.5 w-3.5" />
             )}
-            <span>{copy.home.reminderBtn}</span>
+            <span>New Note</span>
           </button>
           <button
             type="button"
@@ -373,7 +373,7 @@ export default function HomePage() {
             className="toem-btn-ink inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[12px] font-bold cursor-pointer disabled:opacity-50"
           >
             <Volume2 className={`h-3.5 w-3.5 ${playingVoice ? "animate-pulse" : ""}`} />
-            <span>{copy.home.listenBtn}</span>
+            <span>Read to Me!</span>
           </button>
         </div>
       </section>

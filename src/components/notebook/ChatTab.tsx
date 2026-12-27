@@ -199,19 +199,19 @@ export function ChatTab({ book }: { book: Book }) {
           "என்னை ஒரு சுவாரஸ்யமான கேள்வி கேள்!",
         ]
       : [
-          "What's the main takeaway from this book?",
-          "Explain it to me with a simple example",
-          "Quiz me casually like a friend!",
+          "What happened in this story?",
+          "Tell me in super easy words!",
+          "Ask me a fun question!",
         ];
 
   return (
     <div className="toem-card flex flex-col overflow-hidden">
       <ConfirmModal
         open={confirmResetOpen}
-        title="Reset Chat?"
-        message="Clear this buddy conversation and start fresh?"
-        confirmLabel="Clear Chat"
-        cancelLabel="Cancel"
+        title="Start a New Chat?"
+        message="Clear our old messages and chat fresh?"
+        confirmLabel="Yes, Start Fresh"
+        cancelLabel="Keep Chat"
         onConfirm={handleReset}
         onCancel={() => setConfirmResetOpen(false)}
       />
@@ -223,10 +223,10 @@ export function ChatTab({ book }: { book: Book }) {
           </span>
           <div>
             <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-              BUDDY CHAT · SARVAM-105B-CONVERSATIONS
+              YOUR READING PAL
             </p>
             <h2 className="font-toem-display text-[20px] font-bold leading-tight text-[#121212]">
-              {lang === "ta" ? "படி நண்பனுடன் உரையாடு" : "Reading Buddy Chat"}
+              Chat Friend!
             </h2>
           </div>
         </div>
@@ -250,12 +250,10 @@ export function ChatTab({ book }: { book: Book }) {
         ) : messages.length === 0 ? (
           <div className="mx-auto max-w-lg rounded-2xl border-[2.5px] border-[#121212] bg-white p-6 text-center shadow-[4px_4px_0_#121212]">
             <p className="font-toem-display text-[20px] font-bold text-[#121212]">
-              {lang === "ta" ? "வணக்கம் நண்பா! பேச ஆரம்பிக்கலாமா?" : "Hey buddy! Ready to discuss?"}
+              Hi friend! Let&apos;s talk about your book!
             </p>
             <p className="mt-1 text-[13px] text-[#555550]">
-              {lang === "ta"
-                ? `“${book.title}” புத்தகத்தைப் பற்றி சுதந்திரமா பேசுங்க — பழைய messages-ம் நினைவில் இருக்கும்.`
-                : `Chat naturally about “${book.title}” — I remember our full conversation and cite pages!`}
+              Ask me anything about &ldquo;{book.title}&rdquo; — we can chat and learn together!
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               {starters.map((s) => (
@@ -365,7 +363,7 @@ export function ChatTab({ book }: { book: Book }) {
               ? "border-[#dc2626] bg-[#dc2626] text-white animate-pulse"
               : "border-[#121212] bg-white text-[#121212] hover:bg-[#f2f2ec]"
           }`}
-          aria-label="Speak message (Saaras)"
+          aria-label="Tap to talk"
         >
           {transcribing ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -380,11 +378,7 @@ export function ChatTab({ book }: { book: Book }) {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={
-            lang === "ta"
-              ? "நண்பனிடம் புத்தகத்தைப் பற்றிப் பேசுங்கள்..."
-              : "Chat with your reading buddy..."
-          }
+          placeholder="Say hi or ask your friend..."
           className="toem-input h-11 flex-1 px-4 text-[14px]"
         />
 
