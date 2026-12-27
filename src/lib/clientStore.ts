@@ -2,11 +2,21 @@
 
 import type { Book, ChatTurnEntry, DailyLesson, ProgressState, QAEntry } from "./types";
 
-const BOOKS_KEY = "shutterlog-books-v1";
-const QA_KEY = "shutterlog-qa-v1";
-const CHAT_KEY = "shutterlog-chat-v1";
-const LESSONS_KEY = "shutterlog-lessons-v1";
-const PROGRESS_KEY = "shutterlog-progress-v1";
+let activeScope = "guest";
+
+export function setClientScope(userId?: string | null): void {
+  activeScope = userId && userId.trim() ? userId.trim() : "guest";
+}
+
+function scopedKey(base: string): string {
+  return `${base}::${activeScope}`;
+}
+
+const BOOKS_BASE = "shutterlog-books-v1";
+const QA_BASE = "shutterlog-qa-v1";
+const CHAT_BASE = "shutterlog-chat-v1";
+const LESSONS_BASE = "shutterlog-lessons-v1";
+const PROGRESS_BASE = "shutterlog-progress-v1";
 
 function safeParse<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
@@ -28,9 +38,23 @@ function safeSave(key: string, value: unknown): void {
   }
 }
 
+/**
+ * Remove any legacy un-scoped keys so signed-in user books never leak to guests after logout.
+ */
+export function purgeLegacyUnscopedKeys(): void {
+  if (typeof window === "undefined") return;
+  try {
+    for (const k of [BOOKS_BASE, QA_BASE, CHAT_BASE, LESSONS_BASE, PROGRESS_BASE]) {
+      window.localStorage.removeItem(k);
+    }
+  } catch {
+    // ignore
+  }
+}
+
 // --- Books ---
 export function getClientBooks(): Book[] {
-  return safeParse<Book[]>(BOOKS_KEY, []);
+  return safeParse<Book[]>(scopedKey(BOOKS_BASE), []);
 }
 
 export function getClientBook(id: string): Book | undefined {
@@ -38,66 +62,69 @@ export function getClientBook(id: string): Book | undefined {
 }
 
 export function saveClientBook(book: Book): void {
+  const key = scopedKey(BOOKS_BASE);
   const list = getClientBooks().filter((b) => b.id !== book.id);
   list.unshift(book);
-  safeSave(BOOKS_KEY, list);
+  safeSave(key, list);
 }
 
 export function deleteClientBook(id: string): void {
   safeSave(
-    BOOKS_KEY,
+    scopedKey(BOOKS_BASE),
     getClientBooks().filter((b) => b.id !== id)
   );
   safeSave(
-    QA_KEY,
-    safeParse<QAEntry[]>(QA_KEY, []).filter((q) => q.bookId !== id)
+    scopedKey(QA_BASE),
+    safeParse<QAEntry[]>(scopedKey(QA_BASE), []).filter((q) => q.bookId !== id)
   );
   safeSave(
-    CHAT_KEY,
-    safeParse<ChatTurnEntry[]>(CHAT_KEY, []).filter((m) => m.bookId !== id)
+    scopedKey(CHAT_BASE),
+    safeParse<ChatTurnEntry[]>(scopedKey(CHAT_BASE), []).filter((m) => m.bookId !== id)
   );
   safeSave(
-    LESSONS_KEY,
-    safeParse<DailyLesson[]>(LESSONS_KEY, []).filter((l) => l.bookId !== id)
+    scopedKey(LESSONS_BASE),
+    safeParse<DailyLesson[]>(scopedKey(LESSONS_BASE), []).filter((l) => l.bookId !== id)
   );
 }
 
 // --- Q&A ---
 export function getClientQA(bookId: string): QAEntry[] {
-  return safeParse<QAEntry[]>(QA_KEY, []).filter((q) => q.bookId === bookId);
+  return safeParse<QAEntry[]>(scopedKey(QA_BASE), []).filter((q) => q.bookId === bookId);
 }
 
 export function saveClientQA(bookId: string, entries: QAEntry[]): void {
-  const others = safeParse<QAEntry[]>(QA_KEY, []).filter((q) => q.bookId !== bookId);
-  safeSave(QA_KEY, [...entries.slice(0, 30), ...others].slice(0, 80));
+  const key = scopedKey(QA_BASE);
+  const others = safeParse<QAEntry[]>(key, []).filter((q) => q.bookId !== bookId);
+  safeSave(key, [...entries.slice(0, 30), ...others].slice(0, 80));
 }
 
 // --- Buddy Chat ---
 export function getClientChat(bookId: string): ChatTurnEntry[] {
-  return safeParse<ChatTurnEntry[]>(CHAT_KEY, []).filter((m) => m.bookId === bookId);
+  return safeParse<ChatTurnEntry[]>(scopedKey(CHAT_BASE), []).filter((m) => m.bookId === bookId);
 }
 
 export function saveClientChat(bookId: string, messages: ChatTurnEntry[]): void {
-  const others = safeParse<ChatTurnEntry[]>(CHAT_KEY, []).filter((m) => m.bookId !== bookId);
-  safeSave(CHAT_KEY, [...others, ...messages.slice(-60)]);
+  const key = scopedKey(CHAT_BASE);
+  const others = safeParse<ChatTurnEntry[]>(key, []).filter((m) => m.bookId !== bookId);
+  safeSave(key, [...others, ...messages.slice(-60)]);
 }
 
 // --- Daily Lessons ---
 export function getClientLessons(bookId: string): DailyLesson[] {
-  return safeParse<DailyLesson[]>(LESSONS_KEY, []).filter((l) => l.bookId === bookId);
+  return safeParse<DailyLesson[]>(scopedKey(LESSONS_BASE), []).filter((l) => l.bookId === bookId);
 }
 
 export function saveClientLessons(bookId: string, lessons: DailyLesson[]): void {
-  const others = safeParse<DailyLesson[]>(LESSONS_KEY, []).filter((l) => l.bookId !== bookId);
-  safeSave(LESSONS_KEY, [...others, ...lessons]);
+  const key = scopedKey(LESSONS_BASE);
+  const others = safeParse<DailyLesson[]>(key, []).filter((l) => l.bookId !== bookId);
+  safeSave(key, [...others, ...lessons]);
 }
 
 // --- Progress ---
 export function getClientProgress(): ProgressState | null {
-  return safeParse<ProgressState | null>(PROGRESS_KEY, null);
+  return safeParse<ProgressState | null>(scopedKey(PROGRESS_BASE), null);
 }
 
 export function saveClientProgress(progress: ProgressState): void {
-  safeSave(PROGRESS_KEY, progress);
+  safeSave(scopedKey(PROGRESS_BASE), progress);
 }
-

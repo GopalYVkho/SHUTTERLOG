@@ -235,13 +235,18 @@ export async function listBooks(userId = "guest"): Promise<
   }));
 }
 
-export async function getBookById(id: string): Promise<Book | undefined> {
+export async function getBookById(id: string, userId?: string): Promise<Book | undefined> {
   if (!isMySQLEnabled()) return jsonGetBookById(id);
   const pool = await getMysqlPool();
-  const [bookRows] = await pool.query<RowDataPacket[]>(
-    "SELECT * FROM books WHERE id = ? LIMIT 1",
-    [id]
-  );
+  const [bookRows] = userId
+    ? await pool.query<RowDataPacket[]>(
+        "SELECT * FROM books WHERE id = ? AND user_id = ? LIMIT 1",
+        [id, userId]
+      )
+    : await pool.query<RowDataPacket[]>(
+        "SELECT * FROM books WHERE id = ? LIMIT 1",
+        [id]
+      );
   const b = bookRows[0];
   if (!b) return undefined;
 
@@ -342,10 +347,12 @@ export async function upsertBookChunks(
   return target;
 }
 
-export async function deleteBook(id: string): Promise<boolean> {
+export async function deleteBook(id: string, userId?: string): Promise<boolean> {
   if (!isMySQLEnabled()) return jsonDeleteBook(id);
   const pool = await getMysqlPool();
-  const [res] = await pool.query("DELETE FROM books WHERE id = ?", [id]);
+  const [res] = userId
+    ? await pool.query("DELETE FROM books WHERE id = ? AND user_id = ?", [id, userId])
+    : await pool.query("DELETE FROM books WHERE id = ?", [id]);
   const affected = (res as { affectedRows?: number }).affectedRows ?? 0;
   return affected > 0;
 }

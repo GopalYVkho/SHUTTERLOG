@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { LogOut } from "lucide-react";
 import { useToast } from "./ToastContext";
+import { purgeLegacyUnscopedKeys, setClientScope } from "@/lib/clientStore";
 
 function GoogleIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -50,6 +51,12 @@ export function GoogleSignInButton({
     return null;
   }
 
+  const handleSignOut = () => {
+    purgeLegacyUnscopedKeys();
+    setClientScope("guest");
+    signOut({ callbackUrl: "/" });
+  };
+
   if (session?.user) {
     if (compact) {
       return (
@@ -71,7 +78,7 @@ export function GoogleSignInButton({
           </span>
           <button
             type="button"
-            onClick={() => signOut()}
+            onClick={handleSignOut}
             title="Sign out"
             aria-label="Sign out"
             className="rounded-full p-0.5 text-[#555550] hover:bg-[#121212] hover:text-white transition cursor-pointer"
@@ -88,7 +95,7 @@ export function GoogleSignInButton({
         <span>Signed in as {session.user.name || session.user.email}</span>
         <button
           type="button"
-          onClick={() => signOut()}
+          onClick={handleSignOut}
           className="ml-1 rounded-full border border-[#121212] px-2.5 py-0.5 text-[11px] hover:bg-[#121212] hover:text-white transition cursor-pointer"
         >
           Sign out

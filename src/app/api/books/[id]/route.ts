@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { deleteBook, getBookById, getBookQA, upsertBookChunks } from "@/lib/storage";
+import { getCurrentUserId } from "@/lib/auth";
 import type { Book, BookChunk } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -9,7 +10,8 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-  const book = await getBookById(id);
+  const userId = await getCurrentUserId();
+  const book = await getBookById(id, userId);
   if (!book) {
     return NextResponse.json({ error: "Book not found" }, { status: 404 });
   }
@@ -46,7 +48,8 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-  const deleted = await deleteBook(id);
+  const userId = await getCurrentUserId();
+  const deleted = await deleteBook(id, userId);
   if (!deleted) {
     return NextResponse.json({ error: "Book not found" }, { status: 404 });
   }

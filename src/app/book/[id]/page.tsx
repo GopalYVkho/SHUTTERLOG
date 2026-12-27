@@ -3,6 +3,7 @@
 import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
+import { useSession } from "next-auth/react";
 import {
   ArrowLeft,
   Camera,
@@ -18,7 +19,7 @@ import { SnapTab } from "@/components/notebook/SnapTab";
 import { ChatTab } from "@/components/notebook/ChatTab";
 import { QuestsTab } from "@/components/notebook/QuestsTab";
 import { RadioTab } from "@/components/notebook/RadioTab";
-import { getClientBook, getClientQA, saveClientBook } from "@/lib/clientStore";
+import { getClientBook, getClientQA, saveClientBook, setClientScope } from "@/lib/clientStore";
 import type { Book, QAEntry } from "@/lib/types";
 
 type TabId = "album" | "snap" | "chat" | "quests" | "radio";
@@ -26,6 +27,7 @@ type TabId = "album" | "snap" | "chat" | "quests" | "radio";
 function NotebookContent() {
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
+  const { data: session, status: sessionStatus } = useSession();
   const { lang } = useLanguage();
 
   const initialTabParam = searchParams.get("tab");
@@ -45,10 +47,12 @@ function NotebookContent() {
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
-    if (!params?.id) return;
+    if (!params?.id || sessionStatus === "loading") return;
+    setClientScope(session?.user?.id || "guest");
     const bookId = params.id;
     setLoading(true);
-    fetch(`/api/books/${bookId}`)
+    setNotFound(false);
+    fetch(`/api/books/${bookId}`, { cache: "no-store" })
       .then(async (res) => {
         if (!res.ok) {
           // Fallback to browser cache on Vercel when serverless containers don't share /tmp
@@ -81,7 +85,7 @@ function NotebookContent() {
         }
       })
       .finally(() => setLoading(false));
-  }, [params?.id]);
+  }, [params?.id, session?.user?.id, sessionStatus]);
 
   if (loading) {
     return (

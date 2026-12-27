@@ -33,10 +33,17 @@ import {
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { RevealCard } from "@/components/RevealSection";
-import { deleteClientBook, getClientBooks, getClientProgress } from "@/lib/clientStore";
+import {
+  deleteClientBook,
+  getClientBooks,
+  getClientProgress,
+  purgeLegacyUnscopedKeys,
+  setClientScope,
+} from "@/lib/clientStore";
 import type { ProgressState } from "@/lib/types";
 
 interface DashboardData {
+  storageMode?: "mysql" | "vercel-tmp" | "local-json";
   progress: ProgressState;
   books: { id: string; title: string; pageCount: number; language: string }[];
   todayLessons: { id: string; completed: boolean }[];
@@ -46,7 +53,7 @@ interface DashboardData {
 const POLAROID_TILTS = ["-rotate-2", "rotate-1", "-rotate-1", "rotate-2"];
 
 export default function HomePage() {
-  const { data: session } = useSession();
+  const { data: session, status: sessionStatus } = useSession();
   const { lang, aiLang, setAiLang } = useLanguage();
   const copy = t(lang);
   const toast = useToast();
@@ -59,6 +66,9 @@ export default function HomePage() {
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
 
   const loadDashboard = () => {
+    purgeLegacyUnscopedKeys();
+    setClientScope(session?.user?.id || "guest");
+
     const localBooks = getClientBooks().map((b) => ({
       id: b.id,
       title: b.title,
@@ -67,9 +77,15 @@ export default function HomePage() {
     }));
     const localProgress = getClientProgress();
 
-    fetch("/api/dashboard")
+    fetch("/api/dashboard", { cache: "no-store" })
       .then((res) => res.json())
       .then((d: DashboardData) => {
+        // When MySQL is active, the server DB is the single source of truth per user!
+        if (d.storageMode === "mysql") {
+          setData(d);
+          if (d.reminder) setReminder(d.reminder);
+          return;
+        }
         const seen = new Set<string>();
         const mergedBooks: DashboardData["books"] = [];
         for (const b of [...(d.books ?? []), ...localBooks]) {
@@ -106,8 +122,10 @@ export default function HomePage() {
   };
 
   useEffect(() => {
+    if (sessionStatus === "loading") return;
     loadDashboard();
-  }, [session?.user?.id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session?.user?.id, sessionStatus]);
 
   const handleDeleteBook = (e: React.MouseEvent, id: string, title: string) => {
     e.preventDefault();

@@ -3,15 +3,17 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { AlertCircle, ArrowLeft, Loader2, UploadCloud } from "lucide-react";
 import { MultiPagePicker, type QueuedFile } from "@/components/MultiPagePicker";
 import { useToast } from "@/components/ToastContext";
-import { saveClientBook } from "@/lib/clientStore";
+import { saveClientBook, setClientScope } from "@/lib/clientStore";
 import { MODEL_LIMITS } from "@/lib/validation";
 import type { Book, BookChunk } from "@/lib/types";
 
 export default function UploadPage() {
   const router = useRouter();
+  const { data: session } = useSession();
   const toast = useToast();
 
   const [items, setItems] = useState<QueuedFile[]>([]);
@@ -132,6 +134,7 @@ export default function UploadPage() {
         };
       }
 
+      setClientScope(session?.user?.id || "guest");
       saveClientBook(savedBook);
 
       if (failedFiles.length > 0) {
