@@ -36,15 +36,15 @@ Start immediately as a **guest** with zero login wall, or optionally **Sign in w
 
 ![Story Camp Dashboard](docs/screenshots/03-dashboard.png)
 
-### 4. Add a New Book (Multi-Page Sarvam Vision OCR)
-Drop 1 to 20 book photos or PDFs (`<= 3 MB` each), sort page order with arrow buttons, select book language, and extract text page-by-page with **Sarvam Vision**.
+### 4. Add a New Book (Direct 3-Panel Workspace)
+Clicking **Add a Book** opens an empty 3-panel workspace (`/book/new`) — drop 1 to 20 book photos or PDFs (`<= 3 MB` each) inside **Sources**, pick book language, and extract directly via **Sarvam Vision**.
 
 ![Add a New Book](docs/screenshots/04-add-book.png)
 
-### 5. Book Workspace — Pages, Ask Me!, Chat Friend, Fun Quiz & Story Radio
-Inspect extracted Tamil/English lines (`athichudi` example below), then jump straight into **Ask Me!** (grounded Q&A + voice + proof highlights), **Chat Friend** (`sarvam-105b-conversations`), **Fun Quiz** (3D flashcards + Sarvam Prism), and **Story Radio** (2-voice Bulbul v3 show).
+### 5. Book Workspace — Sources, Ask & Chat, and Studio
+Select specific pages in **Sources** (click any page to view/highlight in a spiral notebook modal), switch between **Ask Me!** and **Chat Friend** with voice input/playback in the center, and launch **Story Radio** (independent 5-language picker) or **Fun Quiz** from **Studio**.
 
-![Book Workspace with Extracted Tamil Text](docs/screenshots/05-book-workspace.png)
+![3-Panel Book Workspace](docs/screenshots/05-book-workspace.png)
 
 ---
 
@@ -273,8 +273,8 @@ Browser-இல் `http://localhost:3000` திறக்கவும்.
 1. **மொழியைத் தேர்ந்தெடு** — [01-language-picker.jpg](docs/screenshots/01-language-picker.jpg) (`English`, `தமிழ்`, `ಕನ್ನಡ`, `తెలుగు`, `हिन्दी`)
 2. **வழிகாட்டி சுற்றுலா (Guided Tour)** — [02-guided-tour.jpg](docs/screenshots/02-guided-tour.jpg) (சந்தேகம் இருந்தால் `?` பொத்தான் மூலம் எப்போதும் பார்க்கலாம்)
 3. **முகப்பு (Dashboard)** — [03-dashboard.png](docs/screenshots/03-dashboard.png) (Google login விருப்பமானது — Guest-ஆகவும் நேரடியாகப் பயன்படுத்தலாம்)
-4. **புத்தகம் சேர்க்கும் பக்கம்** — [04-add-book.png](docs/screenshots/04-add-book.png) (பல படங்களை வரிசைப்படுத்தி Sarvam Vision மூலம் படித்தல்)
-5. **புத்தகப் பணியகம்** — [05-book-workspace.png](docs/screenshots/05-book-workspace.png) (`ஆத்திசூடி` பக்கப் பிரித்தெடுப்பு + `Ask Me!`, `Chat Friend`, `Fun Quiz`, `Story Radio`)
+4. **புத்தகம் சேர்க்கும் பணியகம் (`/book/new`)** — [04-add-book.png](docs/screenshots/04-add-book.png) (நேரடி 3-panel workspace: `Sources`-இல் படங்களைப் போட்டு Sarvam Vision மூலம் படித்தல்)
+5. **புத்தகப் பணியகம் (3-Panel)** — [05-book-workspace.png](docs/screenshots/05-book-workspace.png) (`Sources` + `Ask Me!` / `Chat Friend` + `Studio`: `Story Radio` & `Fun Quiz`)
 
 ---
 

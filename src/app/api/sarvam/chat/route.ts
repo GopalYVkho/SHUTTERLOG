@@ -103,7 +103,7 @@ export async function POST(request: Request) {
 STYLE:
 - Talk naturally like a smart reading friend over coffee — concise (2-5 short sentences), engaging, conversational.
 - Reply in ${langMeta.promptName} (${langMeta.label}, native script).
-- Mention the page number (e.g., "பக்கம் 1-ல") when referring to specific facts from the book.
+- Mention the page number naturally in ${langMeta.label} (e.g., "Page 1" translated to ${langMeta.label}) when referring to specific facts from the book. Never mix Tamil words when replying in another language.
 - Strictly stick to facts inside the uploaded pages below. If the user asks something NOT in the book, warmly say it's not in these pages and don't invent facts.
 - Occasionally ask a playful short follow-up question to keep the reading discussion lively.
 
