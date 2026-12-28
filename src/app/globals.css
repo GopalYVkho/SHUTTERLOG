@@ -493,11 +493,71 @@ body {
   animation: toemIconWiggle 420ms ease-in-out;
 }
 
+/* Subtle TOEM-style shimmer + twinkle glitter for primary "Add a Book!" CTA (100% CSP-safe) */
+@keyframes toemShimmerSweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  55%, 100% {
+    transform: translateX(240%) skewX(-22deg);
+  }
+}
+
+@keyframes toemGlitterTwinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@layer components {
+.toem-glitter-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.toem-glitter-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 100%
+  );
+  animation: toemShimmerSweep 2.8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.toem-glitter-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 18% 30%, rgba(255, 255, 255, 0.95) 0 1.6px, transparent 2.1px),
+    radial-gradient(circle at 72% 24%, rgba(255, 255, 255, 0.9) 0 1.3px, transparent 1.8px),
+    radial-gradient(circle at 82% 72%, rgba(255, 255, 255, 0.95) 0 1.5px, transparent 2px);
+  animation: toemGlitterTwinkle 1.9s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+}
+
 @media (prefers-reduced-motion: reduce) {
   .anim-card-reveal,
   .anim-loader-bob,
   .anim-flame,
-  .toem-tour-spotlight {
+  .toem-tour-spotlight,
+  .toem-glitter-btn::before,
+  .toem-glitter-btn::after {
     animation: none !important;
   }
   .opacity-0.translate-y-4 {

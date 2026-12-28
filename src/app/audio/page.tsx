@@ -150,7 +150,7 @@ export default function AudioPage() {
         <h1 className="font-toem-display mt-3 text-[22px] font-bold">{copy.common.noBooksYet}</h1>
         <p className="mt-1 text-[13px] text-[#6b6b66]">{copy.common.uploadFirst}</p>
         <Link
-          href="/upload"
+          href="/book/new"
           className="toem-btn-ink mt-5 inline-flex items-center gap-2 px-5 py-2.5 text-[13px] font-bold"
         >
           <UploadCloud className="h-4 w-4" />

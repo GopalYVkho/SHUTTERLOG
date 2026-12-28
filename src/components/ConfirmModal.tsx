@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Trash2, X } from "lucide-react";
-
 import { useLanguage } from "./LanguageContext";
 
 export function ConfirmModal({
@@ -23,8 +23,14 @@ export function ConfirmModal({
   onCancel: () => void;
 }) {
   const { ui } = useLanguage();
+  const [mounted, setMounted] = useState(false);
   const okText = confirmLabel ?? ui.common.delete;
   const cancelText = cancelLabel ?? ui.common.cancel;
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -34,11 +40,13 @@ export function ConfirmModal({
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onCancel]);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
-  return (
+  // Render via portal on document.body so sticky parents (Sources/Studio/Navbar)
+  // never trap the modal or its blurred backdrop in a lower stacking context.
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/45 p-4 backdrop-blur-[3px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
@@ -88,7 +96,7 @@ export function ConfirmModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
-

@@ -1,6 +1,6 @@
 // SHUTTERLOG Service Worker — lightweight shell cache, never caches /api/* or auth
-const CACHE_NAME = "shutterlog-shell-v1";
-const APP_SHELL = ["/", "/upload", "/icons/icon-192.png", "/icons/icon-512.png"];
+const CACHE_NAME = "shutterlog-shell-v2";
+const APP_SHELL = ["/", "/book/new", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

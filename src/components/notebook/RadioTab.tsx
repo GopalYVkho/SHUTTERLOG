@@ -5,13 +5,16 @@ import { AlertCircle, Headphones, Loader2, Pause, Play, Square, Volume2 } from "
 import { useLanguage } from "@/components/LanguageContext";
 import { useToast } from "@/components/ToastContext";
 import { CassetteReel, StoryRadioBird } from "@/components/ToemArtwork";
+import { getLanguageMeta, SUPPORTED_LANGUAGES, type VoiceLangCode } from "@/lib/languages";
 import type { AudioSegment, Book } from "@/lib/types";
 
 export function RadioTab({ book }: { book: Book }) {
   const bookId = book.id;
-  const { lang, voiceLang, ui } = useLanguage();
+  const { voiceLang, ui } = useLanguage();
   const toast = useToast();
 
+  // Independent language selector for Story Show (defaults to app language)
+  const [radioLang, setRadioLang] = useState<VoiceLangCode>(voiceLang);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [episodeTitle, setEpisodeTitle] = useState("");
@@ -84,7 +87,7 @@ export function RadioTab({ book }: { book: Book }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           bookId,
-          voiceLang,
+          voiceLang: radioLang,
           bookSnapshot: book,
         }),
       });
@@ -107,37 +110,65 @@ export function RadioTab({ book }: { book: Book }) {
 
   return (
     <div className="space-y-6">
-      <div className="toem-card flex flex-wrap items-center justify-between gap-3 p-4 sm:gap-4 sm:p-5">
-        <div>
-          <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-            {ui.radio.eyebrow}
-          </p>
-          <h2 className="font-toem-display text-[22px] font-bold text-[#121212]">
-            {ui.radio.title}
-          </h2>
-          <p className="mt-0.5 text-[13px] text-[#555550]">
-            {ui.radio.subtitle}
-          </p>
+      <div className="toem-card space-y-4 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <div>
+            <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
+              {ui.radio.eyebrow}
+            </p>
+            <h2 className="font-toem-display text-[22px] font-bold text-[#121212]">
+              {ui.radio.title}
+            </h2>
+            <p className="mt-0.5 text-[13px] text-[#555550]">
+              {ui.radio.subtitle}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleGenerate}
+            disabled={generating}
+            className="toem-btn-ink inline-flex items-center gap-2 px-6 py-2.5 text-[13.5px] font-bold disabled:opacity-50 cursor-pointer"
+          >
+            {generating ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>{ui.radio.generating}</span>
+              </>
+            ) : (
+              <>
+                <Headphones className="h-4 w-4" />
+                <span>{ui.radio.generateBtn}</span>
+              </>
+            )}
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={handleGenerate}
-          disabled={generating}
-          className="toem-btn-ink inline-flex items-center gap-2 px-6 py-2.5 text-[13.5px] font-bold disabled:opacity-50 cursor-pointer"
+        {/* Audio Show language picker */}
+        <div
+          className="flex flex-wrap items-center gap-1.5 border-t-2 border-dashed border-[#e2e2da] pt-3 sm:gap-2"
+          role="group"
+          aria-label="Story Show language"
         >
-          {generating ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>{ui.radio.generating}</span>
-            </>
-          ) : (
-            <>
-              <Headphones className="h-4 w-4" />
-              <span>{ui.radio.generateBtn}</span>
-            </>
-          )}
-        </button>
+          <span className="font-toem-mono mr-0.5 text-[10px] font-bold uppercase text-[#6b6b66]">
+            {ui.home.languageLabel}
+          </span>
+          {SUPPORTED_LANGUAGES.map((l) => (
+            <button
+              key={l.code}
+              type="button"
+              disabled={generating}
+              onClick={() => setRadioLang(l.code)}
+              className={`rounded-full border-2 border-[#121212] px-2.5 py-1 text-[11.5px] font-bold transition cursor-pointer disabled:opacity-50 sm:px-3 sm:text-[12px] ${
+                radioLang === l.code
+                  ? "bg-[#121212] text-white"
+                  : "bg-white text-[#121212] hover:bg-[#f2f2ec]"
+              }`}
+            >
+              {l.nativeLabel}
+            </button>
+          ))}
+        </div>
       </div>
 
       {error && (
@@ -165,7 +196,7 @@ export function RadioTab({ book }: { book: Book }) {
             <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-dashed border-[#121212] pb-4">
               <div>
                 <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-                  {ui.radio.mixtapeLabel}
+                  {ui.radio.mixtapeLabel} · {getLanguageMeta(radioLang).nativeLabel}
                 </p>
                 <h3 className="font-toem-display text-[24px] font-bold text-[#121212]">
                   {episodeTitle}
@@ -209,7 +240,7 @@ export function RadioTab({ book }: { book: Book }) {
                 </p>
                 <p className="truncate text-[11.5px] font-bold text-[#121212] sm:text-[13px]">
                   {activeIdx >= 0
-                    ? `${lang === "ta" ? segments[activeIdx].nameTa : segments[activeIdx].nameEn} (${activeIdx + 1}/${segments.length})`
+                    ? `${radioLang === "ta-IN" ? segments[activeIdx].nameTa : segments[activeIdx].nameEn} (${activeIdx + 1}/${segments.length})`
                     : `${segments.length} ${ui.radio.tracksLabel}`}
                 </p>
               </div>
@@ -247,12 +278,12 @@ export function RadioTab({ book }: { book: Book }) {
                             : "border-[#121212] bg-[#f4f4ee] text-[#121212]"
                       }`}
                     >
-                      {isKavin ? "க" : "அ"}
+                      {radioLang === "ta-IN" ? (isKavin ? "க" : "அ") : isKavin ? "K" : "A"}
                     </span>
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="font-toem-mono text-[11px] font-bold uppercase">
-                          {lang === "ta" ? seg.nameTa : seg.nameEn}
+                          {radioLang === "ta-IN" ? seg.nameTa : seg.nameEn}
                         </span>
                         {isCurrent && isPlaying && (
                           <Volume2 className="h-3.5 w-3.5 animate-pulse" />

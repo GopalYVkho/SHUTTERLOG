@@ -27,12 +27,14 @@ export function MultiPagePicker({
   startPageNumber = 1,
   maxTotalPages = MODEL_LIMITS.docAi.maxPagesPerBatch,
   disabled = false,
+  compact = false,
 }: {
   items: QueuedFile[];
   onChange: (next: QueuedFile[]) => void;
   startPageNumber?: number;
   maxTotalPages?: number;
   disabled?: boolean;
+  compact?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [dragActive, setDragActive] = useState(false);
@@ -194,7 +196,13 @@ export function MultiPagePicker({
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+          <div
+            className={
+              compact
+                ? "grid grid-cols-2 gap-2"
+                : "grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4"
+            }
+          >
             {items.map((item, idx) => (
               <div
                 key={item.id}

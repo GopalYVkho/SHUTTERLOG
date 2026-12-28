@@ -24,7 +24,7 @@ const STEP_META: TourStepMeta[] = [
   { selector: null, pose: "wave" },
   { selector: '[data-tour="add-book"]', pose: "think" },
   { selector: '[data-tour="shelf"]', pose: "think" },
-  { selector: '[data-tour="happy-note"]', pose: "wave" },
+  { selector: '[data-tour="lang-switch"]', pose: "wave" },
   { selector: '[data-tour="signin"]', pose: "party" },
 ];
 

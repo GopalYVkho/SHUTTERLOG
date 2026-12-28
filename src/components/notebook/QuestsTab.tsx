@@ -223,19 +223,23 @@ export function QuestsTab({ book }: { book: Book }) {
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <div
-            className={`toem-card-sm inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-bold ${
-              streakBounce ? "anim-counter-bounce bg-[#121212] text-white" : ""
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-bold transition-colors ${
+              streakBounce
+                ? "anim-counter-bounce bg-[#121212] text-white"
+                : "bg-[#f3f3ec] text-[#121212]"
             }`}
           >
-            <Flame className={`h-4 w-4 ${streakBounce ? "anim-flame fill-white" : ""}`} />
+            <Flame className={`h-4 w-4 ${streakBounce ? "anim-flame fill-white" : "text-[#dc2626]"}`} />
             <span className="font-toem-mono">{progress?.streak ?? 0}</span>
           </div>
 
           <div
-            className={`toem-card-sm inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-bold ${
-              xpBounce ? "anim-counter-bounce bg-[#121212] text-white" : ""
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-bold transition-colors ${
+              xpBounce
+                ? "anim-counter-bounce bg-[#121212] text-white"
+                : "bg-[#f3f3ec] text-[#121212]"
             }`}
           >
             <Zap className={`h-4 w-4 ${xpBounce ? "fill-white" : ""}`} />

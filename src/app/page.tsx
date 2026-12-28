@@ -9,14 +9,11 @@ import {
   Flame,
   Headphones,
   Image as ImageIcon,
-  Loader2,
   MessageCircle,
   Plus,
   ShieldCheck,
-  Sparkles,
   Stamp,
   Trash2,
-  Volume2,
   Zap,
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
@@ -33,7 +30,6 @@ import {
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { RevealCard } from "@/components/RevealSection";
-import { getLanguageMeta, SUPPORTED_LANGUAGES, type VoiceLangCode } from "@/lib/languages";
 import {
   deleteClientBook,
   getClientBooks,
@@ -56,15 +52,10 @@ const POLAROID_TILTS = ["-rotate-2", "rotate-1", "-rotate-1", "rotate-2"];
 
 export default function HomePage() {
   const { data: session, status: sessionStatus } = useSession();
-  const { voiceLang, setVoiceLang, ui } = useLanguage();
+  const { ui } = useLanguage();
   const toast = useToast();
 
   const [data, setData] = useState<DashboardData | null>(null);
-  const [reminder, setReminder] = useState<string | null>(null);
-  const [reminderLang, setReminderLang] = useState<VoiceLangCode>(voiceLang);
-  const [loadingReminder, setLoadingReminder] = useState(false);
-  const [playingVoice, setPlayingVoice] = useState(false);
-  const [reminderError, setReminderError] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
 
   const loadDashboard = () => {
@@ -162,57 +153,6 @@ export default function HomePage() {
     loadDashboard();
   };
 
-  const handleReminder = async (withVoice: boolean, langOverride?: VoiceLangCode) => {
-    const activeLang = langOverride ?? voiceLang;
-    setLoadingReminder(true);
-    setReminderError(null);
-    try {
-      const res = await fetch("/api/sarvam/reminder", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          withVoice,
-          force: false,
-          voiceLang: activeLang,
-        }),
-      });
-      const json = (await res.json()) as {
-        message?: string;
-        messageEn?: string;
-        audioBase64?: string;
-        mimeType?: string;
-        error?: string;
-      };
-      if (!res.ok) throw new Error(json.error || "Reminder failed");
-      const text = json.message || json.messageEn;
-      if (text) {
-        setReminder(text);
-        setReminderLang(activeLang);
-      }
-      if (json.audioBase64 && json.mimeType) {
-        const audio = new Audio(`data:${json.mimeType};base64,${json.audioBase64}`);
-        setPlayingVoice(true);
-        audio.onended = () => setPlayingVoice(false);
-        audio.onerror = () => setPlayingVoice(false);
-        await audio.play();
-      }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Could not load reminder";
-      setReminderError(msg);
-      toast.error(msg);
-    } finally {
-      setLoadingReminder(false);
-    }
-  };
-
-  const handleLanguageSelect = (next: VoiceLangCode) => {
-    setVoiceLang(next);
-    // Clear old-language message and fetch fresh note in the selected language
-    setReminder(null);
-    setReminderLang(next);
-    handleReminder(false, next);
-  };
-
   const progress = data?.progress ?? {
     xp: 0,
     streak: 0,
@@ -285,8 +225,8 @@ export default function HomePage() {
 
             <div className="flex flex-wrap items-center gap-2.5 pt-1 sm:gap-3">
               <Link
-                href="/upload"
-                className="toem-btn-ink inline-flex items-center gap-2 px-5 py-2.5 text-[13.5px] font-bold sm:px-6 sm:py-3 sm:text-[14px]"
+                href="/book/new"
+                className="toem-btn-ink toem-glitter-btn inline-flex items-center gap-2 px-5 py-2.5 text-[13.5px] font-bold sm:px-6 sm:py-3 sm:text-[14px]"
               >
                 <Plus className="h-4 w-4" />
                 <span>{ui.home.addBookBtn}</span>
@@ -299,14 +239,14 @@ export default function HomePage() {
               </a>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <div className="toem-card-sm inline-flex items-center gap-1.5 px-3 py-1.5 text-[12.5px] font-bold">
-                <Flame className="h-4 w-4" />
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#f3f3ec] px-3 py-1 text-[12.5px] font-bold text-[#121212]">
+                <Flame className="h-4 w-4 text-[#dc2626]" />
                 <span>{progress.streak}</span>
-                <span className="text-[11px] font-normal text-[#6b6b66]">{ui.home.daysLabel}</span>
+                <span className="text-[11px] font-medium text-[#6b6b66]">{ui.home.daysLabel}</span>
               </div>
-              <div className="toem-card-sm inline-flex items-center gap-1.5 px-3 py-1.5 text-[12.5px] font-bold">
-                <Zap className="h-4 w-4" />
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#f3f3ec] px-3 py-1 text-[12.5px] font-bold text-[#121212]">
+                <Zap className="h-4 w-4 text-[#121212]" />
                 <span className="font-toem-mono">{progress.xp} XP</span>
               </div>
             </div>
@@ -335,12 +275,12 @@ export default function HomePage() {
 
         <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           <Link
-            href="/upload"
+            href="/book/new"
             className="toem-polaroid toem-halftone flex min-h-[210px] flex-col items-center justify-center text-center"
           >
             <div className="flex flex-col items-center justify-center rounded-xl border-2 border-[#121212] bg-white px-5 py-4">
               <SleepyBookCat className="h-20 w-28" />
-              <span className="mt-1 inline-flex items-center gap-1 rounded-full border-2 border-[#121212] bg-[#121212] px-3 py-1 text-[12px] font-bold text-white">
+              <span className="toem-glitter-btn mt-1 inline-flex items-center gap-1 rounded-full border-2 border-[#121212] bg-[#121212] px-3 py-1 text-[12px] font-bold text-white">
                 <Plus className="h-3.5 w-3.5" />
                 {ui.home.addBookBtn}
               </span>
@@ -389,87 +329,24 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* HAPPY NOTE + 5-LANGUAGE PICKER */}
-      <section data-tour="happy-note" className="toem-card p-4 space-y-3.5 sm:p-5 sm:space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1 max-w-2xl">
-            <div className="flex items-center gap-2 font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
-              <Headphones className="h-3.5 w-3.5 text-[#121212]" />
-              <span>{ui.home.happyNoteEyebrow} · {getLanguageMeta(voiceLang).nativeLabel}</span>
-            </div>
-            <p className="text-[15px] font-medium leading-relaxed text-[#121212]">
-              “{reminder && reminderLang === voiceLang
-                ? reminder
-                : getLanguageMeta(voiceLang).fallbackReminder}”
-            </p>
-            {reminderError && <p className="text-[12px] text-[#dc2626]">{reminderError}</p>}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleReminder(false)}
-              disabled={loadingReminder}
-              className="toem-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[12px] font-bold cursor-pointer disabled:opacity-50"
-            >
-              {loadingReminder ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Sparkles className="h-3.5 w-3.5" />
-              )}
-              <span>{ui.home.newNote}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleReminder(true)}
-              disabled={loadingReminder}
-              className="toem-btn-ink inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[12px] font-bold cursor-pointer disabled:opacity-50"
-            >
-              <Volume2 className={`h-3.5 w-3.5 ${playingVoice ? "animate-pulse" : ""}`} />
-              <span>{ui.home.readToMe}</span>
-            </button>
-          </div>
-        </div>
-
-        {/* 5-Language selector strip */}
-        <div
-          className="flex flex-wrap items-center gap-1.5 border-t-2 border-dashed border-[#e2e2da] pt-3 sm:gap-2"
-          role="group"
-          aria-label={ui.voiceModal.title}
-        >
-          <span className="font-toem-mono mr-0.5 text-[10px] font-bold uppercase text-[#6b6b66] sm:mr-1">
-            {ui.home.languageLabel}
-          </span>
-          {SUPPORTED_LANGUAGES.map((l) => (
-            <button
-              key={l.code}
-              type="button"
-              disabled={loadingReminder}
-              onClick={() => handleLanguageSelect(l.code)}
-              className={`rounded-full border-2 border-[#121212] px-2.5 py-1 text-[11.5px] font-bold transition cursor-pointer disabled:opacity-50 sm:px-3 sm:text-[12px] ${
-                voiceLang === l.code
-                  ? "bg-[#121212] text-white"
-                  : "bg-white text-[#121212] hover:bg-[#f2f2ec]"
-              }`}
-            >
-              {l.nativeLabel}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* HOW TO USE (3 PLAYFUL COMIC STEPS) */}
-      <section className="space-y-4">
+      {/* HOW TO USE — flat comic timeline strip (clearly informational, NOT buttons!) */}
+      <section className="space-y-4 border-t-2 border-dashed border-[#d4d4cc] pt-6">
         <div>
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
             {ui.home.howItWorksEyebrow}
           </p>
-          <h2 className="font-toem-display text-[24px] font-bold text-[#121212]">
+          <h2 className="font-toem-display text-[22px] font-bold text-[#121212] sm:text-[24px]">
             {ui.home.howItWorksTitle}
           </h2>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="relative grid gap-6 md:grid-cols-3 md:gap-8">
+          {/* Subtle dashed connector line between steps on desktop */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-[16%] right-[16%] top-[44px] hidden border-t-2 border-dashed border-[#b8b8ae] md:block"
+          />
+
           {steps.map((s, idx) => {
             const Art = s.Art;
             return (
@@ -477,19 +354,19 @@ export default function HomePage() {
                 key={s.num}
                 delayClass={idx === 1 ? "delay-1" : idx === 2 ? "delay-2" : ""}
               >
-                <div className="toem-card toem-fun-card flex h-full flex-col p-5 space-y-3">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="font-toem-mono inline-block rounded-lg border-2 border-[#121212] bg-[#121212] px-2.5 py-0.5 text-[11px] font-bold text-white">
-                      {ui.home.stepPrefix} {s.num}
+                <div className="relative flex flex-col items-center text-center px-2">
+                  <div className="relative flex h-[88px] w-[124px] items-center justify-center rounded-2xl bg-[#f3f3ec]">
+                    <Art className="h-[72px] w-[104px]" />
+                    <span className="font-toem-mono absolute -left-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#121212] text-[11px] font-bold text-white">
+                      {s.num}
                     </span>
                   </div>
-                  <div className="toem-halftone flex items-center justify-center rounded-xl border-2 border-[#121212] py-3">
-                    <Art className="toem-fun-icon h-20 w-28" />
-                  </div>
-                  <h3 className="font-toem-display text-[20px] font-bold text-[#121212]">
+                  <h3 className="font-toem-display mt-3 text-[18px] font-bold text-[#121212]">
                     {s.title}
                   </h3>
-                  <p className="text-[13.5px] leading-relaxed text-[#454540]">{s.desc}</p>
+                  <p className="mt-1 max-w-xs text-[13px] leading-relaxed text-[#555550]">
+                    {s.desc}
+                  </p>
                 </div>
               </RevealCard>
             );
@@ -497,32 +374,34 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* WHAT'S INSIDE EVERY BOOK */}
-      <section className="space-y-4">
+      {/* WHAT'S INSIDE EVERY BOOK — flat field-guide sheet (zero button borders/shadows!) */}
+      <section className="rounded-2xl border-2 border-dashed border-[#c9c9c0] bg-[#fcfcf9] p-5 sm:p-6 space-y-5">
         <div>
           <p className="font-toem-mono text-[10px] font-bold uppercase tracking-widest text-[#6b6b66]">
             {ui.home.insideBookEyebrow}
           </p>
-          <h2 className="font-toem-display text-[24px] font-bold text-[#121212]">
+          <h2 className="font-toem-display text-[22px] font-bold text-[#121212] sm:text-[24px]">
             {ui.home.insideBookTitle}
           </h2>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((f, idx) => {
             const Icon = f.icon;
             const delays = ["", "delay-1", "delay-2", "delay-3", "delay-4", "delay-5"];
             return (
               <RevealCard key={`${idx}-${f.title}`} delayClass={delays[idx] ?? ""}>
-                <div className="toem-card-sm toem-fun-card flex h-full items-start gap-3.5 p-4">
-                  <span className="toem-fun-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#121212] bg-[#f4f4ee] text-[#121212]">
-                    <Icon className="h-5 w-5" />
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ededE5] text-[#121212]">
+                    <Icon className="h-4.5 w-4.5" />
                   </span>
-                  <div>
-                    <h3 className="font-toem-display text-[17px] font-bold text-[#121212]">
+                  <div className="min-w-0">
+                    <h3 className="font-toem-display text-[16px] font-bold text-[#121212]">
                       {f.title}
                     </h3>
-                    <p className="mt-0.5 text-[13px] leading-relaxed text-[#555550]">{f.desc}</p>
+                    <p className="mt-0.5 text-[12.5px] leading-relaxed text-[#5c5c55]">
+                      {f.desc}
+                    </p>
                   </div>
                 </div>
               </RevealCard>

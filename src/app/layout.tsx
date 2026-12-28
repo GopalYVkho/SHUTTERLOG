@@ -105,7 +105,7 @@ export default function RootLayout({
               <VoiceLangModal />
               <AppTour />
               <PwaRegister />
-              <main className="mx-auto max-w-[1100px] overflow-x-clip px-2.5 pb-20 pt-3 sm:px-4 sm:pb-24 sm:pt-6">{children}</main>
+              <main className="mx-auto max-w-[1280px] overflow-x-clip px-2.5 pb-20 pt-3 sm:px-4 sm:pb-24 sm:pt-6">{children}</main>
             </ToastProvider>
           </LanguageProvider>
         </AuthProvider>

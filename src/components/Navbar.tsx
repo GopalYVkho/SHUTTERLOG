@@ -16,7 +16,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 px-2.5 pt-2 sm:px-4 sm:pt-3">
-      <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-1.5 rounded-2xl border-[2.5px] border-[#121212] bg-white px-2.5 py-2 shadow-[3px_3px_0_#121212] sm:gap-3 sm:px-4 sm:shadow-[4px_4px_0_#121212]">
+      <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-1.5 rounded-2xl border-[2.5px] border-[#121212] bg-white px-2.5 py-2 shadow-[3px_3px_0_#121212] sm:gap-3 sm:px-4 sm:shadow-[4px_4px_0_#121212]">
         {/* Left: Brand Badge */}
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
           <Link
@@ -50,6 +50,7 @@ export function Navbar() {
         {/* Right: Language + Tour + Optional Google Sign-In + Add a Book */}
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <label
+            data-tour="lang-switch"
             className="toem-btn inline-flex h-8 items-center gap-0.5 px-1.5 text-[10.5px] font-bold cursor-pointer sm:gap-1 sm:px-2 sm:text-[11px]"
             title={ui.voiceModal.title}
           >
@@ -83,12 +84,12 @@ export function Navbar() {
           <div data-tour="signin" className="shrink-0">
             <GoogleSignInButton compact />
           </div>
-          {!pathname.startsWith("/upload") && (
+          {pathname !== "/book/new" && !pathname.startsWith("/upload") && (
             <Link
-              href="/upload"
+              href="/book/new"
               data-tour="add-book"
               aria-label={ui.nav.addBook}
-              className="toem-btn-ink inline-flex h-8 w-8 shrink-0 items-center justify-center p-0 text-[12px] font-bold sm:h-auto sm:w-auto sm:gap-1 sm:px-3.5 sm:py-1.5 sm:text-[12.5px]"
+              className="toem-btn-ink toem-glitter-btn inline-flex h-8 w-8 shrink-0 items-center justify-center p-0 text-[12px] font-bold sm:h-auto sm:w-auto sm:gap-1 sm:px-3.5 sm:py-1.5 sm:text-[12.5px]"
             >
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">{ui.nav.addBook}</span>
